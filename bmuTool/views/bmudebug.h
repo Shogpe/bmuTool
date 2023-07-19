@@ -1,0 +1,135 @@
+#ifndef BMUDEBUG_H
+#define BMUDEBUG_H
+
+#include <QDebug>
+#include <QMutex>
+#include <QThread>
+#include <QTimer>
+#include <QWidget>
+#include "drivers/ECan/ECanClass.h"
+#include "frmbalancebox/frmbalancebox.h"
+#include "singlebmumodel.h"
+//#include "can_protocol.h"
+
+namespace Ui {
+class bmuDebug;
+}
+enum CAN_PROTO { CAN_BMU_V1 = 0, CAN_BMU_V1_1, CAN_BMU_V2_0 };
+
+class CanReadThread : public QThread {
+    Q_OBJECT
+   private:
+    ECanClass *can;
+    QMutex m_lock;
+    bool m_isCanRun = true;
+
+   public:
+    void run() {
+        qDebug() << "run";
+        m_isCanRun = true;
+        do {
+            {
+                if (!m_isCanRun)  //在每次循环判断是否可以运行，如果不行就退出循环
+                {
+                    QMutexLocker locker(&m_lock);
+                    qDebug() << this->currentThreadId() << "exit by user.";
+                    m_isCanRun = true;
+                    return;
+                }
+            }
+            if (!can) {
+                qDebug() << this->currentThreadId() << "exit by can.";
+                m_isCanRun = true;
+                return;
+            }
+            can_message_t msg;
+            if (can->Read(msg, 2000) != 1) {
+                ERR_INFO err_info;
+                can->GetErrorText(&err_info);
+                if (err_info.ErrCode == 0) continue;
+                qDebug() << err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
+                qDebug() << this->currentThreadId() << "exit on err.";
+                break;
+            } else {
+                emit receive_data(msg);
+            }
+
+        } while (true);
+    }
+    void stopImmediately() {
+        QMutexLocker locker(&m_lock);
+        qDebug() << "stopImmediately";
+        can->Uninitialize();
+        m_isCanRun = false;
+    }
+    void setCan(ECanClass *port) {
+        QMutexLocker locker(&m_lock);
+        this->can = port;
+    }
+   signals:
+    void receive_data(can_message_t msg);  //接收数据
+};
+
+class bmuDebug : public QWidget {
+    Q_OBJECT
+    struct board_addr_t {
+        uint16_t boma;
+        uint16_t addr;
+    };
+
+   public:
+    explicit bmuDebug(QWidget *parent = nullptr);
+    ~bmuDebug();
+    bool parseData(can_message_t &msg);
+    bool parseData_V1_1(can_message_t &msg);
+    bool parseData_v2_0(can_message_t &msg);
+    BMU_DATA_T m_bmu_data;
+    void uiUpdate();
+    void doCommand(uint16_t v[4], int ptp);
+    void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp = 1, uint8_t pf = 0xD0);
+    int get_all_addr(std::vector<board_addr_t> &addrs);
+    QString get_version(uint8_t addr);
+
+   private:
+    Ui::bmuDebug *ui;
+    QMutex m_mutex;
+    ECanClass *m_can;
+    CanReadThread *m_thread;
+    CAN_PROTO can_proto_ver = CAN_BMU_V1;
+    QTimer *m_timer;
+    frmBalanceBox *inputBalance;
+    SingleBmuModel *bmuModel;
+    void uiChange();
+   private slots:
+    void btn_clicked();
+    void timerUpdate();
+    void menuClicked();
+    void pushButton_clicked();
+    // 2.0版本定时请求
+    void timer_bmu2_0();
+
+   public slots:
+    void deal_msg(const QString &msg);
+};
+// class CanWorker : public QObject {
+//     Q_OBJECT
+//    public:
+//     explicit CanWorker(QObject *parent = nullptr);
+//     ~CanWorker();
+//    signals:
+//     void recvDataSignal(const QByteArray &);
+//     void sendedSignal(const QString &);  //发送成功
+//     void getAString(QString str);
+//    private slots:
+//     void initSlot();
+//     void requestSlot();
+//     void sendSlot(const QByteArray &);
+//     void closeSlot();
+
+//   private:
+//    ECanClass *can;
+
+//   private:
+//};
+
+#endif  // BMUDEBUG_H

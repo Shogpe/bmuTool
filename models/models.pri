@@ -1,0 +1,10 @@
+INCLUDEPATH += $$PWD/
+greaterThan(QT_MAJOR_VERSION, 4): include($$PWD/Toast/Toast.pri)
+include($$PWD/frmmessagebox/frmmessagebox.pri)
+include($$PWD/frminputbox/frminputbox.pri)
+include($$PWD/QtWaitingSpinner/qtwaitingspinner.pri)
+include($$PWD/QRoundProgressBar/QRoundProgressBar.pri)
+include($$PWD/ledindicator/ledindicator.pri)
+include($$PWD/MyDoubleSpinBox/MyDoubleSpinBox.pri)
+include($$PWD/maskwidget/maskwidget.pri)
+include($$PWD/SerialPortComboBox/SerialPortComboBox.pri)

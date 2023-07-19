@@ -1,0 +1,1551 @@
+#include "bmudebug.h"
+#include <QDebug>
+#include <QMenu>
+#include <QMetaType>
+#include <QSettings>
+#include "can_protocol.h"
+#include "frmaddrbox.h"
+#include "myhelper.h"
+#include "ui_bmudebug.h"
+#include "views/UpdateDialog/UpdateDialog.h"
+#ifndef MIN
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+#endif
+
+#ifndef MAX
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+#endif
+
+#define GET_BIT(x, b) (((x) & ((uint64_t)0x01 << (b))) > 0)
+
+#define red_Style   "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:red"
+#define green_Style "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:green"
+
+static uint32_t gen_id(uint32_t proto_no = 0x60, uint8_t saddr = 0xF0, uint8_t daddr = 0, uint8_t err_type = 0x0, bool cnt = 0x0, bool ptp = 0x1) {
+    daddr = ptp == 0 ? 0xFF : daddr;
+    return (((proto_no & 0xFF) << 21) | ((err_type & 0x07) << 18) | ((ptp & 0x01) << 17) | ((cnt & 0x01) << 16) | ((saddr & 0xFF) << 8) | (daddr & 0xFF));
+}
+static uint32_t gen_request(uint8_t daddr = 0, bool ptp = 0x1) {
+    daddr = ptp == 0 ? 0xFF : daddr;
+    return (((0x60 & 0xFF) << 21) | ((ptp & 0x01) << 17) | ((0xF0 & 0xFF) << 8) | (daddr & 0xFF));
+}
+static uint32_t pu8ToU32(uint8_t* u8data) {
+    uint32_t v = 0;
+    if (!u8data) return 0;
+    int i = 0;
+    do {
+        v = v << 8 | u8data[i++];
+    } while (i < sizeof(v));
+    return v;
+}
+static uint64_t pu8ToU64(uint8_t* u8data) {
+    uint64_t v = 0;
+    if (!u8data) return 0;
+    int i = 0;
+    do {
+        v = v << 8 | u8data[i++];
+    } while (i < sizeof(v));
+    return v;
+}
+bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
+    ui->setupUi(this);
+    qRegisterMetaType<can_message_t>("can_message_t");
+    //    ui->verticalLayout->setSizeConstraint(QLayout::SetFixedSize);
+    //    ui->verticalLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
+    // 填充选择数据
+    //    QString adapterName = QSettings().value("main/CanAdapter").toString();
+    for (int i = 0; i < 32; i++) {
+        ui->canDstAddr->addItem(QString::number(i), i);
+    }
+    ui->canAdapterComboBox->addItem("USBCAN-II");
+    //    ui->canAdapterComboBox->setCurrentText(adapterName);
+    connect(ui->btnOpenPoll, &QPushButton::clicked, this, &bmuDebug::btn_clicked);
+    connect(ui->btnOpenListen, &QPushButton::clicked, this, &bmuDebug::btn_clicked);
+    ui->btnOpenListen->hide();
+    Init_dv_BMSProtocol();
+    memset(&m_bmu_data, 0, sizeof(m_bmu_data));
+    uint16_t val = myHelper::GetAppValue("num_of_cell", 16).toUInt();
+    m_bmu_data.NcellU = val;
+    val = myHelper::GetAppValue("num_of_temp", 6).toUInt();
+    m_bmu_data.NcellT = val;
+    m_can = new ECanClass();
+    m_thread = new CanReadThread;
+    m_thread->setCan(m_can);
+    connect(m_thread, &CanReadThread::receive_data, this, [this](can_message_t msg) {
+        ui->statusCount->setText(QString("TX: %1,RX: %2").arg(m_can->m_tx_count).arg(m_can->m_rx_count));
+        ui->com->setStyleSheet(green_Style);
+        switch (can_proto_ver) {
+            case CAN_BMU_V1_1:
+                parseData_V1_1(msg);
+                break;
+            case CAN_BMU_V2_0:
+                parseData_v2_0(msg);
+                break;
+            default:
+                parseData(msg);
+                break;
+        }
+    });
+    m_timer = new QTimer();
+    inputBalance = new frmBalanceBox();
+    connect(inputBalance, &frmBalanceBox::valueChange, this, [this](QByteArray b) {
+        qDebug() << inputBalance->getMode() << b.toHex();
+        uint16_t value[4] = {0x1200, 0, 0, 0};
+        if (b.size() > 0) {
+            memcpy(value, b.data(), sizeof(value));
+        }
+        doCommand(value, 0);
+    });
+    m_timer->setInterval(100);
+    connect(m_timer, &QTimer::timeout, this, &bmuDebug::timerUpdate);
+    ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(ui->BalSet, static_cast<void (QLineEdit::*)(const QPoint& pos)>(&QDoubleSpinBox::customContextMenuRequested), this,
+            [=](const QPoint& pos) {  // Handle global position
+                QPoint globalPos = ui->BalSet->mapToGlobal(pos);
+                // Create menu and insert some actions
+                QMenu myMenu;
+                myMenu.addAction(tr("修改"), this, [=]() {
+                    int mode = this->m_bmu_data.BalanceMode;
+                    inputBalance->setMode(mode);
+                    inputBalance->open();
+                    inputBalance->activateWindow();
+                });
+                // Show context menu at handling position
+                myMenu.exec(globalPos);
+            });
+    ui->CANBaudrate->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/baudrate", "125K").toString());
+    ui->canDstAddr->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/dstaddr", "1").toString());
+    connect(ui->canDstAddr, &QComboBox::currentTextChanged, this,
+            [](const QString& text) { QSettings("config.ini", QSettings::IniFormat).setValue("bmu/dstaddr", text); });
+    connect(ui->cbProtoVer, &QComboBox::currentTextChanged, this, [this](const QString& text) {
+        QSettings("config.ini", QSettings::IniFormat).setValue("bmu/protover", text);
+        uiChange();
+    });
+    ui->cbProtoVer->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/protover", "BMU1.0").toString());
+    uiChange();
+    QList<QPushButton*> btnList = ui->gCommand->findChildren<QPushButton*>();
+    foreach (QPushButton* btn, btnList) {
+        connect(btn, &QPushButton::released, this, &bmuDebug::pushButton_clicked);
+    }
+    connect(ui->resetCal, &QPushButton::released, this, &bmuDebug::pushButton_clicked);
+    ui->resetPar->setContextMenuPolicy(Qt::CustomContextMenu);
+    QMenu* resetParMenu = new QMenu(this);
+    resetParMenu->addAction(tr("重置配置参数"), this, &bmuDebug::menuClicked);
+    resetParMenu->actions().constLast()->setObjectName("resetCfgPar");
+    resetParMenu->addAction(tr("重置均衡参数"), this, &bmuDebug::menuClicked);
+    resetParMenu->actions().constLast()->setObjectName("resetBalPar");
+    resetParMenu->addAction(tr("重置校准参数"), this, &bmuDebug::menuClicked);
+    resetParMenu->actions().constLast()->setObjectName("resetAdjPar");
+    resetParMenu->addAction(tr("重置运行参数"), this, &bmuDebug::menuClicked);
+    resetParMenu->actions().constLast()->setObjectName("resetRunPar");
+    ui->resetPar->setMenu(resetParMenu);
+
+    ui->AdjI->setContextMenuPolicy(Qt::CustomContextMenu);
+    QMenu* AdjIMenu = new QMenu(this);
+    AdjIMenu->addAction(tr("电流零点校准"), this, &bmuDebug::menuClicked);
+    AdjIMenu->actions().constLast()->setObjectName("AdjI0");
+    AdjIMenu->addAction(tr("电流正向校准"), this, &bmuDebug::menuClicked);
+    AdjIMenu->actions().constLast()->setObjectName("AdjIp");
+    AdjIMenu->addAction(tr("电流负向校准"), this, &bmuDebug::menuClicked);
+    AdjIMenu->actions().constLast()->setObjectName("AdjIn");
+    ui->AdjI->setMenu(AdjIMenu);
+
+    // BMU 2_0 均衡模式
+    ui->setBalanceMode->setContextMenuPolicy(Qt::CustomContextMenu);
+    QMenu* balanceModeMenu = new QMenu(this);
+    balanceModeMenu->addAction(tr("自动均衡"), this, &bmuDebug::menuClicked);
+    balanceModeMenu->actions().constLast()->setObjectName("BalanceAuto");
+    balanceModeMenu->addAction(tr("关闭均衡"), this, &bmuDebug::menuClicked);
+    balanceModeMenu->actions().constLast()->setObjectName("BalanceStop");
+    balanceModeMenu->addAction(tr("强制均衡"), this, &bmuDebug::menuClicked);
+    balanceModeMenu->actions().constLast()->setObjectName("BalanceForce");
+    ui->setBalanceMode->setMenu(balanceModeMenu);
+    // 风扇控制
+    ui->fanControl->setContextMenuPolicy(Qt::CustomContextMenu);
+    QMenu* Menu = new QMenu(this);
+    Menu->addAction(tr("开启风扇"), this, &bmuDebug::menuClicked);
+    Menu->actions().constLast()->setObjectName("fan_on");
+    Menu->addAction(tr("关闭风扇"), this, &bmuDebug::menuClicked);
+    Menu->actions().constLast()->setObjectName("fan_off");
+    ui->fanControl->setMenu(Menu);
+    //
+    ui->gCommand->setDisabled(true);
+
+    //
+    bmuModel = new SingleBmuModel(ui->tableView);
+    ui->tableView->setModel(bmuModel);
+    ui->tableView->verticalHeader()->hide();
+    ui->tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
+    ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tableView->setAlternatingRowColors(true);
+    // 标题勾选-全选
+    //    QCheckBox* checkBox = new QCheckBox();
+    //    QWidget* headerWidget = new QWidget();
+    //    QHBoxLayout* layout = new QHBoxLayout(headerWidget);
+    //    layout->addWidget(checkBox);
+    //    layout->setAlignment(Qt::AlignCenter);
+    //    layout->setContentsMargins(0, 0, 0, 0);
+    //    ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    //    ui->tableView->horizontalHeader()->setStretchLastSection(true);
+    //    ui->tableView->horizontalHeader()->setSectionsClickable(true);
+    //    ui->tableView->horizontalHeader()->setSectionWidget(0, headerWidget);
+    //    connect(ui->tableView, &QTableView::clicked, this, [this](const QModelIndex& index) {
+    //        if (index.column() == 0 && (index.row() < this->bmuModel->rowCount())) {
+    //            uint state = this->bmuModel->data(index, Qt::CheckStateRole).toUInt();
+    //            qDebug() << index.row() << index.column() << "old" << state;
+    //            state = (state == Qt::Checked ? Qt::Unchecked : Qt::Checked);
+    //            this->bmuModel->setData(index, state, Qt::CheckStateRole);
+    //            qDebug() << index.row() << index.column() << "new" << state;
+    //        }
+    //    });
+}
+
+bmuDebug::~bmuDebug() {
+    if (m_timer) m_timer->stop();
+    if (m_can) delete m_can;
+    delete ui;
+}
+void bmuDebug::btn_clicked() {
+    QPushButton* btn = (QPushButton*)sender();
+    qDebug() << btn->objectName();
+    m_timer->stop();
+    ui->gCommand->setDisabled(true);
+    if (btn->objectName() == "btnOpenPoll") {
+        if (btn->text() == "打开接口") {
+            if (ui->CANBaudrate->currentText() == "500K") {
+                m_can->canSetBaudRate(CAN_500K);
+            } else if (ui->CANBaudrate->currentText() == "250K") {
+                m_can->canSetBaudRate(CAN_250K);
+            } else {
+                m_can->canSetBaudRate(CAN_125K);
+            }
+            m_can->canSetMode(VCI_MODE_NORMAL);
+            int status = m_can->Initialize(USBCAN2, 0, 0);
+            if (status == STATUS_OK) {
+                m_timer->start();
+                if (!m_thread->isRunning()) {
+                    m_thread->start();
+                }
+                ui->status->setStyleSheet("color:green");
+                ui->status->setText("已连接");
+                btn->setText("关闭接口");
+                ui->gCommand->setDisabled(false);
+            } else {
+                ui->status->setStyleSheet("color:red");
+                ui->status->setText("连接失败");
+                ui->gCommand->setDisabled(true);
+            }
+            QSettings("config.ini", QSettings::IniFormat).setValue("bmu/baudrate", ui->CANBaudrate->currentText());
+        } else {
+            btn->setText("打开接口");
+            m_can->Uninitialize();
+            m_thread->stopImmediately();
+            ui->status->setStyleSheet("color:black");
+            ui->status->setText("连接关闭");
+        }
+    } else if (btn->objectName() == "btnOpenListen") {
+        if (ui->CANBaudrate->currentText() == "500K") {
+            m_can->canSetBaudRate(CAN_500K);
+        } else if (ui->CANBaudrate->currentText() == "250K") {
+            m_can->canSetBaudRate(CAN_250K);
+        } else {
+            m_can->canSetBaudRate(CAN_125K);
+        }
+        m_can->canSetMode(VCI_MODE_LISTEN);
+        int status = m_can->Initialize(USBCAN2, 0, 0);
+        if (status == STATUS_OK) {
+            //            timer->start();
+            if (!m_thread->isRunning()) {
+                m_thread->start();
+            }
+            ui->status->setStyleSheet("color:green");
+            ui->status->setText("已连接");
+        } else {
+            ui->status->setStyleSheet("color:red");
+            ui->status->setText("连接失败");
+        }
+        QSettings("config.ini", QSettings::IniFormat).setValue("bmu/baudrate", ui->CANBaudrate->currentText());
+    } else if (btn->objectName() == "btnClose") {
+        m_can->Uninitialize();
+        m_thread->stopImmediately();
+        ui->status->setStyleSheet("color:black");
+        ui->status->setText("连接关闭");
+    }
+}
+void bmuDebug::deal_msg(const QString& msg) {
+    if (msg == "actUpgrade") {
+        if (can_proto_ver == CAN_BMU_V1_1) {
+            myHelper::ShowMessageBoxInfo("不支持该类型BMU升级!");
+            return;
+        }
+        if (!ui->status->text().contains("已连接")) {
+            myHelper::ShowMessageBoxError("请打开接口!");
+            return;
+        }
+        if ((ui->cbProtoVer->currentText() != "BMU1.0") && (ui->cbProtoVer->currentText() != "BMU2.0")) {
+            myHelper::ShowMessageBoxError("不支持该类型BMU远程升级！");
+            return;
+        }
+        if (ui->poll->isChecked()) {
+            ui->poll->setChecked(false);
+        }
+        //
+        auto dlg = new UpdateDialog();
+        auto id = connect(
+            dlg, &UpdateDialog::msg_send, this,
+            [this](uint32_t id, QByteArray b) {
+                can_message_t msg;
+                msg.id = id;
+                msg.dlc = 8;
+                msg.RTR = 0;
+                msg.IDE = 1;
+                memset(msg.data, 0, msg.dlc);
+                memcpy(msg.data, b.data(), 8);
+                if (m_can->Write(msg) == STATUS_OK) {
+                    ui->com->setStyleSheet(green_Style);
+                } else {
+                    ui->com->setStyleSheet(red_Style);
+                }
+            },
+            Qt::UniqueConnection);
+        dlg->setType(ui->canDstAddr->currentData().toUInt(), can_proto_ver);
+        dlg->exec();
+        disconnect(id);
+        m_can->ClearBuf();
+        //        dlg->deleteLater();
+    } else if (msg == "get_addr") {
+        auto dlg = new frmAddrBox();
+        connect(
+            dlg, &frmAddrBox::set_addr, this,
+            [this](QString uid, int old_addr, int new_addr) {
+                qDebug() << "send:" << uid << old_addr << ",new: " << new_addr;
+                can_message_t msg;
+                msg.id = 0x18D0F100 | (old_addr & 0xFF);
+                msg.dlc = 8;
+                msg.RTR = 0;
+                msg.IDE = 1;
+                memset(msg.data, 0, msg.dlc);
+                QByteArray b = QByteArray::fromHex(uid.toUtf8());
+                b.resize(4);
+                b.insert(0, char(0xB7));
+                b.append(char(new_addr & 0xFF));
+                b.append(char(0x0));
+                b.append(char(0x0));
+                memcpy(msg.data, b.data(), 8);
+                if (m_can->Write(msg) == STATUS_OK) {
+                    ui->com->setStyleSheet(green_Style);
+                } else {
+                    ui->com->setStyleSheet(red_Style);
+                }
+            },
+            Qt::UniqueConnection);
+        connect(
+            dlg, &frmAddrBox::get_addr, this,
+            [this]() {
+                can_message_t msg;
+                msg.id = 0x18FEF1FF;
+                msg.dlc = 8;
+                msg.RTR = 0;
+                msg.IDE = 1;
+                memset(msg.data, 0, msg.dlc);
+                msg.data[0] = 0xC1;
+                if (m_can->Write(msg) == STATUS_OK) {
+                    ui->com->setStyleSheet(green_Style);
+                } else {
+                    ui->com->setStyleSheet(red_Style);
+                }
+            },
+            Qt::UniqueConnection);
+        connect(m_thread, &CanReadThread::receive_data, dlg, [dlg](can_message_t msg) {
+            uint8_t addr = (msg.id >> 8) & 0xFF;
+            uint8_t pf = (msg.id >> 16) & 0xFF;
+            uint32_t uid = pu8ToU32(&msg.data[4]);
+            if ((pf == 0xD0 || pf == 0xFE) && (uid != 0)) {
+                if (dlg) dlg->setList(uid, addr);
+            }
+        });
+        dlg->exec();
+        disconnect(dlg);
+        dlg = nullptr;
+        //        dlg->deleteLater();
+    }
+}
+void bmuDebug::timer_bmu2_0() {
+    static int index = 0;
+    if (!m_thread->isRunning()) {
+        ui->status->setText("接收错误，请重新打开！");
+        ui->status->setStyleSheet("color:red");
+    }
+    if (!ui->poll->isChecked()) return;
+    this->m_timer->stop();
+
+    can_message_t msg;
+    //
+    if (can_proto_ver == CAN_BMU_V2_0) {
+        m_timer->setInterval(10);
+        // index 10毫秒累加
+        msg.dlc = 8;
+        msg.RTR = 0;
+        msg.IDE = 1;
+        memset(msg.data, 0, msg.dlc);
+        // 1. 300ms  CMU 读 BMU 数据
+        if (index % 30 == 0) {
+            ui->com->setStyleSheet(red_Style);
+            uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
+            uint16_t Iset = qRound(ui->dISet->value() * 10) + 32000;
+            msg.id = 0x18D0F100 | bmu_id;
+            msg.data[0] = 0xA1;
+            msg.data[1] = (Iset >> 8) & 0xFF;  // 簇电流
+            msg.data[2] = Iset & 0xFF;
+            msg.data[3] = ui->cbFan1->isChecked() ? 0x55 : 0x44;  // 风机控制
+            msg.data[4] = 0b11001111;                             // 概要信息
+            if (index % 50 == 0) {
+                msg.data[4] = 0xFF;  // 概要信息
+            }
+            msg.data[5] = 0xFF;  // 详细信息
+            m_can->Write(msg);
+        }
+    }
+    index++;
+    this->m_timer->start();
+}
+// 根据版本修改界面
+void bmuDebug::uiChange() {
+    can_proto_ver = CAN_PROTO(ui->cbProtoVer->currentIndex());
+
+    if (can_proto_ver == CAN_BMU_V1_1) {
+        ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
+        ui->gInfo->setTitle("温度信息");
+        ui->errStatus->setStyleSheet("QLabel { color : red; }");
+        QList<QWidget*> allList;
+        allList.append(ui->gCommand->findChildren<QWidget*>());
+        allList.append(ui->gInfo->findChildren<QWidget*>());
+
+        QList<QWidget*> hideList;
+        hideList << ui->setBalanceMode << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->setBalance << ui->setAddr << ui->info
+                 << ui->AdjUcell << ui->AdjTcell << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl
+                 << ui->sleep << ui->wakeup << ui->reboot << ui->setNTcell << ui->setNUcell << ui->resetPar << ui->UcellMax << ui->UcellMin;
+        foreach (QWidget* w, allList) {
+            if (hideList.contains(w))
+                w->hide();
+            else {
+                w->show();
+            }
+        }
+    } else if (can_proto_ver == CAN_BMU_V1) {
+        ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
+        ui->gInfo->setTitle("均衡信息");
+        ui->info->setText("↓右键修改模式");
+
+        QList<QWidget*> allList;
+        allList.append(ui->gCommand->findChildren<QWidget*>());
+        allList.append(ui->gInfo->findChildren<QWidget*>());
+        QList<QWidget*> hideList;
+        hideList << ui->setBalanceMode << ui->cbFan1 << ui->cbFan2 << ui->AdjUcell << ui->AdjTcell << ui->dSetBanlanceU << ui->dSetBanlanceUdiff
+                 << ui->dSetBanlanceT << ui->setBalance << ui->setAddr;
+        foreach (QWidget* w, allList) {
+            if (hideList.contains(w))
+                w->hide();
+            else {
+                w->show();
+            }
+        }
+        ui->errStatus->setStyleSheet("QLabel { color : red; }");
+    } else if (can_proto_ver == CAN_BMU_V2_0) {
+        ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
+        ui->gInfo->setTitle("其他信息");
+        ui->errStatus->setStyleSheet("QLabel { color : red; }");
+        ui->info->setText("");
+        QList<QWidget*> allList;
+        allList.append(ui->gCommand->findChildren<QWidget*>());
+        allList.append(ui->gInfo->findChildren<QWidget*>());
+
+        QList<QWidget*> hideList;
+        hideList << ui->cbFan2 << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl << ui->setNTcell
+                 << ui->setNUcell << ui->UcellMax << ui->UcellMin;
+        foreach (QWidget* w, allList) {
+            if (hideList.contains(w))
+                w->hide();
+            else {
+                w->show();
+            }
+        }
+    }
+}
+void bmuDebug::timerUpdate() {
+    static int index = 0;
+    if (!m_thread->isRunning()) {
+        ui->status->setText("接收错误，请重新打开！");
+        ui->status->setStyleSheet("color:red");
+    }
+    if (!ui->poll->isChecked()) return;
+    this->m_timer->stop();
+
+    can_message_t msg;
+    //
+    if (can_proto_ver == CAN_BMU_V1) {
+        m_timer->setInterval(100);
+        msg.id = gen_id(0x60, 0xF0, ui->canDstAddr->currentData().toUInt(), 0, 0, 1);
+        msg.dlc = 8;
+        msg.RTR = 0;
+        msg.IDE = 1;
+        memset(msg.data, 0, msg.dlc);
+        switch (index) {
+            case 0: {
+                uint16_t Iset = qRound(ui->dISet->value() * 10);
+                msg.data[2] = Iset >> 8;
+                msg.data[3] = Iset & 0xFF;
+            } break;
+            case 1: {
+                uint16_t Iset = qRound(ui->dISet->value() * 10);
+                msg.data[2] = Iset >> 8;
+                msg.data[3] = Iset & 0xFF;
+                msg.data[4] = 0x00;
+                msg.data[5] = 0xBB;
+            } break;
+            case 2:  // 休眠状态
+                msg.data[0] = 0x32;
+                msg.data[1] = 0x04;
+                break;
+                //        case 3:  // 单体数量
+                //            msg.data[0] = 0x32;
+                //            msg.data[1] = 0x07;
+                //            break;
+                //        case 4:  // 温度数量
+                //            msg.data[0] = 0x32;
+                //            msg.data[1] = 0x08;
+                //            break;
+                //        case 5:
+                //            msg.data[3] = 0xAA;
+                //            break;
+        }
+        index = index % 3;
+        m_mutex.lock();
+        if (m_can->Write(msg) == STATUS_OK) {
+            ui->com->setStyleSheet(green_Style);
+            //            do {
+            //                if (m_can->Read(msg, 500) == 1) {
+            //                    if (parseData(msg)) {
+            //                        continue;
+            //                    }
+            //                } else {
+            //                    ui->com->setStyleSheet(red_Style);
+            //                }
+            //                break;  // 处理完毕退出循环
+            //            } while (1);
+        }
+        m_mutex.unlock();
+        uiUpdate();
+    } else if (can_proto_ver == CAN_BMU_V1_1) {
+        m_timer->setInterval(10);
+        // index 10毫秒累加
+        msg.dlc = 8;
+        msg.RTR = 0;
+        msg.IDE = 1;
+        memset(msg.data, 0, msg.dlc);
+        // 1. 300ms主控广播 0x1801F5A4
+        if (index % 30 == 0) {
+            ui->com->setStyleSheet(red_Style);
+            msg.id = 0x1801F5A4;
+            uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
+            msg.data[0] = bmu_id;
+            msg.data[1] = 0x07;  // 请求-总压帧,电池电压概要帧,温度概要帧
+            msg.data[2] = 0;
+            msg.data[3] = 0;
+            uint16_t Iset = qRound(ui->dISet->value() * 10) + 32000;
+            msg.data[4] = Iset;
+            m_can->Write(msg);
+        }
+        // 2. 5000ms主控请求版本信息帧 0x1802F5A4
+        if (index % 500 == 0) {
+            msg.id = 0x1802F5A4;
+            memset(msg.data, 0, msg.dlc);
+            msg.data[0] = 0xAA;
+            m_can->Write(msg);
+        }
+        // 3. 60ms以上 主控广播请求详细信息帧 0x1803F5A4
+        if (index % 6 == 0) {
+            uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();  //(index / 6);
+            msg.id = 0x1803F5A4;
+            memset(msg.data, 0, msg.dlc);
+            msg.data[0] = bmu_id;                      // 从控ID
+            msg.data[1] = 0x01 << ((index / 30) % 2);  // 单体电压使能（bit0），单体温度使能（bit1）
+            uint8_t fan = ui->cbFan2->isChecked();
+            fan = fan << 0x01 | ui->cbFan1->isChecked();
+            msg.data[2] = fan;  // 风扇 1 控制（bit0）,风扇 2 控制（bit1）
+            m_can->Write(msg);
+        }
+        // 4. 2000ms 0x1804F5A4：主控广播信息 均衡控制
+        if (index % 200 == 0) {
+            msg.id = 0x1804F5A4;
+            memset(msg.data, 0, msg.dlc);
+            uint64_t value = this->bmuModel->getChecked();
+            msg.data[0] = ui->canDstAddr->currentData().toUInt();  // 从控ID
+            msg.data[1] = value & 0xFF;                            // B1-B8 均衡控制,1开启
+            msg.data[2] = value >> 8 & 0xFF;                       // B9-B16 均衡控制,1开启
+            msg.data[3] = value >> 16 & 0xFF;                      // B17-B24 均衡控制,1开启
+            msg.data[4] = value >> 24 & 0xFF;                      // B25-B32 均衡控制,1开启
+            msg.data[5] = value >> 32 & 0xFF;                      // B33-B40 均衡控制,1开启
+            msg.data[6] = value >> 40 & 0xFF;                      // B41-B48 均衡控制,1开启
+            msg.data[7] = value >> 48 & 0xFF;                      // B49-B56 均衡控制,1开启
+            m_can->Write(msg);
+        }
+        // 1. 300ms主控广播 0x1801F5A4
+        uiUpdate();
+    } else if (can_proto_ver == CAN_BMU_V2_0) {
+        this->timer_bmu2_0();
+        uiUpdate();
+    }
+    index++;
+    this->m_timer->start();
+}
+void bmuDebug::doCommand(uint16_t value[4], int ptp) {
+    can_message_t msg;
+    msg.id = gen_request(ui->canDstAddr->currentData().toUInt(), ptp);
+    msg.dlc = 8;
+    msg.RTR = 0;
+    msg.IDE = 1;
+    memset(msg.data, 0, msg.dlc);
+
+#if 1
+    // 由于CAN协议支持的是浮点型字节顺序
+    // 当数据位字节型数据时需要调换字节顺序
+    msg.data[0] = value[0] >> 8;
+    msg.data[1] = value[0] & 0xFF;
+
+    msg.data[2] = value[1] >> 8;
+    msg.data[3] = value[1] & 0xFF;
+
+    msg.data[4] = value[2] >> 8;
+    msg.data[5] = value[2] & 0xFF;
+
+    msg.data[6] = value[3] >> 8;
+    msg.data[7] = value[3] & 0xFF;
+#else
+    memcpy(msg.data, value, sizeof(value));
+#endif
+    m_mutex.lock();
+    if (m_can->Write(msg) == STATUS_OK) {
+        ui->com->setStyleSheet(green_Style);
+        //        do {
+        //            if (m_can->Read(msg, 500) == 1) {
+        //                if (parseData(msg)) {
+        //                    continue;
+        //                }
+        //            } else {
+        //                ui->com->setStyleSheet(red_Style);
+        //            }
+        //            if (m_can->GetBufferLen() > 0) continue;
+        //            break;  // 处理完毕退出循环
+        //        } while (1);
+    }
+    m_mutex.unlock();
+}
+
+void bmuDebug::doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp, uint8_t pf) {
+    uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
+    can_message_t msg;
+    if (ptp) {
+        msg.id = 0x18D0F100 | bmu_id | ((uint32_t)pf << 16);
+    } else {
+        msg.id = 0x18D0F1FF | ((uint32_t)pf << 16);
+    }
+    msg.dlc = 8;
+    msg.RTR = 0;
+    msg.IDE = 1;
+    memset(msg.data, 0, msg.dlc);
+    msg.data[0] = cmd;
+#if 1
+    // 由于CAN协议支持的是浮点型字节顺序
+    // 当数据位字节型数据时需要调换字节顺序
+    msg.data[1] = value[0] >> 8;
+    msg.data[2] = value[0] & 0xFF;
+
+    msg.data[3] = value[1] >> 8;
+    msg.data[4] = value[1] & 0xFF;
+
+    msg.data[5] = value[2] >> 8;
+    msg.data[6] = value[2] & 0xFF;
+
+    msg.data[7] = value[3] & 0xFF;
+#else
+    memcpy(&msg.data[1], value, 7);
+#endif
+    //    m_mutex.lock();
+    if (m_can->Write(msg) == STATUS_OK) {
+        ui->com->setStyleSheet(green_Style);
+        //        do {
+        //            if (m_can->Read(msg, 500) == 1) {
+        //                if (parseData_v2_0(msg)) {
+        //                    continue;
+        //                }
+        //            } else {
+        //                ui->com->setStyleSheet(red_Style);
+        //            }
+        //            if (m_can->GetBufferLen() > 0) continue;
+        //            break;  //处理完毕退出循环
+        //        } while (1);
+    } else {
+        ui->com->setStyleSheet(red_Style);
+    }
+    //    m_mutex.unlock();
+}
+
+enum BALANCE_MODE {
+    BALANCE_STOP = 0x0,
+    BALANCE_FORCE = 0x55,
+    BALANCE_MANUAL = 0x88,
+    BALANCE_AUTO = 0xAA,
+};
+QString GetBalanceValue(uint8_t mode, int8_t i) {
+    double Ib = i;
+    Ib *= 0.1;
+    switch (mode) {
+        case BALANCE_STOP:
+            return "STOP";
+            break;
+        case BALANCE_FORCE:
+            if (i == 0) return QString("FORCE");
+            return QString("FORCE:%1 A").arg(QString::number(Ib));
+            break;
+        case BALANCE_AUTO:
+            if (i == 0) return QString("AUTO");
+
+            return QString("AUTO:%1 A").arg(QString::number(Ib));
+            break;
+        case BALANCE_MANUAL:
+            if (i == 0) return QString("MANUAL");
+            return QString("MANUAL:%1 A").arg(QString::number(Ib));
+            break;
+        default:
+            if (i == 0) return QString("ERR:0x%1").arg(QString::number(mode, 16));
+            break;
+    }
+    return QString("ERR:0x%1,%2").arg(QString::number(mode, 16).arg(Ib));
+}
+QString GetBalanceStatus(uint16_t status) {
+    QStringList statusList;
+    if ((((status >> 0) & 0x01) > 0)) statusList << "1";
+    if ((((status >> 1) & 0x01) > 0)) statusList << "2";
+    if ((((status >> 2) & 0x01) > 0)) statusList << "3";
+    if ((((status >> 3) & 0x01) > 0)) statusList << "4";
+    if ((((status >> 4) & 0x01) > 0)) statusList << "5";
+    if ((((status >> 5) & 0x01) > 0)) statusList << "6";
+    if ((((status >> 6) & 0x01) > 0)) statusList << "7";
+    if ((((status >> 7) & 0x01) > 0)) statusList << "8";
+    if ((((status >> 8) & 0x01) > 0)) statusList << "9";
+    if ((((status >> 9) & 0x01) > 0)) statusList << "10";
+    if ((((status >> 10) & 0x01) > 0)) statusList << "11";
+    if ((((status >> 11) & 0x01) > 0)) statusList << "12";
+    if ((((status >> 12) & 0x01) > 0)) statusList << "13";
+    if ((((status >> 13) & 0x01) > 0)) statusList << "14";
+    if ((((status >> 14) & 0x01) > 0)) statusList << "15";
+    if ((((status >> 15) & 0x01) > 0)) statusList << "16";
+    //    if (statusList.size() > 0) statusList.insert(0, QString::number(status, 16));
+    return statusList.join("|");
+}
+QString GetBitStatus(uint16_t value, QStringList tips) {
+    QStringList statusList;
+    QStringList tipList;
+    if (tips.count() == 0) {
+        tipList = QStringList({"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"});
+    } else {
+        tipList = tips;
+    }
+    for (int i = 0; i < tipList.size(); i++) {
+        if ((((value >> i) & 0x01) > 0)) statusList << tipList.at(i);
+    }
+    return statusList.join("|");
+}
+void bmuDebug::uiUpdate() {
+    BMU_DATA_T* pBmuData = &m_bmu_data;
+    bmuModel->setBmuData(m_bmu_data);
+    ui->Udc->setValue(pBmuData->Udc);
+    ui->Tpole_1->setValue(pBmuData->Tpole[0]);
+    ui->Tpole_2->setValue(pBmuData->Tpole[1]);
+
+    double Usum = 0;
+    for (int i = 0; i < pBmuData->NcellU; i++) {
+        Usum += pBmuData->Ucell[i];
+    }
+    ui->UdcSUM->setValue(Usum);
+    if (this->can_proto_ver == CAN_BMU_V1) {
+        pBmuData->UMaxId = 0;
+        pBmuData->UMax = pBmuData->Ucell[0];
+        pBmuData->UMinId = 0;
+        pBmuData->UMin = pBmuData->Ucell[0];
+        for (int i = 0; i < pBmuData->NcellU; i++) {
+            if (pBmuData->Ucell[i] > pBmuData->UMax) {
+                pBmuData->UMaxId = i;
+                pBmuData->UMax = pBmuData->Ucell[i];
+            }
+            if (pBmuData->Ucell[i] < pBmuData->UMin) {
+                pBmuData->UMinId = i;
+                pBmuData->UMin = pBmuData->Ucell[i];
+            }
+            if (pBmuData->UcellMaxHis < pBmuData->UMax || pBmuData->UcellMaxHis < 0.5f) {
+                pBmuData->UcellMaxHis = pBmuData->UMax;
+                pBmuData->UcellMaxHisId = pBmuData->UMaxId;
+            }
+            if (pBmuData->UcellMinHis > pBmuData->UMin || pBmuData->UcellMinHis < 0.5f) {
+                pBmuData->UcellMinHis = pBmuData->UMin;
+                pBmuData->UcellMinHisId = pBmuData->UMinId;
+            }
+        }
+        ui->UcellMaxHis->setText(QString("历史最高电压(%1): %2V").arg(pBmuData->UcellMaxHisId + 1).arg(pBmuData->UcellMaxHis));
+        ui->UcellMinHis->setText(QString("历史最低电压(%1): %2V").arg(pBmuData->UcellMinHisId + 1).arg(pBmuData->UcellMinHis));
+        ui->UcellMax->setText(QString("最高电压(%1): %2V").arg(pBmuData->UMaxId + 1).arg(pBmuData->UMax));
+        ui->UcellMin->setText(QString("最低电压(%1): %2V").arg(pBmuData->UMinId + 1).arg(pBmuData->UMin));
+        ui->Trise->setText(QString("最大温升(%1): %2℃").arg(pBmuData->TriseID).arg(pBmuData->Trise));
+        ui->BalSet->setText(GetBalanceValue(pBmuData->BalanceMode, pBmuData->BalanceIset));
+        ui->BalU24->setText(QString("均衡电压: %1 V").arg(pBmuData->Balance24));
+        ui->BalNchg->setText(QString("放电通道数: %1").arg(pBmuData->BalanceNchg));
+        ui->BalNdischg->setText(QString("放电通道数: %1").arg(pBmuData->BalanceNdischg));
+        ui->BalIa->setText(QString("均衡电流: %1 A").arg(pBmuData->BalanceIa));
+        ui->BalErr->setText("均衡故障: " + GetBalanceStatus(pBmuData->BalanceErr));
+        ui->BalStatus->setText(QString("%1: %2").arg("均衡", GetBitStatus((pBmuData->Status >> 8), {"1.25V错误", "正母线错误", "电流异常", "24V超范围",
+                                                                                                    "单体电压超范围", "均衡参数错误", "极性Mos故障"})));
+        ui->SleepStatus->setText(QString("休眠状态: %1").arg(pBmuData->Sleep == 0xAA55 ? "休眠" : "运行"));
+        ui->FanStatus->setText(
+            QString("风机:%1,干接点:%2").arg((pBmuData->Status & 0b1000) > 0 ? "开启" : "关闭", (pBmuData->Status & 0b100) > 0 ? "开路" : "闭合"));
+        ui->errStatus->setText(
+            GetBitStatus(pBmuData->Err, {"配置状态", "均衡状态", "时钟异常", "低温异常", "过温异常", "单体过压", "单体欠压", "单体断线", "总正断线", "总负断线",
+                                         "校验异常", "参考电压异常", "校准电压异常", "采样通道异常", "芯片故障1", "芯片故障2"}));
+    } else if (this->can_proto_ver == CAN_BMU_V1_1) {
+        ui->errStatus->setText(GetBitStatus(pBmuData->warn, {"硬件故障", "电压断线", "通讯故障", "温度断线"}));
+        ui->Trise->setText(QString("最高电压(%1): %2V").arg(pBmuData->UMaxId + 1).arg(pBmuData->UMax));
+        ui->SleepStatus->setText(QString("最低电压(%1): %2V").arg(pBmuData->UMinId + 1).arg(pBmuData->UMin));
+
+        ui->BalSet->setText(QString("最高温度(%1): %2℃").arg(pBmuData->TMaxId + 1).arg(pBmuData->TMax));
+        ui->BalNchg->setText(QString("最低温度(%1): %2℃").arg(pBmuData->TMinId + 1).arg(pBmuData->TMin));
+        ui->BalNdischg->setText(QString("最高极柱(%1): %2℃").arg(pBmuData->TPoleMaxId + 1).arg(pBmuData->TPoleMax));
+        ui->BalU24->setText(QString("最低极柱(%1): %2℃").arg(pBmuData->TPoleMinId + 1).arg(pBmuData->TPoleMin));
+
+        ui->BalIa->setText(QString("均衡开启数量: %1").arg(pBmuData->BalanceN));
+        ui->BalErr->setText(QString("均衡最高温度: %1 ℃").arg(pBmuData->BalanceTMax));
+
+        ui->FanStatus->setText(
+            QString("风机1:%1,风机2:%2").arg((pBmuData->fan_status & 0b01) > 0 ? "开启" : "关闭", (pBmuData->fan_status & 0b10) > 0 ? "开启" : "关闭"));
+    } else if (this->can_proto_ver == CAN_BMU_V2_0) {
+        ui->info->setText(QString("%1,%2").arg(GET_BIT(pBmuData->Status, 0) ? "寻址中" : "寻址完成", GET_BIT(pBmuData->Status, 1) ? "地址锁定" : "地址未锁"));
+
+        ui->Trise->setText(QString("最大均衡温度(%1): %2℃").arg(pBmuData->BalanceTMaxId).arg(pBmuData->BalanceTMax));
+        ui->BalSet->setText(GetBalanceValue(pBmuData->BalanceMode, pBmuData->BalanceIset));
+
+        ui->BalSet->setText(QString("最高温度(%1): %2℃").arg(pBmuData->TMaxId + 1).arg(pBmuData->TMax));
+        ui->BalNchg->setText(QString("最低温度(%1): %2℃").arg(pBmuData->TMinId + 1).arg(pBmuData->TMin));
+        ui->BalNdischg->setText(QString("最高极柱(%1): %2℃").arg(pBmuData->TPoleMaxId + 1).arg(pBmuData->TPoleMax));
+        ui->BalU24->setText(QString("最低极柱(%1): %2℃").arg(pBmuData->TPoleMinId + 1).arg(pBmuData->TPoleMin));
+        ui->BalIa->setText(QString("%1(%2): %3V").arg("最高电压").arg(pBmuData->UMaxId + 1).arg(pBmuData->UMax));
+        ui->BalErr->setText(QString("%1(%2): %3V").arg("最低电压").arg(pBmuData->UMinId + 1).arg(pBmuData->UMin));
+        ui->BalStatus->setText(QString("%1: %2(%3)").arg("均衡", (pBmuData->Status & 0b10000) > 0 ? "开启" : "关闭").arg(pBmuData->BalanceN));
+        ui->SleepStatus->setText(QString("休眠状态: %1").arg(pBmuData->Sleep == 0xAA55 ? "休眠" : "运行"));
+        ui->FanStatus->setText(
+            QString("风机:%1,干接点:%2").arg((pBmuData->Status & 0b1000) > 0 ? "开启" : "关闭", (pBmuData->Status & 0b100) > 0 ? "开路" : "闭合"));
+
+        ui->errStatus->setText(
+            GetBitStatus(pBmuData->Err, {"芯片故障", "VREF异常", "配置异常", "电压断线", "温度断线", "总正断线", "总负断线", "电压采样异常", "温度采样异常"}));
+
+        ui->sn->setText(QString("Version: %1,%2,UID: %3")
+                            .arg(QString::number(pBmuData->HardVer, 16).toUpper(), myHelper::IntegerToHexString(pBmuData->SoftVer).toUpper(),
+                                 QByteArray::fromRawData((char*)pBmuData->UniqueID, 4).toHex().toUpper()));
+    }
+}
+static int16_t pu8ToI16(uint8_t* u8data) {
+    int16_t v = 0;
+    if (!u8data) return 0;
+    v = (int16_t)((uint16_t)u8data[1] | (uint16_t)u8data[0] << 8);
+    return v;
+}
+static uint16_t pu8ToU16(uint8_t* u8data) {
+    uint16_t v = 0;
+    if (!u8data) return 0;
+    v = ((uint16_t)u8data[1] | (uint16_t)u8data[0] << 8);
+    return v;
+}
+// 解析报文函数
+// 无下一帧报文时返回false
+bool bmuDebug::parseData(can_message_t& msg) {
+    // 解压包
+    Packet_Typedef CanPacket;
+    uint8_t BmuOffsetAddr;  // BMU偏移地址
+    do {
+        if (true == dv_BMSProtocol.packet_unpack(&msg, &CanPacket)) {
+            if (CanPacket.id.ProtoNo != BMSP_PROTNO) continue;  // 非BMU数据下一循环
+            if (CanPacket.id.ErrType != BMSP_ERR_OK) continue;  // 有错误下一循环
+            // 回应类型不对或BMU地址超范围均结束本次循环
+            if (CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_GET_REPLY && CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_SET_REPLY &&
+                CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_READ_REPLY) {
+                continue;
+            }
+            // 双CAN模式下,0-SYS_MAX_CANxBmuNum-1U为CAN1数据
+            //  SYS_MAX_CANxBmuNum为CAN2数据
+            // 单CAN
+            if (CanPacket.id.SrcAddr >= SYS_MAX_BmuNum) continue;
+            BmuOffsetAddr = CanPacket.id.SrcAddr;
+
+            BMU_DATA_T* pBmuData = &m_bmu_data;
+            uint16_t value_type = CanPacket.u16ValueType;
+            switch (value_type) {
+                case BMSP_VALUE_BUS_VOLT_POLE:  // 0x001总电压和极柱温度
+                    pBmuData->Udc = pu8ToU16(&CanPacket.u8Data[0]) / 1000.0;
+                    pBmuData->Tpole[0] = pu8ToI16(&CanPacket.u8Data[2]) / 10.0;
+                    pBmuData->Tpole[1] = pu8ToI16(&CanPacket.u8Data[4]) / 10.0;
+                    break;
+                case BMSP_VALUE_TEMP1_3:  // 0x002电池包温度1-3
+                case BMSP_VALUE_TEMP4_6:  // 0x003电池包温度4-6
+                case BMSP_VALUE_TEMP7_9:  // 0x004电池包温度7-9
+                {
+                    uint16_t offset_id = (value_type - BMSP_VALUE_TEMP1_3) * 3U;
+                    uint16_t loop = MIN(SYS_MAX_BMU_PackTNum - offset_id, 3);
+                    for (uint8_t i = 0; i < loop; i++) {
+                        pBmuData->Tcell[i + offset_id] = pu8ToI16(&CanPacket.u8Data[2 * i]) / 10.0;
+                    };
+                } break;
+                case BMSP_VALUE_BMU_OW_STATUS:  // 0x006断线状态和温升
+                    pBmuData->Ubreak = pu8ToU16(&CanPacket.u8Data[0]);
+                    pBmuData->Trise = pu8ToU16(&CanPacket.u8Data[2]) / 10.0;
+                    pBmuData->TriseID = pu8ToU16(&CanPacket.u8Data[4]);
+                    break;
+                case BMSP_VALUE_V_CELL1_3:    // 0x007单体1-3电压
+                case BMSP_VALUE_V_CELL4_6:    // 0x008单体4-6电压
+                case BMSP_VALUE_V_CELL7_9:    // 0x009单体7-9电压
+                case BMSP_VALUE_V_CELL10_12:  // 0x00A单体10-12电压
+                case BMSP_VALUE_V_CELL13_15:  // 0x00B单体13-15电压
+                case BMSP_VALUE_V_CELL16_18:  // 0x00C单体16-18电压/@SYS_MAX_BMU_CellNum
+                {
+                    uint16_t offset_id = (value_type - BMSP_VALUE_V_CELL1_3) * 3U;
+                    uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
+                    for (uint8_t i = 0; i < loop; i++) {
+                        if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
+                        pBmuData->Ucell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]) / 10000.0;
+                    };
+                } break;
+                case BMSP_VALUE_CHG_CELL1_3:
+                case BMSP_VALUE_CHG_CELL4_6:
+                case BMSP_VALUE_CHG_CELL7_9:
+                case BMSP_VALUE_CHG_CELL10_12:
+                case BMSP_VALUE_CHG_CELL13_15:
+                case BMSP_VALUE_CHG_CELL16_18: {
+                    uint16_t offset_id = (value_type - BMSP_VALUE_CHG_CELL1_3) * 3U;
+                    uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
+                    for (uint8_t i = 0; i < loop; i++) {
+                        if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
+                        pBmuData->Echg[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]);
+                    };
+                } break;
+                case BMSP_VALUE_DISCHG_CELL1_3:
+                case BMSP_VALUE_DISCHG_CELL4_6:
+                case BMSP_VALUE_DISCHG_CELL7_9:
+                case BMSP_VALUE_DISCHG_CELL10_12:
+                case BMSP_VALUE_DISCHG_CELL13_15:
+                case BMSP_VALUE_DISCHG_CELL16_18: {
+                    uint16_t offset_id = (value_type - BMSP_VALUE_CHG_CELL1_3) * 3U;
+                    uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
+                    for (uint8_t i = 0; i < loop; i++) {
+                        if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
+                        pBmuData->Edischg[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]);
+                    };
+                } break;
+                case BMSP_VALUE_BALANCE_STATUS:  // 0x101均衡状态
+                    // BMU运行状态-均衡
+                    pBmuData->BalanceMode = CanPacket.u8Data[0];
+                    pBmuData->BalanceIset = int8_t(CanPacket.u8Data[1]);
+                    pBmuData->BalanceNchg = CanPacket.u8Data[2];
+                    pBmuData->BalanceNdischg = CanPacket.u8Data[3];
+                    pBmuData->BalanceStatus = pu8ToU16(&CanPacket.u8Data[4]);
+                    break;
+                case BMSP_VALUE_BMU_VERSION:  // 0x102BMU软硬件版本
+                    pBmuData->HardVer = pu8ToU16(&CanPacket.u8Data[0]);
+                    pBmuData->SoftVer = ((uint32_t)pu8ToU16(&CanPacket.u8Data[2])) | ((uint32_t)pu8ToU16(&CanPacket.u8Data[4]) << 16);
+                    break;
+                case BMSP_VALUE_BMU_RUN_STATE:  // 0x103BMU运行状态
+                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[0]);
+                    pBmuData->Ubreak |= ((uint64_t)pu8ToU16(&CanPacket.u8Data[2])) << 16;
+                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[4]);
+                    break;
+                case 0x104:  // 均衡信息
+                    pBmuData->BalanceIa = pu8ToI16(&CanPacket.u8Data[0]) / 1000.0;
+                    pBmuData->Balance24 = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;
+                    pBmuData->BalanceErr = pu8ToU16(&CanPacket.u8Data[4]);
+                    break;
+                case BMSP_VALUE_BMU_SLEEP_STATE:  // 休眠信息
+                    pBmuData->Sleep = pu8ToI16(&CanPacket.u8Data[0]);
+                    break;
+                case 0x207:  // 单体数量
+                    pBmuData->NcellU = pu8ToI16(&CanPacket.u8Data[0]);
+                    break;
+                case 0x208:  // 温度数量
+                    pBmuData->NcellT = pu8ToI16(&CanPacket.u8Data[0]);
+                    break;
+                case BMSP_VALUE_READ_ADDR_TRIGGER:  // 0xFE0 读拨码+地址
+                    pBmuData->boma = pu8ToU16(&CanPacket.u8Data[0]);
+                    pBmuData->addr = pu8ToU16(&CanPacket.u8Data[2]);
+                    ui->statusBar->setText(QString("拨码：%1,地址%2").arg(pBmuData->boma).arg(pBmuData->addr));
+                    break;
+                default:
+                    break;
+            }
+        }
+    } while (0);
+    return CanPacket.id.CNT;
+}
+
+bool bmuDebug::parseData_V1_1(can_message_t& msg) {
+    // 解压包
+    J1939_Packet_Typedef CanPacket;
+    uint8_t BmuAddr;  // BMU地址
+    do {
+        if (true == J1939_Unpack(&msg, &CanPacket)) {
+            if (CanPacket.id.EDP != 0) continue;  // 非BMU数据下一循环
+            if (CanPacket.id.DP != 0) continue;   // 有错误下一循环
+            // 回应类型不对或BMU地址超范围均结束本次循环
+            if (CanPacket.id.PS != 0xA4) {
+                continue;
+            }
+            // 双CAN模式下,0-SYS_MAX_CANxBmuNum-1U为CAN1数据
+            //  SYS_MAX_CANxBmuNum为CAN2数据
+            // 单CAN
+            if (CanPacket.id.SA >= SYS_MAX_BmuNum) continue;
+            BmuAddr = CanPacket.id.SA;
+
+            BMU_DATA_T* pBmuData = &m_bmu_data;
+            uint16_t pdu_type = CanPacket.id.PF;
+            switch (pdu_type) {
+                case 0x01: {  // 0x001总电压
+                    uint32_t val = pu8ToU32(CanPacket.u8Data);
+                    val = (val >> 8) | 0xFFF;
+                    pBmuData->Udc = val / 1000.0;
+                    pBmuData->fan_status = CanPacket.u8Data[3];
+                    pBmuData->warn = CanPacket.u8Data[4];
+                    pBmuData->NpoleT = MIN(CanPacket.u8Data[5], SYS_MAX_BMU_PoleTNum);
+                    pBmuData->NcellU = MIN(CanPacket.u8Data[6], SYS_MAX_BMU_CellNum);
+                    pBmuData->NcellT = MIN(CanPacket.u8Data[7], SYS_MAX_BMU_PackTNum);
+                    break;
+                }
+                case 0x02:  // 0x002 电池电压概要帧
+                {
+                    pBmuData->UMaxId = CanPacket.u8Data[0];
+                    pBmuData->UMax = pu8ToU16(&CanPacket.u8Data[1]) / 1000.0;
+                    pBmuData->UMinId = CanPacket.u8Data[3];
+                    pBmuData->UMin = pu8ToU16(&CanPacket.u8Data[4]) / 1000.0;
+                    pBmuData->BalanceN = CanPacket.u8Data[6];
+                    pBmuData->BalanceTMax = CanPacket.u8Data[7] - 40.0;
+                } break;
+                case 0x03:  // 0x003 温度概要帧
+                    pBmuData->TMaxId = CanPacket.u8Data[0];
+                    pBmuData->TMax = CanPacket.u8Data[1] - 40;
+                    pBmuData->TMinId = CanPacket.u8Data[2];
+                    pBmuData->TMin = CanPacket.u8Data[3] - 40;
+                    pBmuData->TPoleMaxId = CanPacket.u8Data[4];
+                    pBmuData->TPoleMax = CanPacket.u8Data[5] - 40;
+                    pBmuData->TPoleMinId = CanPacket.u8Data[6];
+                    pBmuData->TPoleMin = CanPacket.u8Data[7] - 40;
+                    break;
+                case 0x04:  // 0x007单体电压
+                {
+                    uint16_t offset_id = CanPacket.u8Data[0];
+                    uint16_t loop = MIN(pBmuData->NcellU - offset_id, 3);
+                    for (uint8_t i = 0; i < loop; i++) {
+                        if (i + offset_id * 3 >= pBmuData->NcellU) break;
+                        pBmuData->Ucell[i + offset_id * 3] = pu8ToU16(&CanPacket.u8Data[2 * i + 2]) / 1000.0;
+                    };
+                } break;
+                case 0x05:  // 0x05 温度
+                {
+                    uint16_t offset_id = CanPacket.u8Data[0];
+                    uint16_t loop = MIN(pBmuData->NcellT - offset_id, 7);
+                    for (uint8_t i = 0; i < loop; i++) {
+                        if (i + offset_id * 7 >= pBmuData->NcellT) break;
+                        pBmuData->Tcell[i + offset_id * 7] = int8_t(CanPacket.u8Data[i + 2]) - 40.0;
+                    };
+                } break;
+                case 0x06:  // 0x06均衡状态
+                    if (CanPacket.u8Data[0] == BmuAddr) {
+                        pBmuData->BalanceByte[0] = CanPacket.u8Data[1];
+                        pBmuData->BalanceByte[1] = CanPacket.u8Data[2];
+                        pBmuData->BalanceByte[2] = CanPacket.u8Data[3];
+                        pBmuData->BalanceByte[3] = CanPacket.u8Data[4];
+                        pBmuData->BalanceByte[4] = CanPacket.u8Data[5];
+                        pBmuData->BalanceByte[5] = CanPacket.u8Data[6];
+                        pBmuData->BalanceByte[6] = CanPacket.u8Data[7];
+                    }
+                    break;
+                case 0x07:  // 0x07 BMU软硬件版本
+                    pBmuData->SN[0] = CanPacket.u8Data[0];
+                    pBmuData->SN[1] = CanPacket.u8Data[1];
+                    pBmuData->SN[2] = CanPacket.u8Data[2];
+                    pBmuData->SN[3] = CanPacket.u8Data[3];
+                    pBmuData->HardVer = pu8ToU16(&CanPacket.u8Data[4]);
+                    pBmuData->SoftVer = pu8ToU16(&CanPacket.u8Data[6]);
+                    break;
+                default:
+                    break;
+            }
+        }
+    } while (0);
+    return 0;
+}
+bool bmuDebug::parseData_v2_0(can_message_t& msg) {
+    // 解压包
+    J1939_Packet_Typedef CanPacket;
+    uint8_t BmuAddr;  // BMU偏移地址
+    do {
+        if (true == J1939_Unpack(&msg, &CanPacket)) {
+            // 回应类型不对或BMU地址超范围均结束本次循环
+            if (CanPacket.id.SA != 0xF1) {
+                continue;
+            }
+            // 双CAN模式下,0-SYS_MAX_CANxBmuNum-1U为CAN1数据
+            //  SYS_MAX_CANxBmuNum为CAN2数据
+            // 单CAN
+            if (CanPacket.id.PS >= SYS_MAX_BmuNum) continue;
+            BmuAddr = CanPacket.id.PS;
+            BMU_DATA_T* pBmuData = &m_bmu_data;
+            uint16_t value_type = CanPacket.id.PF;
+
+            switch (value_type) {
+                case 0x00:  // 总电压,极柱温度,告警信息
+                    pBmuData->Udc = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;
+                    pBmuData->Tpole[0] = CanPacket.u8Data[2] - 40.0;
+                    pBmuData->Tpole[1] = CanPacket.u8Data[3] - 40.0;
+                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[4]);
+                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[6]);
+                    break;
+                case 0x01:  // 单体概要信息
+                    pBmuData->UMaxId = CanPacket.u8Data[0];
+                    pBmuData->UMax = pu8ToU16(&CanPacket.u8Data[1]) / 1000.0;
+                    pBmuData->UMinId = CanPacket.u8Data[3];
+                    pBmuData->UMin = pu8ToU16(&CanPacket.u8Data[4]) / 1000.0;
+                    pBmuData->NcellU = CanPacket.u8Data[6];
+                    break;
+                case 0x02:  // 温度概要信息
+                    pBmuData->TMaxId = CanPacket.u8Data[0];
+                    pBmuData->TMax = CanPacket.u8Data[1] - 40.0;
+                    pBmuData->TMinId = CanPacket.u8Data[2];
+                    pBmuData->TMin = CanPacket.u8Data[3] - 40.0;
+                    pBmuData->TPoleMax = CanPacket.u8Data[4] - 40.0;
+                    pBmuData->TPoleMin = CanPacket.u8Data[5] - 40.0;
+                    pBmuData->NcellT = CanPacket.u8Data[6];
+                    pBmuData->NpoleT = CanPacket.u8Data[7];
+                    break;
+                case 0x03:  // 均衡概要状态信息
+                    pBmuData->BalanceTMaxId = CanPacket.u8Data[0];
+                    pBmuData->BalanceTMax = CanPacket.u8Data[1] - 40.0;
+                    pBmuData->BalanceTMinId = CanPacket.u8Data[2];
+                    pBmuData->BalanceTMin = CanPacket.u8Data[3] - 40.0;
+                    pBmuData->NBalanceT = CanPacket.u8Data[4];
+                    pBmuData->BalanceN = CanPacket.u8Data[5];
+                    pBmuData->BalanceErr = CanPacket.u8Data[6];
+                    pBmuData->BalanceMode = CanPacket.u8Data[7];
+                    break;
+                case 0x20:
+                case 0x21:
+                case 0x22:
+                case 0x23:
+                case 0x24:
+                case 0x25:
+                case 0x26:
+                case 0x27: {
+                    uint16_t offset_id = (value_type - 0x20) * 8U;
+                    uint16_t loop = MIN(SYS_MAX_BMU_PackTNum - offset_id, 8);
+                    for (uint8_t i = 0; i < loop; i++) {
+                        pBmuData->Tcell[i + offset_id] = CanPacket.u8Data[i] - 40.0;
+                    };
+                } break;
+                case 0x30:  // 单体均衡状态
+                    pBmuData->BalanceStatus = pu8ToU64(CanPacket.u8Data);
+                    break;
+                case 0x31: {  // 电压采样线束状态
+                    uint64_t status = pu8ToU64(CanPacket.u8Data);
+                    pBmuData->Ubreak = status & 0x00FFFFFFFFFF;
+                    pBmuData->Ubreak2 = CanPacket.u8Data[0];
+                    //                    pBmuData->Ubreak2 = 0xFF;
+                } break;
+                case 0x32:  // BMU 版本号
+                    pBmuData->HardVer = pu8ToU16(&CanPacket.u8Data[0]);
+                    pBmuData->SoftVer = pu8ToU32(&CanPacket.u8Data[2]);
+                    break;
+                case 0x05:
+                case 0x06:
+                case 0x07:
+                case 0x08:
+                case 0x09:
+                case 0x0A:
+                case 0x0B:
+                case 0x0C:
+                case 0x0D:
+                case 0x0E:
+                case 0x0F:
+                case 0x10:
+                case 0x11:
+                case 0x12:
+                case 0x13:
+                case 0x14: {
+                    uint16_t offset_id = (value_type - 0x05) * 4U;
+                    uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 4);
+                    for (uint8_t i = 0; i < loop; i++) {
+                        if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
+                        pBmuData->Ucell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]) / 1000.0;
+                    };
+                } break;
+                case 0x33:
+                    pBmuData->SN[0] = CanPacket.u8Data[0];
+                    pBmuData->SN[1] = CanPacket.u8Data[1];
+                    pBmuData->SN[2] = CanPacket.u8Data[2];
+                    pBmuData->SN[3] = CanPacket.u8Data[3];
+                    pBmuData->SN[4] = CanPacket.u8Data[4];
+                    pBmuData->SN[5] = CanPacket.u8Data[5];
+                    pBmuData->SN[6] = CanPacket.u8Data[6];
+                    pBmuData->SN[7] = CanPacket.u8Data[7];
+                    break;
+                case 0xFE:  // BMU 主动上传数据
+                    qDebug() << "0xFE";
+                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[0]);
+                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[2]);
+                    //
+                    pBmuData->UniqueID[0] = CanPacket.u8Data[4];
+                    pBmuData->UniqueID[1] = CanPacket.u8Data[5];
+                    pBmuData->UniqueID[2] = CanPacket.u8Data[6];
+                    pBmuData->UniqueID[3] = CanPacket.u8Data[7];
+                    break;
+                default:
+                    break;
+            }
+        } else {
+            qDebug() << "unpack err!";
+        }
+    } while (0);
+    if (!CanPacket.id.DP) uiUpdate();
+    return CanPacket.id.DP;
+}
+/**
+ * @brief 广播获取拨码及地址
+ * @param addrs
+ * @return
+ */
+int bmuDebug::get_all_addr(std::vector<board_addr_t>& addrs) {
+    addrs.clear();
+    can_message_t msg;
+    msg.id = gen_request(0, 0);
+    msg.dlc = 8;
+    msg.RTR = 0;
+    msg.IDE = 1;
+    memset(msg.data, 0, msg.dlc);
+    msg.data[0] = 0x3F;
+    msg.data[1] = 0xE0;
+    qDebug() << "get all addr";
+    m_mutex.lock();
+    if (m_can->Write(msg) == STATUS_OK) {
+        do {
+            // 读数据，直到失败才返回
+            QElapsedTimer t;
+            t.start();
+            if (m_can->Read(msg, 500) == 1) {
+                Packet_Typedef CanPacket;
+                dv_BMSProtocol.packet_unpack(&msg, &CanPacket);
+                if (CanPacket.u16ValueType == BMSP_VALUE_READ_ADDR_TRIGGER) {
+                    board_addr_t addr;
+                    addr.boma = pu8ToU16(&CanPacket.u8Data[0]);
+                    addr.addr = pu8ToU16(&CanPacket.u8Data[2]);
+                    addrs.push_back(addr);
+                }
+                continue;
+            }
+            qDebug() << "read cost：" << t.elapsed();
+            break;
+        } while (true);
+    }
+    m_mutex.unlock();
+    return 0;
+}
+/**
+ * @brief 获取目标板 版本号字串
+ * @param addr
+ * @return
+ */
+QString bmuDebug::get_version(uint8_t addr) {
+    QString version;
+    uint16_t command = (BMSP_MSGTYPE_BYTE_READ << 12) | BMSP_VALUE_BMU_VERSION;
+    can_message_t msg;
+    msg.id = gen_request(addr, 1);
+    msg.dlc = 8;
+    msg.RTR = 0;
+    msg.IDE = 1;
+    memset(msg.data, 0, msg.dlc);
+    msg.data[0] = (command >> 8) & 0xFF;
+    msg.data[1] = command & 0xFF;
+
+    m_mutex.lock();
+    if (m_can->Write(msg) == STATUS_OK) {
+        do {
+            // 读数据，直到失败才返回
+            if (m_can->Read(msg, 500) == 1) {
+                Packet_Typedef CanPacket;
+                dv_BMSProtocol.packet_unpack(&msg, &CanPacket);
+                if (CanPacket.u16ValueType == BMSP_VALUE_BMU_VERSION) {
+                    uint32_t ver = pu8ToU32(&CanPacket.u8Data[2]);
+
+                    version =
+                        QString("%1,%2").arg(QString::number(pu8ToU16(&CanPacket.u8Data[0]), 16).toUpper()).arg(myHelper::IntegerToHexString(ver).toUpper());
+                }
+            }
+            if (m_can->GetBufferLen() > 0) continue;
+            break;  // 处理完毕退出循环
+        } while (1);
+    }
+    m_mutex.unlock();
+    return version;
+}
+
+void bmuDebug::menuClicked() {
+    QAction* act = (QAction*)sender();
+    qDebug() << act->objectName();
+    if (act->text() == tr("重置配置参数")) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+            if (ui->cbProtoVer->currentText() == "BMU2.0") {
+                uint16_t value[4] = {0xAA55, 0, 0, 0};
+                doCommandV2_0(value, 0xB4, 0);
+            } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+                uint16_t value[4] = {0x2308, 0xAA55, 0, 0};
+                doCommand(value, 1);
+            }
+        }
+    } else if (act->text() == tr("重置均衡参数")) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+            if (ui->cbProtoVer->currentText() == "BMU2.0") {
+                uint16_t value[4] = {0xAA55, 0, 0, 0};
+                doCommandV2_0(value, 0xB6, 0);
+            } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+                uint16_t value[4] = {0x2309, 0xAA55, 0, 0};
+                doCommand(value, 1);
+            }
+        }
+    } else if (act->text() == tr("重置校准参数")) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+            if (ui->cbProtoVer->currentText() == "BMU2.0") {
+                uint16_t value[4] = {0xAA55, 0, 0, 0};
+                doCommandV2_0(value, 0xB5, 0);
+            } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+                uint16_t value[4] = {0x230A, 0xAA55, 0, 0};
+                doCommand(value, 1);
+            }
+        }
+    } else if (act->text() == tr("重置运行参数")) {
+        if (ui->cbProtoVer->currentText() == "BMU1.0") {
+            if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+                uint16_t value[4] = {0x230B, 0xAA55, 0, 0};
+                doCommand(value, 1);
+            }
+        } else {
+            myHelper::ShowMessageBoxInfo("不支持该功能！");
+        }
+    } else if (act->objectName() == "AdjI0") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置母线电流零点值", ok);
+        if (ok) {
+            uint16_t cmd = v.toUInt(&ok);
+            if (ok) {
+                uint16_t value[4] = {0x2302, cmd, 0, 0};
+                doCommand(value, 1);
+            }
+        }
+    } else if (act->objectName() == "AdjIp") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置母线电流正向值", ok);
+        if (ok) {
+            uint16_t cmd = v.toUInt(&ok);
+            if (ok) {
+                uint16_t value[4] = {0x2303, cmd, 0, 0};
+                doCommand(value, 1);
+            }
+        }
+    } else if (act->objectName() == "AdjIn") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置母线电流负向值", ok);
+        if (ok) {
+            uint16_t cmd = v.toUInt(&ok);
+            if (ok) {
+                uint16_t value[4] = {0x2304, cmd, 0, 0};
+                doCommand(value, 1);
+            }
+        }
+    } else if (act->objectName() == "fan_on") {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+            uint16_t value[4] = {0x0000, 0, 0x55, 0};
+            uint16_t Iset = qRound(ui->dISet->value() * 10);
+            value[1] = Iset;
+            doCommand(value, 1);
+        }
+    } else if (act->objectName() == "fan_off") {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+            uint16_t value[4] = {0x0000, 0, 0x44, 0};
+            uint16_t Iset = qRound(ui->dISet->value() * 10);
+            value[1] = Iset;
+            doCommand(value, 1);
+        }
+    } else if (act->objectName() == "BalanceAuto") {
+        uint16_t value[4] = {0, 0, 0, 0};
+        doCommandV2_0(value, 0xAA, 0, 0xD1);
+    } else if (act->objectName() == "BalanceStop") {
+        uint16_t value[4] = {0, 0, 0, 0};
+        doCommandV2_0(value, 0x00, 0, 0xD1);
+    } else if (act->objectName() == "BalanceForce") {
+        uint64_t mode = this->bmuModel->getChecked();
+        uint16_t value[4] = {(mode >> 40 & 0xFFFF), (mode >> 24 & 0xFFFF), (mode >> 8 & 0xFFFF), (mode & 0xFF)};
+        doCommandV2_0(value, 0x55, 1, 0xD1);
+    }
+}
+
+void bmuDebug::pushButton_clicked() {
+    QPushButton* btn = (QPushButton*)sender();
+    if (btn->objectName() == "readID") {
+        ui->statusBar->setText("");
+        if (ui->cbProtoVer->currentText() == "BMU2.0") {
+            //            uint16_t value[4] = {0, 0, 0, 0};
+            //            doCommandV2_0(value, 0xC1, 0x0,0xFE);
+            this->deal_msg("get_addr");
+        } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+            std::vector<board_addr_t> addrs;
+            addrs.clear();
+            get_all_addr(addrs);
+            if (addrs.size() > 0) {
+                QStringList res;
+                foreach (board_addr_t a, addrs) {
+                    res << QString("地址%1,拨码:%2").arg(a.addr).arg(a.boma);
+                }
+                ui->statusBar->setText(res.join(";"));
+            }
+        }
+    } else if (btn->objectName() == "readVer") {
+        ui->statusBar->setText("");
+        QString res = get_version(ui->canDstAddr->currentData().toUInt());
+        ui->statusBar->setText(res);
+    } else if (btn->objectName() == "clearBalErr") {
+        uint16_t value[4] = {0x2201, 0xAA55, 0, 0};
+        doCommand(value, 1);
+    } else if (btn->objectName() == "sleep") {
+        if (ui->cbProtoVer->currentText() == "BMU2.0") {
+            uint16_t value[4] = {0xAA55, 0, 0, 0};
+            doCommandV2_0(value, 0xA2, 0);
+        } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+            uint16_t value[4] = {0x2204, 0xAA55, 0, 0};
+            doCommand(value, 1);
+        }
+    } else if (btn->objectName() == "wakeup") {
+        if (ui->cbProtoVer->currentText() == "BMU2.0") {
+            uint16_t value[4] = {0x55AA, 0, 0, 0};
+            doCommandV2_0(value, 0xA2, 0);
+        } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+            uint16_t value[4] = {0x2204, 0x55AA, 0, 0};
+            doCommand(value, 1);
+        }
+    } else if (btn->objectName() == "reboot") {
+        if (ui->cbProtoVer->currentText() == "BMU2.0") {
+            uint16_t value[4] = {0xAA55, 0, 0, 0};
+            doCommandV2_0(value, 0xA3, 0);
+        } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+            uint16_t value[4] = {0x2FFA, 0x55AA, 0, 0};
+            doCommand(value, 1);
+        }
+    } else if (btn->objectName() == "setNUcell") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置单体采样数量", ok);
+        if (ok) {
+            uint16_t cmd = v.toUInt(&ok);
+            if (ok) {
+                uint16_t value[4] = {0x2207, cmd, 0, 0};
+                myHelper::SetAppValue("num_of_cell", cmd);
+                BMU_DATA_T* pBmuData = &m_bmu_data;
+                pBmuData->NcellU = cmd;
+                doCommand(value, 1);
+            }
+        }
+    } else if (btn->objectName() == "setNTcell") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置电池包温度数量", ok);
+        if (ok) {
+            uint16_t cmd = v.toUInt(&ok);
+            if (ok) {
+                uint16_t value[4] = {0x2208, cmd, 0, 0};
+                myHelper::SetAppValue("num_of_temp", cmd);
+                BMU_DATA_T* pBmuData = &m_bmu_data;
+                pBmuData->NcellT = cmd;
+                doCommand(value, 1);
+            }
+        }
+    } else if (btn->objectName() == "AdjU24") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置母线电压值(mV)", ok);
+        if (ok) {
+            uint16_t cmd = v.toUInt(&ok);
+            if (ok) {
+                uint16_t value[4] = {0x2300, cmd, 0, 0};
+                doCommand(value, 1);
+            }
+        }
+    } else if (btn->objectName() == "AdjDCU") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置DCDC电压值(mV)", ok);
+        if (ok) {
+            uint16_t cmd = v.toUInt(&ok);
+            if (ok) {
+                uint16_t value[4] = {0x2301, cmd, 0, 0};
+                doCommand(value, 1);
+            }
+        }
+    } else if (btn->objectName() == "AdjDC0") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置DC电流零点值", ok);
+        if (ok) {
+            uint16_t cmd = v.toUInt(&ok);
+            if (ok) {
+                uint16_t value[4] = {0x2305, cmd, 0, 0};
+                doCommand(value, 1);
+            }
+        }
+    } else if (btn->objectName() == "AdjUcell") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置标准电压值", ok);
+        if (ok) {
+            uint16_t cmd = v.toDouble(&ok) * 1000;
+            if (ok) {
+                uint16_t value[4] = {0xAA55, cmd, 0, 0};
+                doCommandV2_0(value, 0xB2, 0);
+            }
+        }
+    } else if (btn->objectName() == "AdjTcell") {
+        bool ok;
+        QString v = myHelper::showInputBox("设置标准温度值", ok);
+        if (ok) {
+            uint16_t cmd = v.toInt(&ok) + 40;
+            if (ok) {
+                uint16_t value[4] = {0xAA55, (cmd << 8), 0, 0};
+                doCommandV2_0(value, 0xB3, 0);
+            }
+        }
+    } else if (btn->objectName() == "setBalance") {
+        uint16_t value[4] = {ui->dSetBanlanceU->value() * 1000, ui->dSetBanlanceUdiff->value(), ui->dSetBanlanceT->value(), 0};
+        doCommandV2_0(value, 0xB1, 0);
+    } else if (btn->objectName() == "setAddr") {
+        // 写地址 需点对点
+        bool ok;
+        QString v = myHelper::showInputBox("设置当前连接BMU 地址(以右下显示识别码)", ok);
+        if (ok) {
+            uint16_t cmd = v.toInt(&ok);
+            if (ok) {
+                uint16_t value[4] = {U16FromU8(&m_bmu_data.UniqueID[0]), U16FromU8(&m_bmu_data.UniqueID[2]), cmd << 8, 0};
+                doCommandV2_0(value, 0xB7, 1);
+            }
+        }
+    } else if (btn->objectName() == "resetCal") {
+        qDebug() << "clear max min diff ...";
+        for (int i = 0; i < SYS_MAX_BMU_CellNum; i++) {
+            m_bmu_data.UcellMax[i] = 0;
+            m_bmu_data.UcellMin[i] = 0;
+            m_bmu_data.UcellDiff[i] = 0;
+        }
+        m_bmu_data.UcellMaxHis = 0;
+        m_bmu_data.UcellMinHis = 0;
+    }
+}

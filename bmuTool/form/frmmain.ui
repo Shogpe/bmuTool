@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>QUICreator</class>
+ <widget class="QMainWindow" name="QUICreator">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>826</width>
+    <height>548</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>400</width>
+    <height>100</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <property name="autoFillBackground">
+    <bool>false</bool>
+   </property>
+  </widget>
+  <widget class="QMenuBar" name="menuBar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>826</width>
+     <height>22</height>
+    </rect>
+   </property>
+   <property name="nativeMenuBar">
+    <bool>false</bool>
+   </property>
+   <widget class="QMenu" name="menuUpgrade">
+    <property name="title">
+     <string>系统维护</string>
+    </property>
+    <addaction name="actUpgrade"/>
+   </widget>
+   <addaction name="menuUpgrade"/>
+  </widget>
+  <action name="action">
+   <property name="text">
+    <string>新建文件(&amp;N)</string>
+   </property>
+  </action>
+  <action name="action_O">
+   <property name="text">
+    <string>打开文件(&amp;O)</string>
+   </property>
+  </action>
+  <action name="action_S">
+   <property name="text">
+    <string>保存文件(&amp;S) </string>
+   </property>
+  </action>
+  <action name="action_C">
+   <property name="text">
+    <string>关闭退出(&amp;C)</string>
+   </property>
+  </action>
+  <action name="action_X">
+   <property name="text">
+    <string>剪切(&amp;X) </string>
+   </property>
+  </action>
+  <action name="action_C_2">
+   <property name="text">
+    <string>复制(&amp;C)</string>
+   </property>
+  </action>
+  <action name="action_V">
+   <property name="text">
+    <string>粘贴(&amp;V)</string>
+   </property>
+  </action>
+  <action name="actionGouj">
+   <property name="text">
+    <string>构建项目(&amp;B)</string>
+   </property>
+  </action>
+  <action name="action_T">
+   <property name="text">
+    <string>帮助文档(&amp;T)</string>
+   </property>
+  </action>
+  <action name="action_A">
+   <property name="text">
+    <string>关于(&amp;A)</string>
+   </property>
+  </action>
+  <action name="actUpgrade">
+   <property name="text">
+    <string>程序升级(&amp;U)</string>
+   </property>
+   <property name="toolTip">
+    <string>程序升级(U)</string>
+   </property>
+  </action>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

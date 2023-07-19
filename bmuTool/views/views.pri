@@ -1,0 +1,17 @@
+#include($$PWD/BmsRealtimeView/BmsRealtimeView.pri)
+include($$PWD/UpdateDialog/UpdateDialog.pri)
+include($$PWD/frmbalancebox/frmbalancebox.pri)
+
+FORMS += \
+$$PWD/bmudebug.ui     $$PWD/frmaddrbox.ui
+
+HEADERS += \
+    $$PWD/bmudebug.h $$PWD/can_protocol.h \
+    $$PWD/buttondelegate.h \
+    $$PWD/singlebmumodel.h $$PWD/frmaddrbox.h
+
+SOURCES += \
+    $$PWD/bmudebug.cpp $$PWD/can_protocol.c \
+    $$PWD/buttondelegate.cpp \
+    $$PWD/singlebmumodel.cpp $$PWD/frmaddrbox.cpp
+

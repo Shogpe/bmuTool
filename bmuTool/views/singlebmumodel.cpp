@@ -1,0 +1,173 @@
+#include "singlebmumodel.h"
+#include <QDebug>
+SingleBmuModel::SingleBmuModel(QObject *parent) : QAbstractTableModel(parent) {
+    headers = QStringList{
+        "Number", "Cell Vol", "Vol Diff", "Pack Temp", "DisChgAh", "ChgAh", "Status",
+    };
+}
+
+QVariant SingleBmuModel::headerData(int section, Qt::Orientation orientation, int role) const {
+    if (orientation == Qt::Horizontal && Qt::DisplayRole == role) {
+        if (section < headers.count()) {
+            return headers.at(section);
+        }
+    } else if (orientation == Qt::Vertical && Qt::DisplayRole == role) {
+        if (section < rowCount()) {
+            return section + 1;
+        }
+    }
+    return QVariant();
+}
+
+int SingleBmuModel::rowCount(const QModelIndex &parent) const {
+    if (parent.isValid()) return 0;
+    return list.count();
+}
+
+int SingleBmuModel::columnCount(const QModelIndex &parent) const {
+    if (parent.isValid()) return 0;
+
+    return headers.count();
+}
+// 表格可选中、可复选
+Qt::ItemFlags SingleBmuModel::flags(const QModelIndex &index) const {
+    if (!index.isValid()) return QAbstractItemModel::flags(index);
+
+    Qt::ItemFlags flags = Qt::ItemIsEnabled | Qt::ItemIsSelectable;
+    if (index.column() == 0) flags |= Qt::ItemIsUserCheckable;
+
+    return flags;
+}
+bool SingleBmuModel::setData(const QModelIndex &index, const QVariant &value, int role) {
+    if (!index.isValid()) return false;
+
+    if (role == Qt::CheckStateRole && index.column() == 0) {
+        qDebug() << "old:" << checkList.value(index.row(), -1);
+        checkList[index.row()] = (value == Qt::Checked ? Qt::Checked : Qt::Unchecked);
+        qDebug() << "new:" << checkList.value(index.row());
+        emit dataChanged(index, index);
+        return true;
+        //        if (checkList.count() < index.row()) {
+        //            checkList.replace(index.row(), value == Qt::Checked ? Qt::Checked : Qt::Unchecked);
+        //            qDebug() << checkList.at(index.row());
+        //            return true;
+        //        }
+    }
+    return QAbstractTableModel::setData(index, value, role);
+}
+QVariant SingleBmuModel::data(const QModelIndex &index, int role) const {
+    if (!index.isValid()) return QVariant();
+    int row = index.row();
+    int col = index.column();
+    switch (role) {
+        case Qt::DisplayRole: {
+            if (row < list.count()) {
+                if (col == 0) {
+                    return row + 1;
+                } else {
+                    col -= 1;
+                    if (col < list.at(row).count()) {
+                        return list.at(row).at(col);
+                    }
+                }
+            }
+            break;
+        }
+        case Qt::CheckStateRole: {
+            if (col == 0) {
+                return checkList.value(row) == Qt::Checked ? Qt::Checked : Qt::Unchecked;
+            }
+            break;
+        }
+    }
+    return QVariant();
+}
+void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
+    QList<QStringList> data;
+    for (int row = 0; row < bmu_data.NcellU; ++row) {
+        QStringList row_data;
+        if (row < bmu_data.NcellU) {
+            row_data << QString::number(bmu_data.Ucell[row]);
+            if (bmu_data.Ucell[row] > bmu_data.UcellMax[row]) {
+                bmu_data.UcellMax[row] = bmu_data.Ucell[row];
+            }
+            if (bmu_data.Ucell[row] < bmu_data.UcellMin[row] || bmu_data.UcellMin[row] < 0.5f) {
+                bmu_data.UcellMin[row] = bmu_data.Ucell[row];
+            }
+            bmu_data.UcellDiff[row] = bmu_data.UcellMax[row] - bmu_data.UcellMin[row];
+            row_data << QString::number(bmu_data.UcellDiff[row]);
+        } else {
+            row_data << ""
+                     << "";
+        }
+        if (row < bmu_data.NcellT) {
+            row_data << QString::number(bmu_data.Tcell[row]);
+        } else {
+            row_data << "";
+        }
+        if (row < bmu_data.NcellU) {
+            row_data << QString::number(bmu_data.Edischg[row]);
+            row_data << QString::number(bmu_data.Echg[row]);
+        } else {
+            row_data << ""
+                     << "";
+        }
+        QStringList status;
+        if ((bmu_data.Ubreak >> row) & 0x01) {
+            status << "断线";
+        }
+        if ((bmu_data.Ubreak2 > 0) && (row % (bmu_data.NcellU / 4)) == 0) {
+            int group = row / (bmu_data.NcellU / 4);
+            if (((bmu_data.Ubreak2 >> group) & 0x01) > 0) {
+                //                status << QString("%1%2").arg(group + 1).arg("-断线");
+                status << "负断线";
+            }
+        }
+        if ((bmu_data.BalanceStatus >> row) & 0x01) {
+            status << "均衡";
+        }
+        if ((bmu_data.BalanceErr >> row) & 0x01) {
+            status << "均衡故障";
+        }
+        if (bmu_data.BalanceN > 0) {
+            int i = row / 8;
+            int r = row % 8;
+            if ((bmu_data.BalanceByte[i] >> r) & 0x01) {
+                status << "均衡";
+            }
+        }
+        row_data << status.join(",");
+        data.append(row_data);
+    }
+    if (list.count() != data.count()) {
+        beginResetModel();
+        list = data;
+        checkList.reserve(list.count());
+        endResetModel();
+    } else {
+        list = data;
+        emit dataChanged(index(0, 0), index(list.count() - 1, columnCount() - 1), QVector<int>());
+    }
+}
+// void SingleBmuModel::mousePressEvent(QMouseEvent *event)
+//{
+//     QModelIndex clickedIndex = this->indexAt(QPoint(event->x(), event->y()));
+
+//    bool isShiftClicked = Qt::LeftButton == event->button() && (event->modifiers() & Qt::ShiftModifier);
+//    if (clickedIndex.isValid() && isShiftClicked)
+//    {
+//        bool isRowSelected = this->selectionModel()->isRowSelected(clickedIndex.row(),
+//                                                                   clickedIndex.parent());
+//        if (!isRowSelected)
+//        {
+//            QModelIndex initialIndex = this->model()->index(0, 0);
+//            this->selectionModel()->clear();
+//            this->selectionModel()->select(QItemSelection(initialIndex, clickedIndex),
+//                                           QItemSelectionModel::Select);
+//            event->accept();
+//            return;
+//        }
+//    }
+
+//    QTableView::mousePressEvent(event);
+//}
