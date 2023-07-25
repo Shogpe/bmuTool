@@ -424,7 +424,7 @@ void bmuDebug::uiChange() {
         QList<QWidget*> hideList;
         hideList << ui->setBalanceMode << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->setBalance << ui->setAddr << ui->info
                  << ui->AdjUcell << ui->AdjTcell << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl
-                 << ui->sleep << ui->wakeup << ui->reboot << ui->setNTcell << ui->setNUcell << ui->resetPar << ui->UcellMax << ui->UcellMin;
+                 << ui->sleep << ui->wakeup << ui->reboot << ui->setNTcell << ui->setNUcell << ui->resetPar << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -462,7 +462,7 @@ void bmuDebug::uiChange() {
 
         QList<QWidget*> hideList;
         hideList << ui->cbFan2 << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl << ui->setNTcell
-                 << ui->setNUcell << ui->UcellMax << ui->UcellMin;
+                 << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -956,9 +956,43 @@ bool bmuDebug::parseData(can_message_t& msg) {
                     pBmuData->BalanceStatus = pu8ToU16(&CanPacket.u8Data[4]);
                     break;
                 case BMSP_VALUE_BMU_VERSION:  // 0x102BMU软硬件版本
-                    pBmuData->HardVer = pu8ToU16(&CanPacket.u8Data[0]);
-                    pBmuData->SoftVer = ((uint32_t)pu8ToU16(&CanPacket.u8Data[2])) | ((uint32_t)pu8ToU16(&CanPacket.u8Data[4]) << 16);
-                    break;
+                    #if 0
+                    {
+                        pBmuData->HardVer = pu8ToU16(&CanPacket.u8Data[0]);
+                        pBmuData->SoftVer = ((uint32_t)pu8ToU16(&CanPacket.u8Data[2])) | ((uint32_t)pu8ToU16(&CanPacket.u8Data[4]) << 16);
+                        QString version =
+                            QString("%1,%2.%3.%4").arg(QString::number(pBmuData->HardVer, 16).toUpper().rightJustified(4,'0'))
+                                                  .arg(QString::number(pBmuData->SoftVer));
+                        ui->statusBar->setText(version);
+                        break;
+                    }
+                    #elif 1
+                    {
+                        uint16_t hv = pu8ToU16(&CanPacket.u8Data[0]);
+                        if(hv == 0x0007)
+                        {
+                            hv = 0x0B03;
+                        }
+                        else if(hv == 0x0003)
+                        {
+                            hv = 0x0B04;
+                        }
+                        // 软件版本:项目号
+                        uint16_t pv = pu8ToU16(&CanPacket.u8Data[2]);
+                        // 软件版本:大版本
+                        uint8_t bigv = CanPacket.u8Data[4];
+                        // 软件版本:小版本
+                        uint8_t smallv = CanPacket.u8Data[5];
+
+                        QString version =
+                            QString("%1,%2.%3.%4").arg(QString::number(hv, 16).toUpper().rightJustified(4,'0'))
+                                                  .arg(QString::number(pv).rightJustified(2,'0'))
+                                                  .arg(QString::number(bigv).rightJustified(2,'0'))
+                                                  .arg(QString::number(smallv).rightJustified(2,'0'));
+                        ui->statusBar->setText(version);
+                        break;
+                    }
+                    #endif
                 case BMSP_VALUE_BMU_RUN_STATE:  // 0x103BMU运行状态
                     pBmuData->Err = pu8ToU16(&CanPacket.u8Data[0]);
                     pBmuData->Ubreak |= ((uint64_t)pu8ToU16(&CanPacket.u8Data[2])) << 16;
@@ -968,6 +1002,12 @@ bool bmuDebug::parseData(can_message_t& msg) {
                     pBmuData->BalanceIa = pu8ToI16(&CanPacket.u8Data[0]) / 1000.0;
                     pBmuData->Balance24 = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;
                     pBmuData->BalanceErr = pu8ToU16(&CanPacket.u8Data[4]);
+                    break;
+                case BMSP_VALUE_BMU_BARCODE:  // 读条码信息
+                    pBmuData->BarCode[0] = pu8ToI16(&CanPacket.u8Data[0]);
+                    pBmuData->BarCode[1] = pu8ToU16(&CanPacket.u8Data[2]);
+                    pBmuData->BarCode[2] = pu8ToU16(&CanPacket.u8Data[4]);
+                    ParseBarCode(&(pBmuData->BarCode[0]));
                     break;
                 case BMSP_VALUE_BMU_SLEEP_STATE:  // 休眠信息
                     pBmuData->Sleep = pu8ToI16(&CanPacket.u8Data[0]);
@@ -1228,6 +1268,7 @@ int bmuDebug::get_all_addr(std::vector<board_addr_t>& addrs) {
     addrs.clear();
     can_message_t msg;
     msg.id = gen_request(0, 0);
+    //qDebug()<<msg.id;
     msg.dlc = 8;
     msg.RTR = 0;
     msg.IDE = 1;
@@ -1278,6 +1319,7 @@ QString bmuDebug::get_version(uint8_t addr) {
 
     m_mutex.lock();
     if (m_can->Write(msg) == STATUS_OK) {
+#if 0
         do {
             // 读数据，直到失败才返回
             if (m_can->Read(msg, 500) == 1) {
@@ -1293,10 +1335,102 @@ QString bmuDebug::get_version(uint8_t addr) {
             if (m_can->GetBufferLen() > 0) continue;
             break;  // 处理完毕退出循环
         } while (1);
+#endif
     }
     m_mutex.unlock();
     return version;
 }
+
+/**
+ * @brief 获取目标板 条码字串
+ * @param addr
+ * @return
+ */
+bool bmuDebug::sendBarCodeAsk(uint8_t addr) {
+    bool result = false;
+    uint16_t command = (BMSP_MSGTYPE_BYTE_READ << 12) | BMSP_VALUE_BMU_BARCODE;
+    can_message_t msg;
+    msg.id = gen_request(addr, 1);
+    msg.dlc = 8;
+    msg.RTR = 0;
+    msg.IDE = 1;
+    memset(msg.data, 0, msg.dlc);
+    msg.data[0] = (command >> 8) & 0xFF;
+    msg.data[1] = command & 0xFF;
+
+    m_mutex.lock();
+    if (m_can->Write(msg) == STATUS_OK) {
+        memset(m_bmu_data.BarCode, 0, sizeof(m_bmu_data.BarCode));
+        result = true;
+#if 0
+        do {
+            // 读数据，直到失败才返回
+            if (m_can->Read(msg, 500) == 1) {
+                Packet_Typedef CanPacket;
+                dv_BMSProtocol.packet_unpack(&msg, &CanPacket);
+                if (CanPacket.u16ValueType == BMSP_VALUE_BMU_BARCODE) {
+                    uint16_t num = pu8ToU16(&CanPacket.u8Data[0]);
+                    uint16_t date = pu8ToU16(&CanPacket.u8Data[2]);
+                    uint16_t year = (uint16_t)((date>>12)&0x000F);
+                    if(year == 10)
+                    {
+                        year = 2019;
+                    }
+                    else
+                    {
+                        year += 2020;
+                    }
+                    uint8_t mon = (uint8_t)((date>>4)&0x000F);
+                    uint8_t day = (uint8_t)(date&0x00FF);
+                    uint16_t serial = pu8ToU16(&CanPacket.u8Data[4]);
+
+
+                    barCode =
+                        QString("编码:%1 日期%2:%3:%4 生产序号:%5").arg(QString::number(num)).arg(year).arg(mon).arg(day).arg(serial);
+                }
+            }
+            if (m_can->GetBufferLen() > 0) continue;
+            break;  // 处理完毕退出循环
+        } while (1);
+#endif
+    }else{
+        result = false;
+    }
+    m_mutex.unlock();
+    return result;
+}
+/**
+ * @brief 收到条形码信息后，进行解析
+ * @param addr
+ * @return
+ */
+void bmuDebug::ParseBarCode(uint16_t *arg)
+{
+    uint16_t num = arg[0];
+    uint16_t date = arg[1];
+    uint16_t year = (uint16_t)((date>>12)&0x000F);
+    if(year == 10)
+    {
+        year = 2019;
+    }
+    else
+    {
+        year += 2020;
+    }
+    uint8_t mon = (uint8_t)((date>>8)&0x000F);
+    uint8_t day = (uint8_t)(date&0x00FF);
+    uint16_t serial = arg[2];
+
+
+    QString barCode =
+            QString("编码:03.02.%1 日期:%2.%3.%4 生产序号:%5").arg(QString::number(num).rightJustified(4,'0'))
+                                                           .arg(QString::number(year).rightJustified(4,'0'))
+                                                            .arg(QString::number(mon).rightJustified(2,'0'))
+                                                            .arg(QString::number(day).rightJustified(2,'0'))
+                                                            .arg(QString::number(serial).rightJustified(5,'0'));
+    ui->statusBar->setText(barCode);
+}
+
 
 void bmuDebug::menuClicked() {
     QAction* act = (QAction*)sender();
@@ -1420,7 +1554,7 @@ void bmuDebug::pushButton_clicked() {
     } else if (btn->objectName() == "readVer") {
         ui->statusBar->setText("");
         QString res = get_version(ui->canDstAddr->currentData().toUInt());
-        ui->statusBar->setText(res);
+        //ui->statusBar->setText(res);
     } else if (btn->objectName() == "clearBalErr") {
         uint16_t value[4] = {0x2201, 0xAA55, 0, 0};
         doCommand(value, 1);
@@ -1445,7 +1579,7 @@ void bmuDebug::pushButton_clicked() {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
             doCommandV2_0(value, 0xA3, 0);
         } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
-            uint16_t value[4] = {0x2FFA, 0x55AA, 0, 0};
+            uint16_t value[4] = {0x2FAA, 0xAA55, 0, 0};
             doCommand(value, 1);
         }
     } else if (btn->objectName() == "setNUcell") {
@@ -1547,5 +1681,64 @@ void bmuDebug::pushButton_clicked() {
         }
         m_bmu_data.UcellMaxHis = 0;
         m_bmu_data.UcellMinHis = 0;
+    }else if (btn->objectName() == "pb_ReadBarCode") {
+        ui->statusBar->setText("");
+        sendBarCodeAsk(ui->canDstAddr->currentData().toUInt());
+    }
+    else if (btn->objectName() == "pb_WriteBarCode") {
+        bool ok;
+        QString v = myHelper::showInputBox("输入条形码", ok);        
+        if (ok) {
+            if(v.isEmpty() == true || v.length() != 21)
+            {
+                myHelper::ShowMessageBoxQuesion(tr("协议不支持当前条形码格式"));
+                return;
+            }
+            else
+            {
+                // B03020077 22081600005
+                uint16_t num = v.mid(5,4).toUInt(&ok);
+                uint16_t year = v.mid(10,2).toUInt(&ok)+2000;
+                uint16_t mon = v.mid(12,2).toUInt(&ok);
+                uint16_t day = v.mid(14,2).toUInt(&ok);
+                uint16_t serial = v.mid(16,5).toUInt(&ok);
+                //qDebug()<<"num:"<<v.mid(5,4)<<"year:"<<v.mid(10,2)<<"mon:"<<v.mid(12,2)<<"day:"<<v.mid(14,2)<<"serial:"<<v.mid(16,5);
+                //qDebug()<<"num:"<<num<<"year:"<<year<<"mon:"<<mon<<"day:"<<day<<"serial:"<<serial;
+                if (ok) {
+                    uint16_t value[4];
+
+                    if(num<1 || num > 9999)
+                    {
+                        myHelper::ShowMessageBoxQuesion(tr("编码流水号不在1-9999范围内"));
+                        return;
+                    }
+                    if(year<2019 || year > 2025)
+                    {
+                        myHelper::ShowMessageBoxQuesion(tr("年份不在2019-2025范围内"));
+                        return;
+                    }
+                    if(mon<1 || mon > 12)
+                    {
+                        myHelper::ShowMessageBoxQuesion(tr("月份不在1-12范围内"));
+                        return;
+                    }
+                    if(day<1 || day > 31)
+                    {
+                        myHelper::ShowMessageBoxQuesion(tr("年号不在1-31范围内"));
+                        return;
+                    }
+
+                    value[0] = 0x2160;
+
+                    value[1] = num;
+
+                    year = (year == 2019)?(0x0A):(year-2020);
+                    value[2] = (year<<12)|(mon<<8)|day;
+
+                    value[3] = serial;
+                    doCommand(value, 1);
+                }
+            }
+        }
     }
 }

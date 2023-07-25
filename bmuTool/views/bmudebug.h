@@ -89,6 +89,7 @@ class bmuDebug : public QWidget {
     void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp = 1, uint8_t pf = 0xD0);
     int get_all_addr(std::vector<board_addr_t> &addrs);
     QString get_version(uint8_t addr);
+    bool sendBarCodeAsk(uint8_t addr);
 
    private:
     Ui::bmuDebug *ui;
@@ -107,9 +108,10 @@ class bmuDebug : public QWidget {
     void pushButton_clicked();
     // 2.0版本定时请求
     void timer_bmu2_0();
+	void ParseBarCode(uint16_t *arg);
 
    public slots:
-    void deal_msg(const QString &msg);
+    void deal_msg(const QString &msg);   
 };
 // class CanWorker : public QObject {
 //     Q_OBJECT

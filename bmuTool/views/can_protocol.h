@@ -126,6 +126,8 @@
 #define BMSP_VALUE_BMU_VERSION    0x102  // 读取BMU硬软件版本
 #define BMSP_VALUE_BMU_RUN_STATE  0x103  // 读取BMU运行状态
 
+#define BMSP_VALUE_BMU_BARCODE  0x160  // 读取BMU条码
+
 #define BMSP_VALUE_BMU_SLEEP_STATE     0x204  // 读写BMU休眠状态
 #define BMSP_VALUE_BALANCE_MODE_SETUP  0x200  // 均衡模式设置、CELL32~CELL1均衡控制
 #define BMSP_VALUE_READ_ADDR_TRIGGER   0xFE0  // 广播读取编码+地址
@@ -204,6 +206,7 @@ typedef struct {
     uint8_t BalanceNchg;  // 充电均衡通道数
     uint8_t BalanceNdischg;
     uint64_t BalanceStatus;
+    uint16_t BarCode[3];  // 条形码源数据
 
     uint16_t BalanceErr;  // 均衡故障
 

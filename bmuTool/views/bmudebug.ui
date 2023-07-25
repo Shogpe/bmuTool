@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1071</width>
-    <height>757</height>
+    <width>1091</width>
+    <height>920</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -859,6 +859,20 @@
          </widget>
         </item>
         <item>
+         <widget class="QPushButton" name="pb_ReadBarCode">
+          <property name="text">
+           <string>读条码</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pb_WriteBarCode">
+          <property name="text">
+           <string>写条码</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <spacer name="verticalSpacer_7">
           <property name="orientation">
            <enum>Qt::Vertical</enum>
@@ -936,6 +950,9 @@
       <widget class="QLabel" name="statusCount">
        <property name="text">
         <string/>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
        </property>
       </widget>
      </item>

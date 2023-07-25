@@ -2,7 +2,7 @@
 #include <QDebug>
 SingleBmuModel::SingleBmuModel(QObject *parent) : QAbstractTableModel(parent) {
     headers = QStringList{
-        "Number", "Cell Vol", "Vol Diff", "Pack Temp", "DisChgAh", "ChgAh", "Status",
+        "Number", "Cell Vol(V)", "Vol Diff(mV)", "Pack Temp(℃)", "DisChgAh", "ChgAh", "Status",
     };
 }
 
@@ -94,7 +94,8 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
             if (bmu_data.Ucell[row] < bmu_data.UcellMin[row] || bmu_data.UcellMin[row] < 0.5f) {
                 bmu_data.UcellMin[row] = bmu_data.Ucell[row];
             }
-            bmu_data.UcellDiff[row] = bmu_data.UcellMax[row] - bmu_data.UcellMin[row];
+            bmu_data.UcellDiff[row] = bmu_data.UcellMax[row] - bmu_data.UcellMin[row];          
+            bmu_data.UcellDiff[row] *= 1000;
             row_data << QString::number(bmu_data.UcellDiff[row]);
         } else {
             row_data << ""
