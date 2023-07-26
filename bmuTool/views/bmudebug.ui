@@ -745,6 +745,13 @@
          </widget>
         </item>
         <item>
+         <widget class="QPushButton" name="readBootVer">
+          <property name="text">
+           <string>读Boot版本</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QPushButton" name="readID">
           <property name="text">
            <string>读地址</string>

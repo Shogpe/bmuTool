@@ -122,11 +122,13 @@
 #define BMSP_VALUE_DISCHG_CELL13_15 0x021
 #define BMSP_VALUE_DISCHG_CELL16_18 0x022
 
-#define BMSP_VALUE_BALANCE_STATUS 0x101  // 读取电池均衡状态
-#define BMSP_VALUE_BMU_VERSION    0x102  // 读取BMU硬软件版本
-#define BMSP_VALUE_BMU_RUN_STATE  0x103  // 读取BMU运行状态
+#define BMSP_VALUE_BALANCE_STATUS    0x101  // 读取电池均衡状态
+#define BMSP_VALUE_BMU_VERSION       0x102  // 读取BMU硬软件版本
+#define BMSP_VALUE_BMU_RUN_STATE     0x103  // 读取BMU运行状态
+#define BMSP_VALUE_BALANCE_INFOR     0x104  // 读取BMU均衡信息
+#define BMSP_VALUE_BMU_BOOT_VERSION  0x105  // 读取Boot版本
 
-#define BMSP_VALUE_BMU_BARCODE  0x160  // 读取BMU条码
+#define BMSP_VALUE_BMU_BARCODE       0x160  // 读取BMU条码
 
 #define BMSP_VALUE_BMU_SLEEP_STATE     0x204  // 读写BMU休眠状态
 #define BMSP_VALUE_BALANCE_MODE_SETUP  0x200  // 均衡模式设置、CELL32~CELL1均衡控制

@@ -221,6 +221,7 @@ void bmuDebug::btn_clicked() {
             }
             m_can->canSetMode(VCI_MODE_NORMAL);
             int status = m_can->Initialize(USBCAN2, 0, 0);
+            //status = STATUS_OK;//调试使用
             if (status == STATUS_OK) {
                 m_timer->start();
                 if (!m_thread->isRunning()) {
@@ -956,53 +957,41 @@ bool bmuDebug::parseData(can_message_t& msg) {
                     pBmuData->BalanceStatus = pu8ToU16(&CanPacket.u8Data[4]);
                     break;
                 case BMSP_VALUE_BMU_VERSION:  // 0x102BMU软硬件版本
-                    #if 0
-                    {
-                        pBmuData->HardVer = pu8ToU16(&CanPacket.u8Data[0]);
-                        pBmuData->SoftVer = ((uint32_t)pu8ToU16(&CanPacket.u8Data[2])) | ((uint32_t)pu8ToU16(&CanPacket.u8Data[4]) << 16);
-                        QString version =
-                            QString("%1,%2.%3.%4").arg(QString::number(pBmuData->HardVer, 16).toUpper().rightJustified(4,'0'))
-                                                  .arg(QString::number(pBmuData->SoftVer));
-                        ui->statusBar->setText(version);
-                        break;
-                    }
-                    #elif 1
-                    {
-                        uint16_t hv = pu8ToU16(&CanPacket.u8Data[0]);
-                        if(hv == 0x0007)
-                        {
-                            hv = 0x0B03;
-                        }
-                        else if(hv == 0x0003)
-                        {
-                            hv = 0x0B04;
-                        }
-                        // 软件版本:项目号
-                        uint16_t pv = pu8ToU16(&CanPacket.u8Data[2]);
-                        // 软件版本:大版本
-                        uint8_t bigv = CanPacket.u8Data[4];
-                        // 软件版本:小版本
-                        uint8_t smallv = CanPacket.u8Data[5];
+                {
+                    QString bighv   = QString::number(CanPacket.u8Data[0], 16).toUpper();
+                    QString smallhv = QString::number(CanPacket.u8Data[1], 10).rightJustified(2,'0');
+                    QString bigpv   = QString::number(CanPacket.u8Data[2], 10).rightJustified(2,'0');
+                    QString smallpv = QString::number(CanPacket.u8Data[3], 10).rightJustified(2,'0');
+                    QString bigsv   = QString::number(CanPacket.u8Data[4], 10).rightJustified(2,'0');
+                    QString smallsv = QString::number(CanPacket.u8Data[5], 10).rightJustified(2,'0');
 
-                        QString version =
-                            QString("%1,%2.%3.%4").arg(QString::number(hv, 16).toUpper().rightJustified(4,'0'))
-                                                  .arg(QString::number(pv).rightJustified(2,'0'))
-                                                  .arg(QString::number(bigv).rightJustified(2,'0'))
-                                                  .arg(QString::number(smallv).rightJustified(2,'0'));
-                        ui->statusBar->setText(version);
-                        break;
-                    }
-                    #endif
-                case BMSP_VALUE_BMU_RUN_STATE:  // 0x103BMU运行状态
+                    QString version = "Hv:" + bighv + "." + smallhv + " Sv:" + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
+
+                    ui->statusBar->setText(version);
+                    break;
+                }
+                case BMSP_VALUE_BMU_RUN_STATE:     // 0x103BMU运行状态
                     pBmuData->Err = pu8ToU16(&CanPacket.u8Data[0]);
                     pBmuData->Ubreak |= ((uint64_t)pu8ToU16(&CanPacket.u8Data[2])) << 16;
                     pBmuData->Status = pu8ToU16(&CanPacket.u8Data[4]);
                     break;
-                case 0x104:  // 均衡信息
+                case BMSP_VALUE_BALANCE_INFOR:     // 0x104均衡信息
                     pBmuData->BalanceIa = pu8ToI16(&CanPacket.u8Data[0]) / 1000.0;
                     pBmuData->Balance24 = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;
                     pBmuData->BalanceErr = pu8ToU16(&CanPacket.u8Data[4]);
                     break;
+                case BMSP_VALUE_BMU_BOOT_VERSION:  // 0x105BMUBoot版本
+                {
+                    QString bigpv   = QString::number(CanPacket.u8Data[2], 10).rightJustified(2,'0');
+                    QString smallpv = QString::number(CanPacket.u8Data[3], 10).rightJustified(2,'0');
+                    QString bigsv   = QString::number(CanPacket.u8Data[4], 10).rightJustified(2,'0');
+                    QString smallsv = QString::number(CanPacket.u8Data[5], 10).rightJustified(2,'0');
+
+                    QString version = tr("BOOT版本号：") + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
+
+                    ui->statusBar->setText(version);
+                    break;
+                }
                 case BMSP_VALUE_BMU_BARCODE:  // 读条码信息
                     pBmuData->BarCode[0] = pu8ToI16(&CanPacket.u8Data[0]);
                     pBmuData->BarCode[1] = pu8ToU16(&CanPacket.u8Data[2]);
@@ -1305,7 +1294,7 @@ int bmuDebug::get_all_addr(std::vector<board_addr_t>& addrs) {
  * @param addr
  * @return
  */
-QString bmuDebug::get_version(uint8_t addr) {
+QString bmuDebug::sendGetVersionAsk(uint8_t addr) {
     QString version;
     uint16_t command = (BMSP_MSGTYPE_BYTE_READ << 12) | BMSP_VALUE_BMU_VERSION;
     can_message_t msg;
@@ -1342,15 +1331,16 @@ QString bmuDebug::get_version(uint8_t addr) {
 }
 
 /**
- * @brief 获取目标板 条码字串
- * @param addr
- * @return
+ * @brief 发送按字节读操作命令
+ * @param addr:目标地址 ValueType：值类型 ptp:是否点对点，默认1点对点
+ * @return 0：发送失败 1：发送成功
  */
-bool bmuDebug::sendBarCodeAsk(uint8_t addr) {
+bool bmuDebug::sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp)
+{
     bool result = false;
-    uint16_t command = (BMSP_MSGTYPE_BYTE_READ << 12) | BMSP_VALUE_BMU_BARCODE;
+    uint16_t command = (BMSP_MSGTYPE_BYTE_READ << 12) | ValueType;
     can_message_t msg;
-    msg.id = gen_request(addr, 1);
+    msg.id = gen_request(addr, ptp);
     msg.dlc = 8;
     msg.RTR = 0;
     msg.IDE = 1;
@@ -1359,46 +1349,12 @@ bool bmuDebug::sendBarCodeAsk(uint8_t addr) {
     msg.data[1] = command & 0xFF;
 
     m_mutex.lock();
-    if (m_can->Write(msg) == STATUS_OK) {
-        memset(m_bmu_data.BarCode, 0, sizeof(m_bmu_data.BarCode));
-        result = true;
-#if 0
-        do {
-            // 读数据，直到失败才返回
-            if (m_can->Read(msg, 500) == 1) {
-                Packet_Typedef CanPacket;
-                dv_BMSProtocol.packet_unpack(&msg, &CanPacket);
-                if (CanPacket.u16ValueType == BMSP_VALUE_BMU_BARCODE) {
-                    uint16_t num = pu8ToU16(&CanPacket.u8Data[0]);
-                    uint16_t date = pu8ToU16(&CanPacket.u8Data[2]);
-                    uint16_t year = (uint16_t)((date>>12)&0x000F);
-                    if(year == 10)
-                    {
-                        year = 2019;
-                    }
-                    else
-                    {
-                        year += 2020;
-                    }
-                    uint8_t mon = (uint8_t)((date>>4)&0x000F);
-                    uint8_t day = (uint8_t)(date&0x00FF);
-                    uint16_t serial = pu8ToU16(&CanPacket.u8Data[4]);
 
-
-                    barCode =
-                        QString("编码:%1 日期%2:%3:%4 生产序号:%5").arg(QString::number(num)).arg(year).arg(mon).arg(day).arg(serial);
-                }
-            }
-            if (m_can->GetBufferLen() > 0) continue;
-            break;  // 处理完毕退出循环
-        } while (1);
-#endif
-    }else{
-        result = false;
-    }
+    result = (m_can->Write(msg) == STATUS_OK)?(true):(false);
     m_mutex.unlock();
     return result;
 }
+
 /**
  * @brief 收到条形码信息后，进行解析
  * @param arg[]:条形码2字节参数数组，len:数组长度
@@ -1535,32 +1491,46 @@ void bmuDebug::menuClicked() {
 
 void bmuDebug::pushButton_clicked() {
     QPushButton* btn = (QPushButton*)sender();
-    if (btn->objectName() == "readID") {
+
+    if (btn->objectName() == "readID")
+    {
         ui->statusBar->setText("");
-        if (ui->cbProtoVer->currentText() == "BMU2.0") {
+
+        if (ui->cbProtoVer->currentText() == "BMU2.0")
+        {
             //            uint16_t value[4] = {0, 0, 0, 0};
             //            doCommandV2_0(value, 0xC1, 0x0,0xFE);
             this->deal_msg("get_addr");
-        } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+        }
+        else if (ui->cbProtoVer->currentText() == "BMU1.0")
+        {
             std::vector<board_addr_t> addrs;
             addrs.clear();
             get_all_addr(addrs);
-            if (addrs.size() > 0) {
+            if (addrs.size() > 0)
+            {
                 QStringList res;
-                foreach (board_addr_t a, addrs) {
+                foreach (board_addr_t a, addrs)
+                {
                     res << QString("地址%1,拨码:%2").arg(a.addr).arg(a.boma);
                 }
                 ui->statusBar->setText(res.join(";"));
             }
         }
-    } else if (btn->objectName() == "readVer") {
+    }
+    else if (btn->objectName() == "readVer")
+    {
         ui->statusBar->setText("");
-        QString res = get_version(ui->canDstAddr->currentData().toUInt());
-        //ui->statusBar->setText(res);
-    } else if (btn->objectName() == "clearBalErr") {
+        sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_VERSION,0x01);
+
+    }
+    else if (btn->objectName() == "clearBalErr")
+    {
         uint16_t value[4] = {0x2201, 0xAA55, 0, 0};
         doCommand(value, 1);
-    } else if (btn->objectName() == "sleep") {
+    }
+    else if (btn->objectName() == "sleep")
+    {
         if (ui->cbProtoVer->currentText() == "BMU2.0") {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
             doCommandV2_0(value, 0xA2, 0);
@@ -1568,26 +1538,36 @@ void bmuDebug::pushButton_clicked() {
             uint16_t value[4] = {0x2204, 0xAA55, 0, 0};
             doCommand(value, 1);
         }
-    } else if (btn->objectName() == "wakeup") {
-        if (ui->cbProtoVer->currentText() == "BMU2.0") {
+    }
+    else if (btn->objectName() == "wakeup")
+    {
+        if (ui->cbProtoVer->currentText() == "BMU2.0")
+        {
             uint16_t value[4] = {0x55AA, 0, 0, 0};
             doCommandV2_0(value, 0xA2, 0);
-        } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+        } else if (ui->cbProtoVer->currentText() == "BMU1.0")
+        {
             uint16_t value[4] = {0x2204, 0x55AA, 0, 0};
             doCommand(value, 1);
         }
-    } else if (btn->objectName() == "reboot") {
-        if (ui->cbProtoVer->currentText() == "BMU2.0") {
+    }
+    else if (btn->objectName() == "reboot") {
+        if (ui->cbProtoVer->currentText() == "BMU2.0")
+        {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
             doCommandV2_0(value, 0xA3, 0);
-        } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+        }
+        else if (ui->cbProtoVer->currentText() == "BMU1.0")
+        {
             uint16_t value[4] = {0x2FAA, 0xAA55, 0, 0};
             doCommand(value, 1);
         }
-    } else if (btn->objectName() == "setNUcell") {
+    }
+    else if (btn->objectName() == "setNUcell") {
         bool ok;
         QString v = myHelper::showInputBox("设置单体采样数量", ok);
-        if (ok) {
+        if (ok)
+        {
             uint16_t cmd = v.toUInt(&ok);
             if (ok) {
                 uint16_t value[4] = {0x2207, cmd, 0, 0};
@@ -1597,12 +1577,15 @@ void bmuDebug::pushButton_clicked() {
                 doCommand(value, 1);
             }
         }
-    } else if (btn->objectName() == "setNTcell") {
+    }
+    else if (btn->objectName() == "setNTcell") {
         bool ok;
         QString v = myHelper::showInputBox("设置电池包温度数量", ok);
-        if (ok) {
+        if (ok)
+        {
             uint16_t cmd = v.toUInt(&ok);
-            if (ok) {
+            if (ok)
+            {
                 uint16_t value[4] = {0x2208, cmd, 0, 0};
                 myHelper::SetAppValue("num_of_temp", cmd);
                 BMU_DATA_T* pBmuData = &m_bmu_data;
@@ -1610,27 +1593,37 @@ void bmuDebug::pushButton_clicked() {
                 doCommand(value, 1);
             }
         }
-    } else if (btn->objectName() == "AdjU24") {
+    }
+    else if (btn->objectName() == "AdjU24")
+    {
         bool ok;
         QString v = myHelper::showInputBox("设置母线电压值(mV)", ok);
-        if (ok) {
+        if (ok)
+        {
             uint16_t cmd = v.toUInt(&ok);
-            if (ok) {
+            if (ok)
+            {
                 uint16_t value[4] = {0x2300, cmd, 0, 0};
                 doCommand(value, 1);
             }
         }
-    } else if (btn->objectName() == "AdjDCU") {
+    }
+    else if (btn->objectName() == "AdjDCU")
+    {
         bool ok;
         QString v = myHelper::showInputBox("设置DCDC电压值(mV)", ok);
-        if (ok) {
+        if (ok)
+        {
             uint16_t cmd = v.toUInt(&ok);
-            if (ok) {
+            if (ok)
+            {
                 uint16_t value[4] = {0x2301, cmd, 0, 0};
                 doCommand(value, 1);
             }
         }
-    } else if (btn->objectName() == "AdjDC0") {
+    }
+    else if (btn->objectName() == "AdjDC0")
+    {
         bool ok;
         QString v = myHelper::showInputBox("设置DC电流零点值", ok);
         if (ok) {
@@ -1640,17 +1633,23 @@ void bmuDebug::pushButton_clicked() {
                 doCommand(value, 1);
             }
         }
-    } else if (btn->objectName() == "AdjUcell") {
+    }
+    else if (btn->objectName() == "AdjUcell")
+    {
         bool ok;
         QString v = myHelper::showInputBox("设置标准电压值", ok);
-        if (ok) {
+        if (ok)
+        {
             uint16_t cmd = v.toDouble(&ok) * 1000;
-            if (ok) {
+            if (ok)
+            {
                 uint16_t value[4] = {0xAA55, cmd, 0, 0};
                 doCommandV2_0(value, 0xB2, 0);
             }
         }
-    } else if (btn->objectName() == "AdjTcell") {
+    }
+    else if (btn->objectName() == "AdjTcell")
+    {
         bool ok;
         QString v = myHelper::showInputBox("设置标准温度值", ok);
         if (ok) {
@@ -1660,10 +1659,14 @@ void bmuDebug::pushButton_clicked() {
                 doCommandV2_0(value, 0xB3, 0);
             }
         }
-    } else if (btn->objectName() == "setBalance") {
+    }
+    else if (btn->objectName() == "setBalance")
+    {
         uint16_t value[4] = {ui->dSetBanlanceU->value() * 1000, ui->dSetBanlanceUdiff->value(), ui->dSetBanlanceT->value(), 0};
         doCommandV2_0(value, 0xB1, 0);
-    } else if (btn->objectName() == "setAddr") {
+    }
+    else if (btn->objectName() == "setAddr")
+    {
         // 写地址 需点对点
         bool ok;
         QString v = myHelper::showInputBox("设置当前连接BMU 地址(以右下显示识别码)", ok);
@@ -1674,7 +1677,9 @@ void bmuDebug::pushButton_clicked() {
                 doCommandV2_0(value, 0xB7, 1);
             }
         }
-    } else if (btn->objectName() == "resetCal") {
+    }
+    else if (btn->objectName() == "resetCal")
+    {
         qDebug() << "clear max min diff ...";
         for (int i = 0; i < SYS_MAX_BMU_CellNum; i++) {
             m_bmu_data.UcellMax[i] = 0;
@@ -1683,9 +1688,11 @@ void bmuDebug::pushButton_clicked() {
         }
         m_bmu_data.UcellMaxHis = 0;
         m_bmu_data.UcellMinHis = 0;
-    }else if (btn->objectName() == "pb_ReadBarCode") {
-        ui->statusBar->setText("");
-        sendBarCodeAsk(ui->canDstAddr->currentData().toUInt());
+    }
+    else if (btn->objectName() == "pb_ReadBarCode")
+    {
+        ui->statusBar->setText("");      
+        sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_BARCODE,0x01);
     }
     else if (btn->objectName() == "pb_WriteBarCode") {
         bool ok;
@@ -1701,6 +1708,11 @@ void bmuDebug::pushButton_clicked() {
                 writeBarCode(v);
             }
         }
+    }
+    else if (btn->objectName() == "readBootVer")
+    {
+            ui->statusBar->setText("");
+            sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_BOOT_VERSION,0x01);
     }
 }
 void bmuDebug::writeBarCode(QString v)

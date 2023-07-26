@@ -88,7 +88,7 @@ class bmuDebug : public QWidget {
     void doCommand(uint16_t v[4], int ptp);
     void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp = 1, uint8_t pf = 0xD0);
     int get_all_addr(std::vector<board_addr_t> &addrs);
-    QString get_version(uint8_t addr);
+    QString sendGetVersionAsk(uint8_t addr);
     bool sendBarCodeAsk(uint8_t addr);
 
    private:
@@ -102,6 +102,8 @@ class bmuDebug : public QWidget {
     SingleBmuModel *bmuModel;
     void uiChange();
     void writeBarCode(QString v);
+    bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);
+
    private slots:
     void btn_clicked();
     void timerUpdate();
