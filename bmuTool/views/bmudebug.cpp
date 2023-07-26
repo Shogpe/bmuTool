@@ -1007,7 +1007,7 @@ bool bmuDebug::parseData(can_message_t& msg) {
                     pBmuData->BarCode[0] = pu8ToI16(&CanPacket.u8Data[0]);
                     pBmuData->BarCode[1] = pu8ToU16(&CanPacket.u8Data[2]);
                     pBmuData->BarCode[2] = pu8ToU16(&CanPacket.u8Data[4]);
-                    ParseBarCode(&(pBmuData->BarCode[0]));
+                    ParseBarCode(&(pBmuData->BarCode[0]),3);
                     break;
                 case BMSP_VALUE_BMU_SLEEP_STATE:  // 休眠信息
                     pBmuData->Sleep = pu8ToI16(&CanPacket.u8Data[0]);
@@ -1401,11 +1401,13 @@ bool bmuDebug::sendBarCodeAsk(uint8_t addr) {
 }
 /**
  * @brief 收到条形码信息后，进行解析
- * @param addr
+ * @param arg[]:条形码2字节参数数组，len:数组长度
  * @return
  */
-void bmuDebug::ParseBarCode(uint16_t *arg)
+void bmuDebug::ParseBarCode(uint16_t arg[],uint16_t len)
 {
+    if(len>3)return;
+
     uint16_t num = arg[0];
     uint16_t date = arg[1];
     uint16_t year = (uint16_t)((date>>12)&0x000F);
@@ -1696,49 +1698,54 @@ void bmuDebug::pushButton_clicked() {
             }
             else
             {
-                // B03020077 22081600005
-                uint16_t num = v.mid(5,4).toUInt(&ok);
-                uint16_t year = v.mid(10,2).toUInt(&ok)+2000;
-                uint16_t mon = v.mid(12,2).toUInt(&ok);
-                uint16_t day = v.mid(14,2).toUInt(&ok);
-                uint16_t serial = v.mid(16,5).toUInt(&ok);
-                //qDebug()<<"num:"<<v.mid(5,4)<<"year:"<<v.mid(10,2)<<"mon:"<<v.mid(12,2)<<"day:"<<v.mid(14,2)<<"serial:"<<v.mid(16,5);
-                //qDebug()<<"num:"<<num<<"year:"<<year<<"mon:"<<mon<<"day:"<<day<<"serial:"<<serial;
-                if (ok) {
-                    uint16_t value[4];
-
-                    if(num<1 || num > 9999)
-                    {
-                        myHelper::ShowMessageBoxQuesion(tr("编码流水号不在1-9999范围内"));
-                        return;
-                    }
-                    if(year<2019 || year > 2025)
-                    {
-                        myHelper::ShowMessageBoxQuesion(tr("年份不在2019-2025范围内"));
-                        return;
-                    }
-                    if(mon<1 || mon > 12)
-                    {
-                        myHelper::ShowMessageBoxQuesion(tr("月份不在1-12范围内"));
-                        return;
-                    }
-                    if(day<1 || day > 31)
-                    {
-                        myHelper::ShowMessageBoxQuesion(tr("年号不在1-31范围内"));
-                        return;
-                    }
-
-                    value[0] = 0x2160;
-
-                    value[1] = num;
-
-                    year = (year == 2019)?(0x0A):(year-2020);
-                    value[2] = (year<<12)|(mon<<8)|day;
-
-                    value[3] = serial;
-                    doCommand(value, 1);
-                }
+                writeBarCode(v);
             }
         }
+    }
+}
+void bmuDebug::writeBarCode(QString v)
+{
+    bool ok;
+    // B03020077 22081600005
+    uint16_t num = v.mid(5,4).toUInt(&ok);
+    uint16_t year = v.mid(10,2).toUInt(&ok)+2000;
+    uint16_t mon = v.mid(12,2).toUInt(&ok);
+    uint16_t day = v.mid(14,2).toUInt(&ok);
+    uint16_t serial = v.mid(16,5).toUInt(&ok);
+    //qDebug()<<"num:"<<v.mid(5,4)<<"year:"<<v.mid(10,2)<<"mon:"<<v.mid(12,2)<<"day:"<<v.mid(14,2)<<"serial:"<<v.mid(16,5);
+    //qDebug()<<"num:"<<num<<"year:"<<year<<"mon:"<<mon<<"day:"<<day<<"serial:"<<serial;
+    if (ok) {
+        uint16_t value[4];
+
+        if(num<1 || num > 9999)
+        {
+            myHelper::ShowMessageBoxQuesion(tr("编码流水号不在1-9999范围内"));
+            return;
+        }
+        if(year<2019 || year > 2025)
+        {
+            myHelper::ShowMessageBoxQuesion(tr("年份不在2019-2025范围内"));
+            return;
+        }
+        if(mon<1 || mon > 12)
+        {
+            myHelper::ShowMessageBoxQuesion(tr("月份不在1-12范围内"));
+            return;
+        }
+        if(day<1 || day > 31)
+        {
+            myHelper::ShowMessageBoxQuesion(tr("年号不在1-31范围内"));
+            return;
+        }
+
+        value[0] = 0x2160;
+
+        value[1] = num;
+
+        year = (year == 2019)?(0x0A):(year-2020);
+        value[2] = (year<<12)|(mon<<8)|day;
+
+        value[3] = serial;
+        doCommand(value, 1);
     }
 }

@@ -101,6 +101,7 @@ class bmuDebug : public QWidget {
     frmBalanceBox *inputBalance;
     SingleBmuModel *bmuModel;
     void uiChange();
+    void writeBarCode(QString v);
    private slots:
     void btn_clicked();
     void timerUpdate();
@@ -108,7 +109,7 @@ class bmuDebug : public QWidget {
     void pushButton_clicked();
     // 2.0版本定时请求
     void timer_bmu2_0();
-	void ParseBarCode(uint16_t *arg);
+    void ParseBarCode(uint16_t arg[],uint16_t len);
 
    public slots:
     void deal_msg(const QString &msg);   
