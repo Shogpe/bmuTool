@@ -425,7 +425,8 @@ void bmuDebug::uiChange() {
         QList<QWidget*> hideList;
         hideList << ui->setBalanceMode << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->setBalance << ui->setAddr << ui->info
                  << ui->AdjUcell << ui->AdjTcell << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl
-                 << ui->sleep << ui->wakeup << ui->reboot << ui->setNTcell << ui->setNUcell << ui->resetPar << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode;
+                 << ui->sleep << ui->wakeup << ui->reboot << ui->setNTcell << ui->setNUcell << ui->resetPar << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode
+                 << ui->pb_WriteBarCode<<ui->readBootVer;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -463,7 +464,7 @@ void bmuDebug::uiChange() {
 
         QList<QWidget*> hideList;
         hideList << ui->cbFan2 << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl << ui->setNTcell
-                 << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode;
+                 << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode<< ui->pb_WriteBarCode<<ui->readBootVer;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
