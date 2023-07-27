@@ -1464,11 +1464,20 @@ void bmuDebug::menuClicked() {
             }
         }
     } else if (act->objectName() == "fan_on") {
-        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+        bool ok;
+        QString v = myHelper::showInputBox("设置风扇PWM波值(0-100)", ok);
+        if (ok) {
+            bool result;
             uint16_t value[4] = {0x0000, 0, 0x55, 0};
             uint16_t Iset = qRound(ui->dISet->value() * 10);
             value[1] = Iset;
-            doCommand(value, 1);
+            value[3] = v.toInt(&result);
+            if(result == false || value[3]<0 || value[3] >100){
+                myHelper::ShowMessageBoxError(tr("风扇PWM波值设置异常"),tr("错误"));
+            }else{
+                doCommand(value, 1);
+            }
+
         }
     } else if (act->objectName() == "fan_off") {
         if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
