@@ -76,6 +76,13 @@ class bmuDebug : public QWidget {
         uint16_t boma;
         uint16_t addr;
     };
+    enum StatusBarChl
+    {
+        ch_BMUVersion = 1,
+        ch_BootVersion,
+        ch_BarCode,
+        ch_Addr
+    };
 
    public:
     explicit bmuDebug(QWidget *parent = nullptr);
@@ -84,12 +91,10 @@ class bmuDebug : public QWidget {
     bool parseData_V1_1(can_message_t &msg);
     bool parseData_v2_0(can_message_t &msg);
     BMU_DATA_T m_bmu_data;
-    BMU_BOOT_DATA_T m_boot_data;
-    BMU_STATUS_DATA_T m_bmu_status;
     void uiUpdate();
     void doCommand(uint16_t v[4], int ptp);
     void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp = 1, uint8_t pf = 0xD0);
-    int get_all_addr(std::vector<board_addr_t> &addrs);
+    int get_all_addr();
     QString sendGetVersionAsk(uint8_t addr);
     bool sendBarCodeAsk(uint8_t addr);
 
@@ -102,6 +107,10 @@ class bmuDebug : public QWidget {
     QTimer *m_timer;
     frmBalanceBox *inputBalance;
     SingleBmuModel *bmuModel;
+    std::map<uint, board_addr_t*> addrDic;
+    QString statusBarText;
+    StatusBarChl statusBarMulChl;//状态栏复用通道
+
     void uiChange();
     void writeBarCode(QString v);
     bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);

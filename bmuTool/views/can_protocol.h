@@ -192,14 +192,30 @@ typedef struct {
 #define SYS_MAX_BMU_PoleTNum 4   // 最大极柱温度个数
 #define SYS_MAX_BMU_TempNum  (SYS_MAX_BMU_PackTNum + SYS_MAX_BMU_PoleTNum)
 // 数据结构体
+typedef struct
+{
+    uint8_t u8_CurrentBomaAddr;   // 当前拨码地址
+    uint8_t u8_CurrentConnectAddr;// 当前通信地址
+    uint16_t u16_StatusInfor;     // 当前板卡通信地址
+    uint16_t u16_MCU_ID;          // MCUID
+}BMU_STATUS_T;
+
+typedef struct
+{
+    uint8_t EnterBootCnt;        // 进入boot心跳计数
+    uint16_t PrjNum;             // 项目名
+    uint16_t BootVersion;        // boot版本信息
+}BMU_BOOT_T;
+
 typedef struct {
-    double Udc;
-    double Ucell[SYS_MAX_BMU_CellNum];
-    double Tcell[SYS_MAX_BMU_PackTNum];
-    double Tpole[SYS_MAX_BMU_PoleTNum];
-    double Trise;
-    double BalanceIa;  // 均衡电流
-    double Balance24;  // 均衡24V电压
+    // 1.0协议数据
+    double Udc;                                 // 总电压
+    double Ucell[SYS_MAX_BMU_CellNum];          // 单体电压
+    double Tcell[SYS_MAX_BMU_PackTNum];         // 电池温度
+    double Tpole[SYS_MAX_BMU_PoleTNum];         // 极柱温度
+    double Trise;                               // 温升
+    double BalanceIa;                           // 均衡电流
+    double Balance24;                           // 均衡24V电压
     uint64_t Ubreak;
     uint8_t Ubreak2;
     uint16_t TriseID;
@@ -211,6 +227,8 @@ typedef struct {
     uint8_t BalanceNdischg;
     uint64_t BalanceStatus;
     uint16_t BarCode[3];  // 条形码源数据
+    uint8_t BMUVersionInfor[6];
+    uint8_t BMU_BOOTVersion[4];
 
     uint16_t BalanceErr;  // 均衡故障
 
@@ -232,6 +250,10 @@ typedef struct {
     uint16_t addr;
 
     uint16_t Sleep;
+
+    BMU_STATUS_T bmu_status;
+    BMU_BOOT_T bmu_boot_tick;
+
     // BMU1_1新增协议数据
     uint16_t fan_status;
     uint16_t warn;
@@ -262,24 +284,15 @@ typedef struct {
     uint16_t UcellMaxHisId;
     double UcellMinHis;
     uint16_t UcellMinHisId;
+
+
 } BMU_DATA_T;
 
 
-typedef struct
-{
-    uint8_t u8_CurrentBomaAddr;   // 当前拨码地址
-    uint8_t u8_CurrentConnectAddr;// 当前通信地址
-    uint16_t u16_StatusInfor;     // 当前板卡通信地址
-    uint16_t u16_MCU_ID;          // MCUID
-}BMU_STATUS_DATA_T;
 
 
-typedef struct
-{
-    uint8_t EnterBootCnt;
-    uint16_t PrjNum;
-    uint16_t BootVersion;
-}BMU_BOOT_DATA_T;
+
+
 
 #ifdef __cplusplus
 extern "C" {
