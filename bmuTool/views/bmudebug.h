@@ -108,6 +108,7 @@ class bmuDebug : public QWidget {
     frmBalanceBox *inputBalance;
     SingleBmuModel *bmuModel;
     std::map<uint, board_addr_t*> addrDic;
+    //QMap<uint,board_addr_t*>addrDic;
     QString statusBarText;
     StatusBarChl statusBarMulChl;//状态栏复用通道
 

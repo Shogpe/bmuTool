@@ -1063,6 +1063,7 @@ bool bmuDebug::parseData(can_message_t& msg) {
                             temp->boma = pBmuData->addr;
                             temp->addr = pBmuData->addr;
                             addrDic[BmuOffsetAddr] = temp;
+
                             break;
                         }
                     case BMSP_VALUE_AUTO_UPLOAD_DATA:  // 0xFF0 读取BMU主动上传的数据
@@ -1333,6 +1334,11 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
  * @return
  */
 int bmuDebug::get_all_addr() {
+
+    for (int i = 0; i < addrDic.size(); ++i)
+    {
+        delete addrDic[i];
+    }
     addrDic.clear();
     can_message_t msg;
     msg.id = gen_request(0, 0);
