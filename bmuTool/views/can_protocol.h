@@ -110,18 +110,18 @@
 #define BMSP_VALUE_V_CELL25_27 0x00F  // 读取单体电池25-27电压
 #define BMSP_VALUE_V_CELL28_30 0x010  // 读取单体电池28-30电压
 
-#define BMSP_VALUE_CHG_CELL1_3      0x011  // 读取单体电池1-3电压
-#define BMSP_VALUE_CHG_CELL4_6      0x012  // 读取单体电池4-6电压
-#define BMSP_VALUE_CHG_CELL7_9      0x013  // 读取单体电池7-9电压
-#define BMSP_VALUE_CHG_CELL10_12    0x014  // 读取单体电池10-12电压
-#define BMSP_VALUE_CHG_CELL13_15    0x015  // 读取单体电池13-15电压
-#define BMSP_VALUE_CHG_CELL16_18    0x016  // 读取单体电池16-18电压
-#define BMSP_VALUE_DISCHG_CELL1_3   0x017
-#define BMSP_VALUE_DISCHG_CELL4_6   0x018
-#define BMSP_VALUE_DISCHG_CELL7_9   0x019
-#define BMSP_VALUE_DISCHG_CELL10_12 0x020
-#define BMSP_VALUE_DISCHG_CELL13_15 0x021
-#define BMSP_VALUE_DISCHG_CELL16_18 0x022
+#define BMSP_VALUE_CHG_CELL1_3      0x011  // 读取单体电池1-3充电量
+#define BMSP_VALUE_CHG_CELL4_6      0x012  // 读取单体电池4-6充电量
+#define BMSP_VALUE_CHG_CELL7_9      0x013  // 读取单体电池7-9充电量
+#define BMSP_VALUE_CHG_CELL10_12    0x014  // 读取单体电池10-12充电量
+#define BMSP_VALUE_CHG_CELL13_15    0x015  // 读取单体电池13-15充电量
+#define BMSP_VALUE_CHG_CELL16_18    0x016  // 读取单体电池16-18充电量
+#define BMSP_VALUE_DISCHG_CELL1_3   0x017  // 读取单体电池1-3放电电量
+#define BMSP_VALUE_DISCHG_CELL4_6   0x018  // 读取单体电池4-6放电电量
+#define BMSP_VALUE_DISCHG_CELL7_9   0x019  // 读取单体电池7-9放电电量
+#define BMSP_VALUE_DISCHG_CELL10_12 0x01A  // 读取单体电池10-12放电电量
+#define BMSP_VALUE_DISCHG_CELL13_15 0x01B  // 读取单体电池13-15放电电量
+#define BMSP_VALUE_DISCHG_CELL16_18 0x01C  // 读取单体电池16-18放电电量
 
 #define BMSP_VALUE_BALANCE_STATUS    0x101  // 读取电池均衡状态
 #define BMSP_VALUE_BMU_VERSION       0x102  // 读取BMU硬软件版本

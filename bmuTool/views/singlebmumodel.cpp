@@ -86,7 +86,9 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
     QList<QStringList> data;
     for (int row = 0; row < bmu_data.NcellU; ++row) {
         QStringList row_data;
+
         if (row < bmu_data.NcellU) {
+            // 显示单体电压
             row_data << QString::number(bmu_data.Ucell[row]);
             if (bmu_data.Ucell[row] > bmu_data.UcellMax[row]) {
                 bmu_data.UcellMax[row] = bmu_data.Ucell[row];
@@ -96,16 +98,19 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
             }
             bmu_data.UcellDiff[row] = bmu_data.UcellMax[row] - bmu_data.UcellMin[row];          
             bmu_data.UcellDiff[row] *= 1000;
+            // 显示电压极差
             row_data << QString::number(bmu_data.UcellDiff[row]);
         } else {
             row_data << ""
                      << "";
         }
+        // 显示电池温度
         if (row < bmu_data.NcellT) {
             row_data << QString::number(bmu_data.Tcell[row]);
         } else {
             row_data << "";
         }
+        // 显示放电容量，充电容量
         if (row < bmu_data.NcellU) {
             row_data << QString::number(bmu_data.Edischg[row]);
             row_data << QString::number(bmu_data.Echg[row]);
@@ -113,6 +118,7 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
             row_data << ""
                      << "";
         }
+        // 显示状态
         QStringList status;
         if ((bmu_data.Ubreak >> row) & 0x01) {
             status << "断线";

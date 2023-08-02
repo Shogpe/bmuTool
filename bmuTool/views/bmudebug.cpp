@@ -961,7 +961,7 @@ bool bmuDebug::parseData(can_message_t& msg) {
                     case BMSP_VALUE_DISCHG_CELL10_12:
                     case BMSP_VALUE_DISCHG_CELL13_15:
                     case BMSP_VALUE_DISCHG_CELL16_18: {
-                        uint16_t offset_id = (value_type - BMSP_VALUE_CHG_CELL1_3) * 3U;
+                        uint16_t offset_id = (value_type - BMSP_VALUE_DISCHG_CELL1_3) * 3U;
                         uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
                         for (uint8_t i = 0; i < loop; i++) {
                             if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
