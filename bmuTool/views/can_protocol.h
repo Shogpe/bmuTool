@@ -52,6 +52,7 @@
 #define RSNP_PROTNO 0xDBU  // CAN通信协议号-RSNP
 #define RBVP_PROTNO 0xDCU  // CAN协议号-请求版本
 #define QTBL_PROTNO 0xDDU  // CAN协议号-退出Boot
+#define ATUP_PROTNO 0xDEU  // CAN协议号-自动上传boot报文
 
 #define BMSP_PTP_PEER2PEER 0x01  // 点对点通信
 #define BMSP_PTP_BROADCAST 0x00  // 广播包
@@ -134,6 +135,7 @@
 #define BMSP_VALUE_BALANCE_MODE_SETUP  0x200  // 均衡模式设置、CELL32~CELL1均衡控制
 #define BMSP_VALUE_READ_ADDR_TRIGGER   0xFE0  // 广播读取编码+地址
 #define BMSP_VALUE_CODE_UPDATE_TRIGGER 0xFDD  // 触发升级控制
+#define BMSP_VALUE_AUTO_UPLOAD_DATA    0xFF0  // Boot自动上传报文
 
 /*
 ********************************************************************************
@@ -261,6 +263,23 @@ typedef struct {
     double UcellMinHis;
     uint16_t UcellMinHisId;
 } BMU_DATA_T;
+
+
+typedef struct
+{
+    uint8_t u8_CurrentBomaAddr;   // 当前拨码地址
+    uint8_t u8_CurrentConnectAddr;// 当前通信地址
+    uint16_t u16_StatusInfor;     // 当前板卡通信地址
+    uint16_t u16_MCU_ID;          // MCUID
+}BMU_STATUS_DATA_T;
+
+
+typedef struct
+{
+    uint8_t EnterBootCnt;
+    uint16_t PrjNum;
+    uint16_t BootVersion;
+}BMU_BOOT_DATA_T;
 
 #ifdef __cplusplus
 extern "C" {

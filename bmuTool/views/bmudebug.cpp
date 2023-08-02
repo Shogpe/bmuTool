@@ -115,8 +115,12 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
             });
     ui->CANBaudrate->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/baudrate", "125K").toString());
     ui->canDstAddr->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/dstaddr", "1").toString());
+
     connect(ui->canDstAddr, &QComboBox::currentTextChanged, this,
-            [](const QString& text) { QSettings("config.ini", QSettings::IniFormat).setValue("bmu/dstaddr", text); });
+            [this](const QString& text) {
+                        QSettings("config.ini", QSettings::IniFormat).setValue("bmu/dstaddr", text),
+                        this->current_bmu_id = (uint8_t)text.toInt(); });
+
     connect(ui->cbProtoVer, &QComboBox::currentTextChanged, this, [this](const QString& text) {
         QSettings("config.ini", QSettings::IniFormat).setValue("bmu/protover", text);
         uiChange();
@@ -413,7 +417,7 @@ void bmuDebug::timer_bmu2_0() {
 // 根据版本修改界面
 void bmuDebug::uiChange() {
     can_proto_ver = CAN_PROTO(ui->cbProtoVer->currentIndex());
-
+     ui->sn->setText("");
     if (can_proto_ver == CAN_BMU_V1_1) {
         ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
         ui->gInfo->setTitle("温度信息");
@@ -480,6 +484,13 @@ void bmuDebug::timerUpdate() {
         ui->status->setText("接收错误，请重新打开！");
         ui->status->setStyleSheet("color:red");
     }
+
+    if (this->can_proto_ver == CAN_BMU_V1)
+    {
+        UpDateBootStatusUI();
+        UpDateBMUStatusUI();
+    }
+
     if (!ui->poll->isChecked()) return;
     this->m_timer->stop();
 
@@ -813,6 +824,9 @@ void bmuDebug::uiUpdate() {
         ui->errStatus->setText(
             GetBitStatus(pBmuData->Err, {"配置状态", "均衡状态", "时钟异常", "低温异常", "过温异常", "单体过压", "单体欠压", "单体断线", "总正断线", "总负断线",
                                          "校验异常", "参考电压异常", "校准电压异常", "采样通道异常", "芯片故障1", "芯片故障2"}));
+        //ui->sn->setText(QString("bootloader计数值: %1")
+        //                    .arg(QString::number(pBmuData->EnterBootCnt, 10)));
+
     } else if (this->can_proto_ver == CAN_BMU_V1_1) {
         ui->errStatus->setText(GetBitStatus(pBmuData->warn, {"硬件故障", "电压断线", "通讯故障", "温度断线"}));
         ui->Trise->setText(QString("最高电压(%1): %2V").arg(pBmuData->UMaxId + 1).arg(pBmuData->UMax));
@@ -873,148 +887,179 @@ bool bmuDebug::parseData(can_message_t& msg) {
     uint8_t BmuOffsetAddr;  // BMU偏移地址
     do {
         if (true == dv_BMSProtocol.packet_unpack(&msg, &CanPacket)) {
-            if (CanPacket.id.ProtoNo != BMSP_PROTNO) continue;  // 非BMU数据下一循环
+
             if (CanPacket.id.ErrType != BMSP_ERR_OK) continue;  // 有错误下一循环
-            // 回应类型不对或BMU地址超范围均结束本次循环
-            if (CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_GET_REPLY && CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_SET_REPLY &&
-                CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_READ_REPLY) {
-                continue;
-            }
+
             // 双CAN模式下,0-SYS_MAX_CANxBmuNum-1U为CAN1数据
             //  SYS_MAX_CANxBmuNum为CAN2数据
             // 单CAN
             if (CanPacket.id.SrcAddr >= SYS_MAX_BmuNum) continue;
             BmuOffsetAddr = CanPacket.id.SrcAddr;
 
-            BMU_DATA_T* pBmuData = &m_bmu_data;
-            uint16_t value_type = CanPacket.u16ValueType;
-            switch (value_type) {
-                case BMSP_VALUE_BUS_VOLT_POLE:  // 0x001总电压和极柱温度
-                    pBmuData->Udc = pu8ToU16(&CanPacket.u8Data[0]) / 1000.0;
-                    pBmuData->Tpole[0] = pu8ToI16(&CanPacket.u8Data[2]) / 10.0;
-                    pBmuData->Tpole[1] = pu8ToI16(&CanPacket.u8Data[4]) / 10.0;
-                    break;
-                case BMSP_VALUE_TEMP1_3:  // 0x002电池包温度1-3
-                case BMSP_VALUE_TEMP4_6:  // 0x003电池包温度4-6
-                case BMSP_VALUE_TEMP7_9:  // 0x004电池包温度7-9
-                {
-                    uint16_t offset_id = (value_type - BMSP_VALUE_TEMP1_3) * 3U;
-                    uint16_t loop = MIN(SYS_MAX_BMU_PackTNum - offset_id, 3);
-                    for (uint8_t i = 0; i < loop; i++) {
-                        pBmuData->Tcell[i + offset_id] = pu8ToI16(&CanPacket.u8Data[2 * i]) / 10.0;
-                    };
-                } break;
-                case BMSP_VALUE_BMU_OW_STATUS:  // 0x006断线状态和温升
-                    pBmuData->Ubreak = pu8ToU16(&CanPacket.u8Data[0]);
-                    pBmuData->Trise = pu8ToU16(&CanPacket.u8Data[2]) / 10.0;
-                    pBmuData->TriseID = pu8ToU16(&CanPacket.u8Data[4]);
-                    break;
-                case BMSP_VALUE_V_CELL1_3:    // 0x007单体1-3电压
-                case BMSP_VALUE_V_CELL4_6:    // 0x008单体4-6电压
-                case BMSP_VALUE_V_CELL7_9:    // 0x009单体7-9电压
-                case BMSP_VALUE_V_CELL10_12:  // 0x00A单体10-12电压
-                case BMSP_VALUE_V_CELL13_15:  // 0x00B单体13-15电压
-                case BMSP_VALUE_V_CELL16_18:  // 0x00C单体16-18电压/@SYS_MAX_BMU_CellNum
-                {
-                    uint16_t offset_id = (value_type - BMSP_VALUE_V_CELL1_3) * 3U;
-                    uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
-                    for (uint8_t i = 0; i < loop; i++) {
-                        if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
-                        pBmuData->Ucell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]) / 10000.0;
-                    };
-                } break;
-                case BMSP_VALUE_CHG_CELL1_3:
-                case BMSP_VALUE_CHG_CELL4_6:
-                case BMSP_VALUE_CHG_CELL7_9:
-                case BMSP_VALUE_CHG_CELL10_12:
-                case BMSP_VALUE_CHG_CELL13_15:
-                case BMSP_VALUE_CHG_CELL16_18: {
-                    uint16_t offset_id = (value_type - BMSP_VALUE_CHG_CELL1_3) * 3U;
-                    uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
-                    for (uint8_t i = 0; i < loop; i++) {
-                        if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
-                        pBmuData->Echg[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]);
-                    };
-                } break;
-                case BMSP_VALUE_DISCHG_CELL1_3:
-                case BMSP_VALUE_DISCHG_CELL4_6:
-                case BMSP_VALUE_DISCHG_CELL7_9:
-                case BMSP_VALUE_DISCHG_CELL10_12:
-                case BMSP_VALUE_DISCHG_CELL13_15:
-                case BMSP_VALUE_DISCHG_CELL16_18: {
-                    uint16_t offset_id = (value_type - BMSP_VALUE_CHG_CELL1_3) * 3U;
-                    uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
-                    for (uint8_t i = 0; i < loop; i++) {
-                        if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
-                        pBmuData->Edischg[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]);
-                    };
-                } break;
-                case BMSP_VALUE_BALANCE_STATUS:  // 0x101均衡状态
-                    // BMU运行状态-均衡
-                    pBmuData->BalanceMode = CanPacket.u8Data[0];
-                    pBmuData->BalanceIset = int8_t(CanPacket.u8Data[1]);
-                    pBmuData->BalanceNchg = CanPacket.u8Data[2];
-                    pBmuData->BalanceNdischg = CanPacket.u8Data[3];
-                    pBmuData->BalanceStatus = pu8ToU16(&CanPacket.u8Data[4]);
-                    break;
-                case BMSP_VALUE_BMU_VERSION:  // 0x102BMU软硬件版本
-                {
-                    QString bighv   = QString::number(CanPacket.u8Data[0], 16).toUpper();
-                    QString smallhv = QString::number(CanPacket.u8Data[1], 10).rightJustified(2,'0');
-                    QString bigpv   = QString::number(CanPacket.u8Data[2], 10).rightJustified(2,'0');
-                    QString smallpv = QString::number(CanPacket.u8Data[3], 10).rightJustified(2,'0');
-                    QString bigsv   = QString::number(CanPacket.u8Data[4], 10).rightJustified(2,'0');
-                    QString smallsv = QString::number(CanPacket.u8Data[5], 10).rightJustified(2,'0');
-
-                    QString version = "Hv:" + bighv + "." + smallhv + " Sv:" + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
-
-                    ui->statusBar->setText(version);
-                    break;
+            if (CanPacket.id.ProtoNo == BMSP_PROTNO)
+            {
+                // 回应类型不对或BMU地址超范围均结束本次循环
+                if (CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_GET_REPLY && CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_SET_REPLY &&
+                    CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_READ_REPLY) {
+                    continue;
                 }
-                case BMSP_VALUE_BMU_RUN_STATE:     // 0x103BMU运行状态
-                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[0]);
-                    pBmuData->Ubreak |= ((uint64_t)pu8ToU16(&CanPacket.u8Data[2])) << 16;
-                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[4]);
-                    break;
-                case BMSP_VALUE_BALANCE_INFOR:     // 0x104均衡信息
-                    pBmuData->BalanceIa = pu8ToI16(&CanPacket.u8Data[0]) / 1000.0;
-                    pBmuData->Balance24 = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;
-                    pBmuData->BalanceErr = pu8ToU16(&CanPacket.u8Data[4]);
-                    break;
-                case BMSP_VALUE_BMU_BOOT_VERSION:  // 0x105BMUBoot版本
-                {
-                    QString bigpv   = QString::number(CanPacket.u8Data[2], 10).rightJustified(2,'0');
-                    QString smallpv = QString::number(CanPacket.u8Data[3], 10).rightJustified(2,'0');
-                    QString bigsv   = QString::number(CanPacket.u8Data[4], 10).rightJustified(2,'0');
-                    QString smallsv = QString::number(CanPacket.u8Data[5], 10).rightJustified(2,'0');
 
-                    QString version = tr("BOOT版本号：") + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
+                BMU_DATA_T* pBmuData = &m_bmu_data;
+                BMU_STATUS_DATA_T* pBmuStatusData = &m_bmu_status;
+                uint16_t value_type = CanPacket.u16ValueType;
+                switch (value_type) {
+                    case BMSP_VALUE_BUS_VOLT_POLE:  // 0x001总电压和极柱温度
+                        pBmuData->Udc = pu8ToU16(&CanPacket.u8Data[0]) / 1000.0;
+                        pBmuData->Tpole[0] = pu8ToI16(&CanPacket.u8Data[2]) / 10.0;
+                        pBmuData->Tpole[1] = pu8ToI16(&CanPacket.u8Data[4]) / 10.0;
+                        break;
+                    case BMSP_VALUE_TEMP1_3:  // 0x002电池包温度1-3
+                    case BMSP_VALUE_TEMP4_6:  // 0x003电池包温度4-6
+                    case BMSP_VALUE_TEMP7_9:  // 0x004电池包温度7-9
+                    {
+                        uint16_t offset_id = (value_type - BMSP_VALUE_TEMP1_3) * 3U;
+                        uint16_t loop = MIN(SYS_MAX_BMU_PackTNum - offset_id, 3);
+                        for (uint8_t i = 0; i < loop; i++) {
+                            pBmuData->Tcell[i + offset_id] = pu8ToI16(&CanPacket.u8Data[2 * i]) / 10.0;
+                        };
+                    } break;
+                    case BMSP_VALUE_BMU_OW_STATUS:  // 0x006断线状态和温升
+                        pBmuData->Ubreak = pu8ToU16(&CanPacket.u8Data[0]);
+                        pBmuData->Trise = pu8ToU16(&CanPacket.u8Data[2]) / 10.0;
+                        pBmuData->TriseID = pu8ToU16(&CanPacket.u8Data[4]);
+                        break;
+                    case BMSP_VALUE_V_CELL1_3:    // 0x007单体1-3电压
+                    case BMSP_VALUE_V_CELL4_6:    // 0x008单体4-6电压
+                    case BMSP_VALUE_V_CELL7_9:    // 0x009单体7-9电压
+                    case BMSP_VALUE_V_CELL10_12:  // 0x00A单体10-12电压
+                    case BMSP_VALUE_V_CELL13_15:  // 0x00B单体13-15电压
+                    case BMSP_VALUE_V_CELL16_18:  // 0x00C单体16-18电压/@SYS_MAX_BMU_CellNum
+                    {
+                        uint16_t offset_id = (value_type - BMSP_VALUE_V_CELL1_3) * 3U;
+                        uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
+                        for (uint8_t i = 0; i < loop; i++) {
+                            if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
+                            pBmuData->Ucell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]) / 10000.0;
+                        };
+                    } break;
+                    case BMSP_VALUE_CHG_CELL1_3:
+                    case BMSP_VALUE_CHG_CELL4_6:
+                    case BMSP_VALUE_CHG_CELL7_9:
+                    case BMSP_VALUE_CHG_CELL10_12:
+                    case BMSP_VALUE_CHG_CELL13_15:
+                    case BMSP_VALUE_CHG_CELL16_18: {
+                        uint16_t offset_id = (value_type - BMSP_VALUE_CHG_CELL1_3) * 3U;
+                        uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
+                        for (uint8_t i = 0; i < loop; i++) {
+                            if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
+                            pBmuData->Echg[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]);
+                        };
+                    } break;
+                    case BMSP_VALUE_DISCHG_CELL1_3:
+                    case BMSP_VALUE_DISCHG_CELL4_6:
+                    case BMSP_VALUE_DISCHG_CELL7_9:
+                    case BMSP_VALUE_DISCHG_CELL10_12:
+                    case BMSP_VALUE_DISCHG_CELL13_15:
+                    case BMSP_VALUE_DISCHG_CELL16_18: {
+                        uint16_t offset_id = (value_type - BMSP_VALUE_CHG_CELL1_3) * 3U;
+                        uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 3);
+                        for (uint8_t i = 0; i < loop; i++) {
+                            if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
+                            pBmuData->Edischg[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]);
+                        };
+                    } break;
+                    case BMSP_VALUE_BALANCE_STATUS:  // 0x101均衡状态
+                        // BMU运行状态-均衡
+                        pBmuData->BalanceMode = CanPacket.u8Data[0];
+                        pBmuData->BalanceIset = int8_t(CanPacket.u8Data[1]);
+                        pBmuData->BalanceNchg = CanPacket.u8Data[2];
+                        pBmuData->BalanceNdischg = CanPacket.u8Data[3];
+                        pBmuData->BalanceStatus = pu8ToU16(&CanPacket.u8Data[4]);
+                        break;
+                    case BMSP_VALUE_BMU_VERSION:  // 0x102BMU软硬件版本
+                    {
+                        QString bighv   = QString::number(CanPacket.u8Data[0], 16).toUpper();
+                        QString smallhv = QString::number(CanPacket.u8Data[1], 10).rightJustified(2,'0');
+                        QString bigpv   = QString::number(CanPacket.u8Data[2], 10).rightJustified(2,'0');
+                        QString smallpv = QString::number(CanPacket.u8Data[3], 10).rightJustified(2,'0');
+                        QString bigsv   = QString::number(CanPacket.u8Data[4], 10).rightJustified(2,'0');
+                        QString smallsv = QString::number(CanPacket.u8Data[5], 10).rightJustified(2,'0');
 
-                    ui->statusBar->setText(version);
-                    break;
+                        QString version = "Hv:" + bighv + "." + smallhv + " Sv:" + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
+
+                        ui->statusBar->setText(version);
+                        break;
+                    }
+                    case BMSP_VALUE_BMU_RUN_STATE:     // 0x103BMU运行状态
+                        pBmuData->Err = pu8ToU16(&CanPacket.u8Data[0]);
+                        pBmuData->Ubreak |= ((uint64_t)pu8ToU16(&CanPacket.u8Data[2])) << 16;
+                        pBmuData->Status = pu8ToU16(&CanPacket.u8Data[4]);
+                        break;
+                    case BMSP_VALUE_BALANCE_INFOR:     // 0x104均衡信息
+                        pBmuData->BalanceIa = pu8ToI16(&CanPacket.u8Data[0]) / 1000.0;
+                        pBmuData->Balance24 = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;
+                        pBmuData->BalanceErr = pu8ToU16(&CanPacket.u8Data[4]);
+                        break;
+                    case BMSP_VALUE_BMU_BOOT_VERSION:  // 0x105BMUBoot版本
+                    {
+                        QString bigpv   = QString::number(CanPacket.u8Data[2], 10).rightJustified(2,'0');
+                        QString smallpv = QString::number(CanPacket.u8Data[3], 10).rightJustified(2,'0');
+                        QString bigsv   = QString::number(CanPacket.u8Data[4], 10).rightJustified(2,'0');
+                        QString smallsv = QString::number(CanPacket.u8Data[5], 10).rightJustified(2,'0');
+
+                        QString version = tr("BOOT版本号：") + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
+
+                        ui->statusBar->setText(version);
+                        break;
+                    }
+                    case BMSP_VALUE_BMU_BARCODE:  // 读条码信息
+                        pBmuData->BarCode[0] = pu8ToI16(&CanPacket.u8Data[0]);
+                        pBmuData->BarCode[1] = pu8ToU16(&CanPacket.u8Data[2]);
+                        pBmuData->BarCode[2] = pu8ToU16(&CanPacket.u8Data[4]);
+                        ParseBarCode(&(pBmuData->BarCode[0]),3);
+                        break;
+                    case BMSP_VALUE_BMU_SLEEP_STATE:  // 休眠信息
+                        pBmuData->Sleep = pu8ToI16(&CanPacket.u8Data[0]);
+                        break;
+                    case 0x207:  // 单体数量
+                        pBmuData->NcellU = pu8ToI16(&CanPacket.u8Data[0]);
+                        break;
+                    case 0x208:  // 温度数量
+                        pBmuData->NcellT = pu8ToI16(&CanPacket.u8Data[0]);
+                        break;
+                    case BMSP_VALUE_READ_ADDR_TRIGGER:  // 0xFE0 读拨码+地址
+                        pBmuData->boma = pu8ToU16(&CanPacket.u8Data[0]);
+                        pBmuData->addr = pu8ToU16(&CanPacket.u8Data[2]);
+                        ui->statusBar->setText(QString("拨码：%1,地址%2").arg(pBmuData->boma).arg(pBmuData->addr));
+                        break;
+                    case BMSP_VALUE_AUTO_UPLOAD_DATA:  // 0xFF0 读取BMU主动上传的数据
+                    {
+                        if(BmuOffsetAddr == this->current_bmu_id)
+                        {
+                            pBmuStatusData->u8_CurrentBomaAddr = CanPacket.u8Data[2];
+                            pBmuStatusData->u8_CurrentConnectAddr = CanPacket.u8Data[3];
+                            pBmuStatusData->u16_StatusInfor = pu8ToU16(&CanPacket.u8Data[4]);
+                            pBmuStatusData->u16_MCU_ID = pu8ToU16(&CanPacket.u8Data[6]);
+                        }
+                    }
+                    default:
+                        break;
                 }
-                case BMSP_VALUE_BMU_BARCODE:  // 读条码信息
-                    pBmuData->BarCode[0] = pu8ToI16(&CanPacket.u8Data[0]);
-                    pBmuData->BarCode[1] = pu8ToU16(&CanPacket.u8Data[2]);
-                    pBmuData->BarCode[2] = pu8ToU16(&CanPacket.u8Data[4]);
-                    ParseBarCode(&(pBmuData->BarCode[0]),3);
-                    break;
-                case BMSP_VALUE_BMU_SLEEP_STATE:  // 休眠信息
-                    pBmuData->Sleep = pu8ToI16(&CanPacket.u8Data[0]);
-                    break;
-                case 0x207:  // 单体数量
-                    pBmuData->NcellU = pu8ToI16(&CanPacket.u8Data[0]);
-                    break;
-                case 0x208:  // 温度数量
-                    pBmuData->NcellT = pu8ToI16(&CanPacket.u8Data[0]);
-                    break;
-                case BMSP_VALUE_READ_ADDR_TRIGGER:  // 0xFE0 读拨码+地址
-                    pBmuData->boma = pu8ToU16(&CanPacket.u8Data[0]);
-                    pBmuData->addr = pu8ToU16(&CanPacket.u8Data[2]);
-                    ui->statusBar->setText(QString("拨码：%1,地址%2").arg(pBmuData->boma).arg(pBmuData->addr));
-                    break;
-                default:
-                    break;
+
+            }
+            else if (CanPacket.id.ProtoNo == ATUP_PROTNO)
+            {
+                if(BmuOffsetAddr == this->current_bmu_id)
+                {
+                    BMU_BOOT_DATA_T* pBootData = &m_boot_data;
+                    pBootData->EnterBootCnt++;
+                    if(pBootData->EnterBootCnt == 0)
+                    {
+                        pBootData->EnterBootCnt = 1;
+                    }
+                    pBootData->PrjNum = pu8ToU16(&CanPacket.u8Data[0]);
+                    pBootData->BootVersion = pu8ToU16(&CanPacket.u8Data[2]);
+                }
             }
         }
     } while (0);
@@ -1354,6 +1399,68 @@ bool bmuDebug::sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp)
     result = (m_can->Write(msg) == STATUS_OK)?(true):(false);
     m_mutex.unlock();
     return result;
+}
+
+void bmuDebug::UpDateBootStatusUI()
+{
+    // 是否进入boot:
+    if(m_boot_data.EnterBootCnt != 0)
+    {
+        ui->tb_BootStatus->item(0,0)->setText(tr("是"));
+        //ui->tb_BootStatus->itemAt(0,0)->foreground().setColor(Qt::white);
+    }
+    else
+    {
+        ui->tb_BootStatus->item(0,0)->setText(tr("否"));
+        //ui->tb_BootStatus->itemAt(0,0)->foreground().setColor(Qt::white);
+    }
+
+    // 进入boot报文计数:
+    ui->tb_BootStatus->item(1,0)->setText(tr("%1").arg(m_boot_data.EnterBootCnt));
+
+    QString bigpv   = QString::number((m_boot_data.PrjNum>>8), 10).rightJustified(2,'0');
+    QString smallpv = QString::number((uint8_t)m_boot_data.PrjNum, 10).rightJustified(2,'0');
+    QString bigsv   = QString::number((m_boot_data.BootVersion>>8), 10).rightJustified(2,'0');
+    QString smallsv = QString::number((uint8_t)m_boot_data.BootVersion, 10).rightJustified(2,'0');
+
+    // 项目代号
+    ui->tb_BootStatus->item(2,0)->setText(bigpv+"."+smallpv);
+
+    // boot版本
+    ui->tb_BootStatus->item(3,0)->setText(bigsv+"."+smallsv);
+}
+
+void bmuDebug::UpDateBMUStatusUI()
+{
+    uint row = 0,col = 0;
+    QString str = "";
+
+    // 当前拨码地址
+    ui->tb_BMUStatus->item(row++,col)->setText(tr("%1").arg(m_bmu_status.u8_CurrentBomaAddr));
+    // 当前通信地址
+    ui->tb_BMUStatus->item(row++,col)->setText(tr("%1").arg(m_bmu_status.u8_CurrentConnectAddr));
+    // MCU_ID
+    ui->tb_BMUStatus->item(row++,col)->setText(QString::number(m_bmu_status.u16_MCU_ID, 16).rightJustified(4,'0').toUpper()+"(H)");
+    // 错误状态
+    for(int i = 15; i>=0; i--)
+    {
+
+
+        if(((m_bmu_status.u16_StatusInfor>>i)&0x0001) != 0 )
+        {
+            str = "异常";
+            ui->tb_BMUStatus->item(row,col)->setForeground(Qt::red);
+        }
+        else
+        {
+            str = "正常";
+            ui->tb_BMUStatus->item(row,col)->setForeground(Qt::black);
+        }
+
+        ui->tb_BMUStatus->item(row,col)->setText(str);
+
+        row++;
+    }
 }
 
 /**
@@ -1701,12 +1808,12 @@ void bmuDebug::pushButton_clicked() {
     }
     else if (btn->objectName() == "pb_ReadBarCode")
     {
-        ui->statusBar->setText("");      
+        ui->statusBar->setText("");
         sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_BARCODE,0x01);
     }
     else if (btn->objectName() == "pb_WriteBarCode") {
         bool ok;
-        QString v = myHelper::showInputBox("输入条形码", ok);        
+        QString v = myHelper::showInputBox("输入条形码", ok);
         if (ok) {
             if(v.isEmpty() == true || v.length() != 21)
             {
