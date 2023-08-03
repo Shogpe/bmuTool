@@ -939,7 +939,7 @@ bool bmuDebug::parseData(can_message_t& msg) {
             {
                 // 回应类型不对或BMU地址超范围均结束本次循环
                 if (CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_GET_REPLY && CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_SET_REPLY &&
-                    CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_READ_REPLY) {
+                    CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_READ_REPLY&& CanPacket.u8MsgType != BMSP_MSGTYPE_AUTO_LOAD) {
                     continue;
                 }
 
@@ -1070,10 +1070,10 @@ bool bmuDebug::parseData(can_message_t& msg) {
                     {
                         if(BmuOffsetAddr == this->current_bmu_id)
                         {
-                            pBmuData->bmu_status.u8_CurrentBomaAddr = CanPacket.u8Data[2];
-                            pBmuData->bmu_status.u8_CurrentConnectAddr = CanPacket.u8Data[3];
-                            pBmuData->bmu_status.u16_StatusInfor = pu8ToU16(&CanPacket.u8Data[4]);
-                            pBmuData->bmu_status.u16_MCU_ID = pu8ToU16(&CanPacket.u8Data[6]);
+                            pBmuData->bmu_status.u8_CurrentBomaAddr = CanPacket.u8Data[0];
+                            pBmuData->bmu_status.u8_CurrentConnectAddr = CanPacket.u8Data[1];
+                            pBmuData->bmu_status.u16_StatusInfor = pu8ToU16(&CanPacket.u8Data[2]);
+                            pBmuData->bmu_status.u16_MCU_ID = pu8ToU16(&CanPacket.u8Data[4]);
                         }
                         break;
                     }
@@ -1091,8 +1091,8 @@ bool bmuDebug::parseData(can_message_t& msg) {
                     {
                         pBmuData->bmu_boot_tick.EnterBootCnt = 1;
                     }
-                    pBmuData->bmu_boot_tick.PrjNum = pu8ToU16(&CanPacket.u8Data[0]);
-                    pBmuData->bmu_boot_tick.BootVersion = pu8ToU16(&CanPacket.u8Data[2]);
+                    pBmuData->bmu_boot_tick.PrjNum = pu8ToU16(&msg.data[0]);
+                    pBmuData->bmu_boot_tick.BootVersion = pu8ToU16(&msg.data[2]);
                 }
             }
         }
@@ -1462,13 +1462,9 @@ void bmuDebug::UpDateBootStatusUI()
     QString bigpv   = QString::number((m_bmu_data.bmu_boot_tick.PrjNum>>8), 10).rightJustified(2,'0');
     QString smallpv = QString::number((uint8_t)m_bmu_data.bmu_boot_tick.PrjNum, 10).rightJustified(2,'0');
     QString bigsv   = QString::number((m_bmu_data.bmu_boot_tick.BootVersion>>8), 10).rightJustified(2,'0');
-    QString smallsv = QString::number((uint8_t)m_bmu_data.bmu_boot_tick.BootVersion, 10).rightJustified(2,'0');
-
-    // 项目代号
-    ui->tb_BootStatus->item(2,0)->setText(bigpv+"."+smallpv);
-
-    // boot版本
-    ui->tb_BootStatus->item(3,0)->setText(bigsv+"."+smallsv);
+    QString smallsv = QString::number((uint8_t)m_bmu_data.bmu_boot_tick.BootVersion, 10).rightJustified(2,'0');   
+    // 项目代号 boot版本
+    ui->tb_BootStatus->item(2,0)->setText("V"+bigpv+"."+smallpv +"." +bigsv+"." +smallsv);
 }
 
 void bmuDebug::UpDateBMUStatusUI()

@@ -84,6 +84,9 @@
 #define BMSP_MSGTYPE_BYTE_READ       0x03  // 读取按字节设置的数据
 #define BMSP_MSGTYPE_BYTE_READ_REPLY 0x0B  // 读取按字节设置的数据应答
 
+#define BMSP_MSGTYPE_AUTO_LOAD       0x0F  // BMU主动上传数据
+
+
 /*
 ********************************************************************************
 *                               Value type

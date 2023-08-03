@@ -929,7 +929,7 @@
      <item>
       <widget class="QTabWidget" name="tabWidget">
        <property name="currentIndex">
-        <number>0</number>
+        <number>1</number>
        </property>
        <widget class="QWidget" name="tab_7">
         <attribute name="title">
@@ -993,11 +993,6 @@
               </row>
               <row>
                <property name="text">
-                <string>项目代号</string>
-               </property>
-              </row>
-              <row>
-               <property name="text">
                 <string>Boot版本</string>
                </property>
               </row>
@@ -1029,17 +1024,6 @@
                </property>
               </item>
               <item row="2" column="0">
-               <property name="text">
-                <string>-</string>
-               </property>
-               <property name="textAlignment">
-                <set>AlignCenter</set>
-               </property>
-               <property name="flags">
-                <set>ItemIsSelectable|ItemIsDragEnabled|ItemIsDropEnabled|ItemIsUserCheckable|ItemIsEnabled</set>
-               </property>
-              </item>
-              <item row="3" column="0">
                <property name="text">
                 <string>-</string>
                </property>
