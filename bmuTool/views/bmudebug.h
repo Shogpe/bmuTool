@@ -109,6 +109,8 @@ class bmuDebug : public QWidget {
     SingleBmuModel *bmuModel;
     std::map<uint, board_addr_t*> addrDic;
     //QMap<uint,board_addr_t*>addrDic;
+    QMap<int,BMU_STATUS_T*>app_status_dic;
+    QMap<int,BMU_BOOT_T*>boot_status_dic;
     QString statusBarText;
     StatusBarChl statusBarMulChl;//状态栏复用通道
 
@@ -129,7 +131,11 @@ class bmuDebug : public QWidget {
     void timer_bmu2_0();
     void ParseBarCode(uint16_t arg[],uint16_t len);
 
-   public slots:
+    void on_pb_update_app_status_clicked();
+
+    void on_pb_update_boot_status_clicked();
+
+public slots:
     void deal_msg(const QString &msg);   
 };
 // class CanWorker : public QObject {

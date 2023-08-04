@@ -182,7 +182,7 @@ TPCANStatus ECanClass::Read(can_message_t& msg, INT WaitTime) {
     if (rc == STATUS_OK) {
         canobj2msg(&obj, msg);
         m_rx_count++;
-        qDebug() << "<< " << generateDataString(&msg);
+        //qDebug() << "<< " << generateDataString(&msg);
     }
     return rc;
 }
@@ -200,7 +200,7 @@ TPCANStatus ECanClass::Write(can_message_t& msg) {
     msg2canobj(msg, &obj);
     if ((TPCANStatus)pTransmit(m_deviceType, m_deviceInd, m_channel, &obj, 1) == 1) {
         m_tx_count++;
-        qDebug() << ">> " << generateDataString(&msg);
+        //qDebug() << ">> " << generateDataString(&msg);
         return 1;
     }
     return 0;

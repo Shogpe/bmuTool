@@ -37,6 +37,7 @@
 #if 0
 #include <stm32f4xx_can.h>
 #endif
+
 #include <stdint.h>
 // #include "type.h"
 #include "drivers/CanAdapter/can_message.h"
@@ -201,6 +202,7 @@ typedef struct
     uint8_t u8_CurrentConnectAddr;// 当前通信地址
     uint16_t u16_StatusInfor;     // 当前板卡通信地址
     uint16_t u16_MCU_ID;          // MCUID
+    bool    bl_initFlag;          // 字典初始化标志
 }BMU_STATUS_T;
 
 typedef struct
@@ -208,6 +210,7 @@ typedef struct
     uint8_t EnterBootCnt;        // 进入boot心跳计数
     uint16_t PrjNum;             // 项目名
     uint16_t BootVersion;        // boot版本信息
+    bool    bl_initFlag;          // 字典初始化标志
 }BMU_BOOT_T;
 
 typedef struct {
@@ -253,9 +256,6 @@ typedef struct {
     uint16_t addr;
 
     uint16_t Sleep;
-
-    BMU_STATUS_T bmu_status;
-    BMU_BOOT_T bmu_boot_tick;
 
     // BMU1_1新增协议数据
     uint16_t fan_status;
