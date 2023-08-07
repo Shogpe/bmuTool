@@ -1051,12 +1051,12 @@
               </column>
               <column>
                <property name="text">
-                <string>        MCU_ID(H)        </string>
+                <string>状态信息(H)</string>
                </property>
               </column>
               <column>
                <property name="text">
-                <string>状态信息(H)</string>
+                <string>        MCU_ID(H)        </string>
                </property>
               </column>
              </widget>
