@@ -109,8 +109,8 @@ class bmuDebug : public QWidget {
     QTimer *m_timer;
     frmBalanceBox *inputBalance;
     SingleBmuModel *bmuModel;
-    std::map<uint, board_addr_t*> addrDic;
-    //QMap<uint,board_addr_t*>addrDic;
+    //std::map<uint, board_addr_t*> addrDic;
+    QMap<uint,board_addr_t*>addrDic;
     QMap<int,BMU_STATUS_T*>app_status_dic;
     QMap<int,BMU_BOOT_T*>boot_status_dic;
     QString statusBarText;

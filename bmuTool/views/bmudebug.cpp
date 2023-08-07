@@ -861,10 +861,12 @@ void bmuDebug::uiUpdate() {
         else if(statusBarMulChl == ch_Addr)
         {
             QStringList res;
-            for (int i = 0; i < addrDic.size(); ++i)
+            QMap<uint,board_addr_t*>::Iterator item;
+            for (item = addrDic.begin(); item != addrDic.end();item++)
             {
-                res << QString("地址%1,拨码:%2").arg(addrDic[i]->addr).arg(addrDic[i]->boma);
+                res << QString("地址%1,拨码:%2").arg(item.value()->addr).arg(item.value()->boma);
             }
+
             statusBarText = res.join(";");
         }
         else
