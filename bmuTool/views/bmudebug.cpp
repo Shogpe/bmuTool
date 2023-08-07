@@ -175,6 +175,8 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     //
     ui->gCommand->setDisabled(true);
 
+    ui->tb_BMUStatus->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tb_BootStatus->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     //
     bmuModel = new SingleBmuModel(ui->tableView);
     ui->tableView->setModel(bmuModel);
