@@ -821,7 +821,7 @@ void bmuDebug::uiUpdate() {
         ui->Trise->setText(QString("最大温升(%1): %2℃").arg(pBmuData->TriseID).arg(pBmuData->Trise));
         ui->BalSet->setText(GetBalanceValue(pBmuData->BalanceMode, pBmuData->BalanceIset));
         ui->BalU24->setText(QString("均衡电压: %1 V").arg(pBmuData->Balance24));
-        ui->BalNchg->setText(QString("放电通道数: %1").arg(pBmuData->BalanceNchg));
+        ui->BalNchg->setText(QString("充电通道数: %1").arg(pBmuData->BalanceNchg));
         ui->BalNdischg->setText(QString("放电通道数: %1").arg(pBmuData->BalanceNdischg));
         ui->BalIa->setText(QString("均衡电流: %1 A").arg(pBmuData->BalanceIa));
         ui->BalErr->setText("均衡故障: " + GetBalanceStatus(pBmuData->BalanceErr));
@@ -852,7 +852,7 @@ void bmuDebug::uiUpdate() {
             QString bigsv   = QString::number(pBmuData->BMU_BOOTVersion[2], 10).rightJustified(2,'0');
             QString smallsv = QString::number(pBmuData->BMU_BOOTVersion[3], 10).rightJustified(2,'0');
 
-            statusBarText = tr("BOOT版本号：") + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
+            statusBarText = tr("BOOT版本号：V") + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
         }
         else if(statusBarMulChl == ch_BarCode)
         {
@@ -1463,107 +1463,125 @@ bool bmuDebug::sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp)
 
 void bmuDebug::UpDateBootStatusUI()
 {
+    int boot_dic_row = 0;
+    int currentRow = 0;
+    static int clearCnt = 0;
 
-    try {
-        int boot_dic_row = 0;
-        static int clearCnt = 0;
-
-        foreach (BMU_BOOT_T* var, boot_status_dic.values())
+    foreach (BMU_BOOT_T* var, boot_status_dic.values())
+    {
+        if(var->bl_initFlag == false)
         {
-            if(var->bl_initFlag == false)
-            {
-                boot_dic_row++;
-            }
+            boot_dic_row++;
         }
-
-        clearCnt++;
-        if(clearCnt>1000)
-        {
-            ui->tb_BootStatus->clearContents();
-            clearCnt = 0;
-        }
-
-        ui->tb_BootStatus->setRowCount(boot_dic_row);
-
-        ui->tb_BootStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
-
-        for (int i = 0; i < boot_dic_row; ++i)
-        {
-            // 是否进入Boot
-            ui->tb_BootStatus->setItem(i,0,new QTableWidgetItem(""));
-            if(boot_status_dic[i]->EnterBootCnt != 0)
-            {
-                ui->tb_BootStatus->item(i,0)->setText(tr("是"));
-            }
-            else
-            {
-                ui->tb_BootStatus->item(i,0)->setText(tr("否"));
-            }
-            ui->tb_BootStatus->item(i,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-
-            // 进入boot计数
-            ui->tb_BootStatus->setItem(i,1,new QTableWidgetItem(tr("%1").arg(boot_status_dic[i]->EnterBootCnt)));
-            ui->tb_BootStatus->item(i,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-            // boot版本
-            QString bigpv   = QString::number((boot_status_dic[i]->PrjNum>>8), 10).rightJustified(2,'0');
-            QString smallpv = QString::number((uint8_t)boot_status_dic[i]->PrjNum, 10).rightJustified(2,'0');
-            QString bigsv   = QString::number((boot_status_dic[i]->BootVersion>>8), 10).rightJustified(2,'0');
-            QString smallsv = QString::number((uint8_t)boot_status_dic[i]->BootVersion, 10).rightJustified(2,'0');
-            ui->tb_BootStatus->setItem(i,2,new QTableWidgetItem("V"+bigpv+"."+smallpv +"." +bigsv+"." +smallsv));
-            ui->tb_BootStatus->item(i,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-        }
-    } catch (...) {
+    }
+    clearCnt++;
+    if(clearCnt>1000)
+    {
+        ui->tb_BootStatus->clearContents();
+        clearCnt = 0;
     }
 
+    ui->tb_BootStatus->setRowCount(boot_dic_row);
+    ui->tb_BootStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
-   //ui->tb_BootStatus->resizeColumnsToContents();
+    if(boot_dic_row == 0)
+    {
+        return;
+    }
+
+    QMap<int,BMU_BOOT_T*>::Iterator item;
+    for (item = boot_status_dic.begin(); item != boot_status_dic.end(); item++)
+    {
+        if(item.value()->bl_initFlag == true)
+        {
+            continue;
+        }
+        BMU_BOOT_T * data = item.value();
+        //是否进入Boot
+        if(data->EnterBootCnt != 0)
+        {
+            ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("是")));
+        }
+        else
+        {
+            ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("否")));
+        }
+        ui->tb_BootStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        // 进入boot计数
+        ui->tb_BootStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(data->EnterBootCnt)));
+        ui->tb_BootStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        // boot版本
+        QString bigpv   = QString::number((data->PrjNum>>8), 10).rightJustified(2,'0');
+        QString smallpv = QString::number((uint8_t)data->PrjNum, 10).rightJustified(2,'0');
+        QString bigsv   = QString::number((data->BootVersion>>8), 10).rightJustified(2,'0');
+        QString smallsv = QString::number((uint8_t)data->BootVersion, 10).rightJustified(2,'0');
+        ui->tb_BootStatus->setItem(currentRow,2,new QTableWidgetItem("V"+bigpv+"."+smallpv +"." +bigsv+"." +smallsv));
+        ui->tb_BootStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        currentRow++;
+    }
+    //ui->tb_BootStatus->resizeColumnsToContents();
 }
 
 void bmuDebug::UpDateBMUStatusUI()
 {
-    try {
-        int app_dic_row = 0;
-        static int clearCnt = 0;
+    int app_dic_row = 0;
+    int currentRow = 0;
+    static int clearCnt = 0;
 
-        foreach (BMU_STATUS_T* var, app_status_dic.values())
+    foreach (BMU_STATUS_T* var, app_status_dic.values())
+    {
+        if(var->bl_initFlag == false)
         {
-            if(var->bl_initFlag == false)
-            {
-                app_dic_row++;
-            }
+            app_dic_row++;
         }
+    }
 
-        clearCnt++;
-        if(clearCnt>1000)
+    clearCnt++;
+    if(clearCnt>1000)
+    {
+        ui->tb_BMUStatus->clearContents();
+        clearCnt = 0;
+    }
+
+    ui->tb_BMUStatus->setRowCount(app_dic_row);
+
+    ui->tb_BMUStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    if(app_dic_row == 0)
+    {
+        return;
+    }
+
+    QMap<int,BMU_STATUS_T*>::Iterator item;
+    for (item = app_status_dic.begin(); item != app_status_dic.end(); ++item)
+    {
+        if(item.value()->bl_initFlag == true)
         {
-            ui->tb_BMUStatus->clearContents();
-            clearCnt = 0;
+            continue;
         }
+        BMU_STATUS_T* data = item.value();
 
-        ui->tb_BMUStatus->setRowCount(app_dic_row);
+        // ID 地址
+        ui->tb_BMUStatus->setItem(currentRow,0,new QTableWidgetItem(tr("%1").arg(item.key())));
+        ui->tb_BMUStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 拨码地址
+        ui->tb_BMUStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(data->u8_CurrentBomaAddr)));
+        ui->tb_BMUStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 通信地址
+        ui->tb_BMUStatus->setItem(currentRow,2,new QTableWidgetItem(tr("%1").arg(data->u8_CurrentConnectAddr)));
+        ui->tb_BMUStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 状态信息
+        //ui->tb_BMUStatus->setItem(i,3,new QTableWidgetItem(tr("%1").arg(app_status_dic[i]->u16_StatusInfor,16,2,QChar('0')).insert(4,' ').insert(9,' ').insert(14,' ')));
+        ui->tb_BMUStatus->setItem(currentRow,3,new QTableWidgetItem(tr("0x%1").arg(data->u16_StatusInfor,4,16,QChar('0'))));
+        ui->tb_BMUStatus->item(currentRow,3)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // MCU_ID
+        ui->tb_BMUStatus->setItem(currentRow,4,new QTableWidgetItem(tr("0x%1").arg(data->u16_MCU_ID,4,16,QChar('0'))));
+        ui->tb_BMUStatus->item(currentRow,4)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
 
-        ui->tb_BMUStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
-
-        for (int i = 0; i < app_dic_row; ++i)
-        {
-            // ID 地址
-            ui->tb_BMUStatus->setItem(i,0,new QTableWidgetItem(tr("%1").arg(app_status_dic.keys().at(i))));
-            ui->tb_BMUStatus->item(i,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-            // 拨码地址
-            ui->tb_BMUStatus->setItem(i,1,new QTableWidgetItem(tr("%1").arg(app_status_dic[i]->u8_CurrentBomaAddr)));
-            ui->tb_BMUStatus->item(i,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-            // 通信地址
-            ui->tb_BMUStatus->setItem(i,2,new QTableWidgetItem(tr("%1").arg(app_status_dic[i]->u8_CurrentConnectAddr)));
-            ui->tb_BMUStatus->item(i,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-            // 状态信息
-            //ui->tb_BMUStatus->setItem(i,3,new QTableWidgetItem(tr("%1").arg(app_status_dic[i]->u16_StatusInfor,16,2,QChar('0')).insert(4,' ').insert(9,' ').insert(14,' ')));
-            ui->tb_BMUStatus->setItem(i,3,new QTableWidgetItem(tr("0x%1").arg(app_status_dic[i]->u16_StatusInfor,4,16,QChar('0'))));
-            ui->tb_BMUStatus->item(i,3)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-            // MCU_ID
-            ui->tb_BMUStatus->setItem(i,4,new QTableWidgetItem(tr("0x%1").arg(app_status_dic[i]->u16_MCU_ID,4,16,QChar('0'))));
-            ui->tb_BMUStatus->item(i,4)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
-        }
-    } catch (...) {
+        currentRow++;
     }
 
     //ui->tb_BMUStatus->resizeColumnsToContents();
@@ -1987,9 +2005,11 @@ void bmuDebug::on_pb_update_app_status_clicked()
 
 void bmuDebug::on_pb_update_boot_status_clicked()
 {
-    foreach (BMU_BOOT_T* var, boot_status_dic.values())
+
+    QMap<int,BMU_BOOT_T*>::Iterator ditem;
+    for (ditem = boot_status_dic.begin(); ditem != boot_status_dic.end(); ++ditem)
     {
-        var->bl_initFlag = true;
+        ditem.value()->bl_initFlag = true;
     }
 }
 

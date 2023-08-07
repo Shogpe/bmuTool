@@ -20,7 +20,11 @@ class frmBalanceBox : public QDialog {
     uint8_t getMode() const { return curMode; }
     bool setMode(uint8_t mode);
 
-   private slots:
+    private:
+    QVariantList loop_ch_List;
+    QList<int> loop_send_list;
+    QTimer *m_timer;
+    private slots:
 
     void on_btnManually_clicked();
 
@@ -29,7 +33,12 @@ class frmBalanceBox : public QDialog {
     void on_btnMode_clicked();
     void on_btnAuto_clicked();
 
-   signals:
+    void on_btnManually_loop_clicked();
+
+private slots:
+    void timerUpdate();
+
+signals:
     void valueChange(QByteArray b);
 
    private:

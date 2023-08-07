@@ -101,6 +101,8 @@ class bmuDebug : public QWidget {
    private:
     Ui::bmuDebug *ui;
     QMutex m_mutex;
+    QMutex m_upDatetex;
+
     ECanClass *m_can;
     CanReadThread *m_thread;
     CAN_PROTO can_proto_ver = CAN_BMU_V1;

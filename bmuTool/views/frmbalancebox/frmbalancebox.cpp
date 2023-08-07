@@ -39,9 +39,13 @@ void frmBalanceBox::initStyle() {
     ui->cbMode->addItem(tr("强制均衡"), BALANCE_FORCE);
     ui->cbMode->addItem(tr("自动均衡"), BALANCE_AUTO);
     ui->cbMode->addItem(tr("手动均衡"), BALANCE_MANUAL);
+    ui->cbMode->addItem(tr("轮询均衡"), 0xFF);
+
     ui->gManual->hide();
     ui->gForce->hide();
     ui->gAuto->hide();
+    ui->gManual_Loop->hide();
+
     connect(ui->cbMode, &QComboBox::currentTextChanged, this, [=]() {
         curMode = ui->cbMode->currentData().toUInt();
         switch (curMode) {
@@ -49,21 +53,33 @@ void frmBalanceBox::initStyle() {
                 ui->gManual->hide();
                 ui->gAuto->hide();
                 ui->gForce->show();
+                ui->gManual_Loop->hide();
                 break;
             case BALANCE_MANUAL:
                 ui->gManual->show();
                 ui->gAuto->hide();
                 ui->gForce->hide();
+                ui->gManual_Loop->hide();
                 break;
             case BALANCE_AUTO:
                 ui->gAuto->show();
                 ui->gManual->hide();
                 ui->gForce->hide();
+                ui->gManual_Loop->hide();
+                break;
+            case 0xFF:
+                ui->gAuto->hide();
+                ui->gManual->hide();
+                ui->gForce->hide();
+                ui->gManual_Loop->show();
+                m_timer = new QTimer(this);
+                connect(m_timer, &QTimer::timeout, this, &frmBalanceBox::timerUpdate);
                 break;
             default:
                 ui->gAuto->hide();
                 ui->gManual->hide();
                 ui->gForce->hide();
+                ui->gManual_Loop->hide();
                 break;
         }
         this->adjustSize();
@@ -81,6 +97,15 @@ void frmBalanceBox::saveValue() {
 
     settings->setValue("balance/BMUID2", ui->BMUID2->value());
     settings->setValue("balance/Ucell", ui->targetU->value());
+
+    settings->setValue("balance/BMU_ID_loop", ui->BmuID_Loop->value());
+    settings->setValue("balance/BMU_loop_Interval", ui->le_loopInterval->text());
+    settings->setValue("balance/BMU_loop_chls", loop_ch_List);
+    settings->setValue("balance/BMU_loop_Charge", ui->cbDirection_loop->currentIndex());
+    settings->setValue("balance/BMU_loop_ISet", ui->cb_curLoop->value());
+    settings->setValue("balance/BMU_loop_time", ui->cbtime_loop->value());
+
+
     delete settings;
 }
 void frmBalanceBox::loadValue() {
@@ -93,6 +118,24 @@ void frmBalanceBox::loadValue() {
 
     ui->BMUID2->setValue(settings->value("balance/BMUID2", "0").toInt());
     ui->targetU->setValue(settings->value("balance/Ucell", "3.3").toDouble());
+
+    ui->BmuID_Loop->setValue(settings->value("balance/BMU_ID_loop").toInt());
+    ui->le_loopInterval->setText(settings->value("balance/BMU_loop_Interval").toString());
+    ui->cbDirection_loop->setCurrentIndex(settings->value("balance/BMU_loop_Charge").toInt());
+    ui->cb_curLoop->setValue(settings->value("balance/BMU_loop_ISet").toInt());
+    ui->cbtime_loop->setValue(settings->value("balance/BMU_loop_time").toInt());
+
+    loop_ch_List.clear();
+    this->loop_ch_List = settings->value("balance/BMU_loop_chls").toList();
+    QList<QCheckBox*> cblist = ui->groupBox_loopChl->findChildren<QCheckBox *>();
+    foreach (QCheckBox *item, cblist)
+    {
+        item->setCheckState(Qt::Unchecked);
+        if(loop_ch_List.contains(item->text()))
+        {
+            item->setCheckState(Qt::Checked);
+        }
+    }
 
     delete settings;
 }
@@ -149,6 +192,7 @@ void frmBalanceBox::on_btnForce_clicked() {
 void frmBalanceBox::on_btnMode_clicked() {
     Value.clear();
     this->saveValue();
+    m_timer->stop();
     emit valueChange(Value);
 }
 #define V_SAVE(WIDGET)   QSettings("config.ini", QSettings::IniFormat).setValue("balance/" + WIDGET->objectName(), WIDGET->value());
@@ -187,3 +231,69 @@ void frmBalanceBox::on_btnAuto_clicked() {
     AUTO_CHK(4);
     AUTO_CHK(5);
 }
+
+void frmBalanceBox::on_btnManually_loop_clicked()
+{
+
+    bool ok;
+    int time_interval = 0;
+
+    loop_ch_List.clear();
+
+    QList<QCheckBox*> cblist = ui->groupBox_loopChl->findChildren<QCheckBox *>();
+    foreach (QCheckBox *item, cblist)
+    {
+        if(item->checkState() == Qt::Checked)
+        {
+            loop_ch_List<< item->text().toInt();
+        }
+    }
+
+    loop_send_list.clear();
+    foreach (QCheckBox* var, cblist) {
+        if(var->checkState() == Qt::Checked)
+        loop_send_list.append(var->text().toInt());
+    }
+    std::sort(loop_send_list.begin(),loop_send_list.end());
+    qDebug()<<"待发送通道号（1-16）"<<loop_send_list;
+
+    if(loop_ch_List.count() == 0)
+    {
+        return;
+    }
+
+    time_interval = ui->le_loopInterval->text().toInt(&ok,10);
+    if(ok)
+    {
+        m_timer->setInterval(time_interval);
+        this->saveValue();
+        m_timer->start();
+    }
+    else
+    {
+        myHelper::ShowMessageBoxQuesion(tr("轮询间隔时间设置错误"));
+    }
+}
+
+void frmBalanceBox::timerUpdate()
+{
+    if(loop_send_list.count() == 0)
+    {
+        m_timer->stop();
+        return;
+    }
+    uint16_t val[4] = {0};
+    uint8_t clleID = loop_send_list.takeFirst();
+
+    CHECK(ui->BmuID_Loop->value(), 0, 60, tr("BMU序号"));
+
+    val[0] = 0x1200;
+    val[1] = (0x88 << 8) | (((uint16_t)ui->BmuID_Loop->value() - 1) & 0xFF);
+    val[2] = ((((uint16_t)clleID - 1) & 0xFF) << 8) | (((uint16_t)(ui->cbDirection_loop->currentIndex() + 1) & 0xFF));
+    val[3] = (((uint16_t)(ui->cb_curLoop->value()) & 0xFF) << 8) | (((uint16_t)ui->cbtime_loop->value() & 0xFF));
+    Value.clear();
+    Value.append(reinterpret_cast<char *>(&val), sizeof(val));
+    this->saveValue();
+    emit valueChange(Value);
+}
+
