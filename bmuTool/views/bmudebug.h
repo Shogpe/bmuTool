@@ -8,6 +8,7 @@
 #include <QWidget>
 #include "drivers/ECan/ECanClass.h"
 #include "frmbalancebox/frmbalancebox.h"
+#include "localidsetform.h"
 #include "singlebmumodel.h"
 //#include "can_protocol.h"
 
@@ -108,6 +109,7 @@ class bmuDebug : public QWidget {
     CAN_PROTO can_proto_ver = CAN_BMU_V1;
     QTimer *m_timer;
     frmBalanceBox *inputBalance;
+    LocalIDSetForm localIDSetForm;
     SingleBmuModel *bmuModel;
     //std::map<uint, board_addr_t*> addrDic;
     QMap<uint,board_addr_t*>addrDic;

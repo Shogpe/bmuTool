@@ -96,6 +96,16 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
         }
         doCommand(value, 0);
     });
+
+    connect(&localIDSetForm, &LocalIDSetForm::valueChange, this, [this](QByteArray b) {
+        //qDebug() << inputBalance->getMode() << b.toHex();
+        uint16_t value[4] = {0x2206, 0, 0, 0};
+        if (b.size() > 0) {
+            memcpy(value, b.data(), sizeof(value));
+        }
+        doCommand(value, 0);
+    });
+
     m_timer->setInterval(100);
     connect(m_timer, &QTimer::timeout, this, &bmuDebug::timerUpdate);
     ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -453,7 +463,7 @@ void bmuDebug::uiChange() {
         hideList << ui->setBalanceMode << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->setBalance << ui->setAddr << ui->info
                  << ui->AdjUcell << ui->AdjTcell << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl
                  << ui->sleep << ui->setNTcell << ui->setNUcell << ui->resetPar << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode
-                 << ui->pb_WriteBarCode<<ui->readBootVer;
+                 << ui->pb_WriteBarCode<<ui->readBootVer<<ui->pb_bomaCtrl<<ui->pb_localIDSet;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -497,7 +507,7 @@ void bmuDebug::uiChange() {
 
         QList<QWidget*> hideList;
         hideList << ui->cbFan2 << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl << ui->setNTcell
-                 << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode<< ui->pb_WriteBarCode<<ui->readBootVer;
+                 << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode<< ui->pb_WriteBarCode<<ui->readBootVer<<ui->pb_bomaCtrl<<ui->pb_localIDSet;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -1982,6 +1992,11 @@ void bmuDebug::pushButton_clicked() {
             ui->statusBar->setText("");
             sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_BOOT_VERSION,0x01);
             statusBarMulChl = ch_BootVersion;
+    }
+    else if(btn->objectName() == "pb_localIDSet")
+    {
+        localIDSetForm.setWindowTitle("本机地址设定");
+        localIDSetForm.show();
     }
 }
 void bmuDebug::writeBarCode(QString v)

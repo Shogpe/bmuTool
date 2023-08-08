@@ -800,6 +800,13 @@
          </widget>
         </item>
         <item>
+         <widget class="QPushButton" name="pb_localIDSet">
+          <property name="text">
+           <string>本机地址设定</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QPushButton" name="AdjUcell">
           <property name="text">
            <string>电压校准</string>

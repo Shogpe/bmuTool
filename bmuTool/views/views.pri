@@ -3,15 +3,18 @@ include($$PWD/UpdateDialog/UpdateDialog.pri)
 include($$PWD/frmbalancebox/frmbalancebox.pri)
 
 FORMS += \
-$$PWD/bmudebug.ui     $$PWD/frmaddrbox.ui
+$$PWD/bmudebug.ui     $$PWD/frmaddrbox.ui \
+    $$PWD/localidsetform.ui
 
 HEADERS += \
     $$PWD/bmudebug.h $$PWD/can_protocol.h \
     $$PWD/buttondelegate.h \
+    $$PWD/localidsetform.h \
     $$PWD/singlebmumodel.h $$PWD/frmaddrbox.h
 
 SOURCES += \
     $$PWD/bmudebug.cpp $$PWD/can_protocol.c \
     $$PWD/buttondelegate.cpp \
+    $$PWD/localidsetform.cpp \
     $$PWD/singlebmumodel.cpp $$PWD/frmaddrbox.cpp
 
