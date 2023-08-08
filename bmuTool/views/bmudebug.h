@@ -6,6 +6,7 @@
 #include <QThread>
 #include <QTimer>
 #include <QWidget>
+#include <frmsavelog.h>
 #include "drivers/ECan/ECanClass.h"
 #include "frmbalancebox/frmbalancebox.h"
 #include "localidsetform.h"
@@ -110,6 +111,7 @@ class bmuDebug : public QWidget {
     QTimer *m_timer;
     frmBalanceBox *inputBalance;
     LocalIDSetForm localIDSetForm;
+    frmSaveLog savelog;
     SingleBmuModel *bmuModel;
     //std::map<uint, board_addr_t*> addrDic;
     QMap<uint,board_addr_t*>addrDic;
@@ -138,6 +140,8 @@ class bmuDebug : public QWidget {
     void on_pb_update_app_status_clicked();
 
     void on_pb_update_boot_status_clicked();
+
+    void on_pb_watchlog_clicked();
 
 public slots:
     void deal_msg(const QString &msg);   

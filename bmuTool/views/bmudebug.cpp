@@ -2065,3 +2065,9 @@ void bmuDebug::on_pb_update_boot_status_clicked()
     }
 }
 
+
+void bmuDebug::on_pb_watchlog_clicked()
+{
+    savelog.show();
+}
+

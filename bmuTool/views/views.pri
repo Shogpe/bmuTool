@@ -1,6 +1,7 @@
 #include($$PWD/BmsRealtimeView/BmsRealtimeView.pri)
 include($$PWD/UpdateDialog/UpdateDialog.pri)
 include($$PWD/frmbalancebox/frmbalancebox.pri)
+include($$PWD/SaveLog/savelog.pri)
 
 FORMS += \
 $$PWD/bmudebug.ui     $$PWD/frmaddrbox.ui \
