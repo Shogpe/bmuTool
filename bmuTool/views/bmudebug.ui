@@ -788,21 +788,14 @@
         <item>
          <widget class="QPushButton" name="sleep">
           <property name="text">
-           <string>休眠</string>
+           <string>低功耗控制</string>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="wakeup">
+         <widget class="QPushButton" name="pb_bomaCtrl">
           <property name="text">
-           <string>唤醒</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="reboot">
-          <property name="text">
-           <string>重启</string>
+           <string>拨码地址操作</string>
           </property>
          </widget>
         </item>

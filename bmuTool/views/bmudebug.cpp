@@ -172,6 +172,27 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     Menu->addAction(tr("关闭风扇"), this, &bmuDebug::menuClicked);
     Menu->actions().constLast()->setObjectName("fan_off");
     ui->fanControl->setMenu(Menu);
+
+    // 单片机休眠唤醒重启控制
+    ui->sleep->setContextMenuPolicy(Qt::CustomContextMenu);
+    QMenu* mcuCtrlMenu = new QMenu(this);
+    mcuCtrlMenu->addAction(tr("休眠"), this, &bmuDebug::menuClicked);
+    mcuCtrlMenu->actions().constLast()->setObjectName("sleep");
+    mcuCtrlMenu->addAction(tr("唤醒"), this, &bmuDebug::menuClicked);
+    mcuCtrlMenu->actions().constLast()->setObjectName("wakeUp");
+    mcuCtrlMenu->addAction(tr("重启"), this, &bmuDebug::menuClicked);
+    mcuCtrlMenu->actions().constLast()->setObjectName("reboot");
+    ui->sleep->setMenu(mcuCtrlMenu);
+
+    // 拨码地址操作
+    ui->pb_bomaCtrl->setContextMenuPolicy(Qt::CustomContextMenu);
+    QMenu* bomaCtrlMenu = new QMenu(this);
+    bomaCtrlMenu->addAction(tr("锁定"), this, &bmuDebug::menuClicked);
+    bomaCtrlMenu->actions().constLast()->setObjectName("boma_locok");
+    bomaCtrlMenu->addAction(tr("解锁"), this, &bmuDebug::menuClicked);
+    bomaCtrlMenu->actions().constLast()->setObjectName("boma_unlocok");
+    ui->pb_bomaCtrl->setMenu(bomaCtrlMenu);
+
     //
     ui->gCommand->setDisabled(true);
 
@@ -431,7 +452,7 @@ void bmuDebug::uiChange() {
         QList<QWidget*> hideList;
         hideList << ui->setBalanceMode << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->setBalance << ui->setAddr << ui->info
                  << ui->AdjUcell << ui->AdjTcell << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl
-                 << ui->sleep << ui->wakeup << ui->reboot << ui->setNTcell << ui->setNUcell << ui->resetPar << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode
+                 << ui->sleep << ui->setNTcell << ui->setNUcell << ui->resetPar << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode
                  << ui->pb_WriteBarCode<<ui->readBootVer;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
@@ -1730,6 +1751,52 @@ void bmuDebug::menuClicked() {
         uint64_t mode = this->bmuModel->getChecked();
         uint16_t value[4] = {(mode >> 40 & 0xFFFF), (mode >> 24 & 0xFFFF), (mode >> 8 & 0xFFFF), (mode & 0xFF)};
         doCommandV2_0(value, 0x55, 1, 0xD1);
+    }else if(act->objectName() == "sleep")
+    {
+        if (ui->cbProtoVer->currentText() == "BMU2.0") {
+            uint16_t value[4] = {0xAA55, 0, 0, 0};
+            doCommandV2_0(value, 0xA2, 0);
+        } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
+            uint16_t value[4] = {0x2204, 0xAA55, 0, 0};
+            doCommand(value, 1);
+        }
+    }else if(act->objectName() == "wakeUp")
+    {
+        if (ui->cbProtoVer->currentText() == "BMU2.0")
+        {
+            uint16_t value[4] = {0x55AA, 0, 0, 0};
+            doCommandV2_0(value, 0xA2, 0);
+        } else if (ui->cbProtoVer->currentText() == "BMU1.0")
+        {
+            uint16_t value[4] = {0x2204, 0x55AA, 0, 0};
+            doCommand(value, 1);
+        }
+    }else if(act->objectName() == "reboot")
+    {
+        if (ui->cbProtoVer->currentText() == "BMU2.0")
+        {
+            uint16_t value[4] = {0xAA55, 0, 0, 0};
+            doCommandV2_0(value, 0xA3, 0);
+        }
+        else if (ui->cbProtoVer->currentText() == "BMU1.0")
+        {
+            uint16_t value[4] = {0x2FAA, 0xAA55, 0, 0};
+            doCommand(value, 1);
+        }
+    }else if(act->objectName() == "boma_locok")
+    {
+        if (ui->cbProtoVer->currentText() == "BMU1.0")
+        {
+            uint16_t value[4] = {0x2205, 0xEEAA, 0, 0};
+            doCommand(value, 0);
+        }
+    }else if(act->objectName() == "boma_unlocok")
+    {
+        if (ui->cbProtoVer->currentText() == "BMU1.0")
+        {
+            uint16_t value[4] = {0x2205, 0xEE55, 0, 0};
+            doCommand(value, 0);
+        }
     }
 }
 
@@ -1762,40 +1829,6 @@ void bmuDebug::pushButton_clicked() {
     {
         uint16_t value[4] = {0x2201, 0xAA55, 0, 0};
         doCommand(value, 1);
-    }
-    else if (btn->objectName() == "sleep")
-    {
-        if (ui->cbProtoVer->currentText() == "BMU2.0") {
-            uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xA2, 0);
-        } else if (ui->cbProtoVer->currentText() == "BMU1.0") {
-            uint16_t value[4] = {0x2204, 0xAA55, 0, 0};
-            doCommand(value, 1);
-        }
-    }
-    else if (btn->objectName() == "wakeup")
-    {
-        if (ui->cbProtoVer->currentText() == "BMU2.0")
-        {
-            uint16_t value[4] = {0x55AA, 0, 0, 0};
-            doCommandV2_0(value, 0xA2, 0);
-        } else if (ui->cbProtoVer->currentText() == "BMU1.0")
-        {
-            uint16_t value[4] = {0x2204, 0x55AA, 0, 0};
-            doCommand(value, 1);
-        }
-    }
-    else if (btn->objectName() == "reboot") {
-        if (ui->cbProtoVer->currentText() == "BMU2.0")
-        {
-            uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xA3, 0);
-        }
-        else if (ui->cbProtoVer->currentText() == "BMU1.0")
-        {
-            uint16_t value[4] = {0x2FAA, 0xAA55, 0, 0};
-            doCommand(value, 1);
-        }
     }
     else if (btn->objectName() == "setNUcell") {
         bool ok;
