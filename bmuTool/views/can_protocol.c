@@ -136,7 +136,7 @@ static uint8_t BMSP_PacketPack(can_message_t* Msg, Packet_Typedef send_frame) {
 
     Msg->data[0] = (Msg->data[0] & 0x0F) | send_frame.u8MsgType;
     Msg->data[0] = (Msg->data[0] << 4) | (send_frame.u16ValueType >> 8);
-    Msg->data[1] = send_frame.u16ValueType;
+    Msg->data[1] = (uint8_t)send_frame.u16ValueType;
     Msg->dlc = 8;
 
 #if BUILD_MODE

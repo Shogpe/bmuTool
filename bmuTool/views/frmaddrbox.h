@@ -18,6 +18,7 @@ class addrModel : public QAbstractTableModel {
 
    public:
     explicit addrModel(QObject *parent = nullptr) {
+        Q_UNUSED(parent);
         m_HorizontalHeader = QStringList{
             "No.",
             "UID",
@@ -54,11 +55,11 @@ class addrModel : public QAbstractTableModel {
     bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override {
         if (index.isValid()) {
             if (role == Qt::EditRole) {
-                const int row = index.row();
-                switch (row) {
-                    default:
-                        break;
-                }
+//                const int row = index.row();
+//                switch (row) {
+//                    default:
+//                        break;
+//                }
             } else if (role == Qt::UserRole) {
                 usrRole[index.row()] = value;
                 emit dataChanged(index, index, {role});

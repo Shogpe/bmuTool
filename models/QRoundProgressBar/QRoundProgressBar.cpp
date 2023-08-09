@@ -203,6 +203,9 @@ void QRoundProgressBar::drawBase(QPainter &p, const QRectF &baseRect, const QRec
 
 void QRoundProgressBar::drawValue(QPainter &p, const QRectF &baseRect, double value, double arcLength, const QRectF &innerRect, double innerRadius) {
     // nothing to draw
+
+    Q_UNUSED(innerRadius);
+
     if (value == m_min) return;
 
     // for Line style
