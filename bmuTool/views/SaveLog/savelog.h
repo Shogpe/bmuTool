@@ -32,6 +32,14 @@ enum MsgType {
     MsgType_Fatal = 0x0010,
 };
 
+enum RedirectionType
+{
+    Cancel = 0x00,
+    To_File = 0x01,
+    To_Net  = 0x02,
+    To_Form = 0x03,
+};
+
 #ifdef quc
 class Q_DECL_EXPORT SaveLog : public QObject
 #else
@@ -43,7 +51,7 @@ class SaveLog : public QObject
 public:
     static SaveLog *Instance();
     explicit SaveLog(QObject *parent = 0);
-    ~SaveLog();
+    ~SaveLog();         
 
 private:
     static QScopedPointer<SaveLog> self;
@@ -54,12 +62,11 @@ private:
     int maxRow, currentRow;
     //文件最大大小 0表示不启用 单位kb
     int maxSize;
-    //是否重定向到网络
-    bool toNet;
     //是否输出日志上下文
     bool useContext;
-    // 重定向到控件
-    bool toMaintxt = false;
+    // 重定向位置
+    RedirectionType m_direction;
+
 
     //文件对象
     QFile *file;
@@ -74,6 +81,7 @@ private:
 
 private:
     void openFile(const QString &fileName);
+    void redirectionToFile(const QString &content);
 
 public:
     bool getUseContext();
@@ -103,10 +111,8 @@ public Q_SLOTS:
 
     //设置监听端口
     void setListenPort(int listenPort);
-    //设置是否重定向到网络
-    void setToNet(bool toNet);
-    //设置是否重定向到maintxt
-    void setToForm(bool toForm);
+    // 设置重定向方向
+    void setDirection(RedirectionType arg);
     //设置是否输出日志上下文
     void setUseContext(bool useContext);
 

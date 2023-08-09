@@ -49,9 +49,6 @@ static uint64_t pu8ToU64(uint8_t* u8data) {
 }
 bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     ui->setupUi(this);
-
-    savelog.Start();
-
     qRegisterMetaType<can_message_t>("can_message_t");
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetFixedSize);
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
@@ -240,7 +237,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     //    });
 }
 
-bmuDebug::~bmuDebug() {
+bmuDebug::~bmuDebug() {  
     if (m_timer) m_timer->stop();
     if (m_can) delete m_can;
     delete ui;
@@ -623,12 +620,13 @@ void bmuDebug::timerUpdate() {
         // 3. 60ms以上 主控广播请求详细信息帧 0x1803F5A4
         if (index % 6 == 0) {
             uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();  //(index / 6);
+            uint8_t checkStatus = (ui->cbFan1->isChecked() == true)?(0x01):(0x00);
             msg.id = 0x1803F5A4;
             memset(msg.data, 0, msg.dlc);
             msg.data[0] = bmu_id;                      // 从控ID
             msg.data[1] = 0x01 << ((index / 30) % 2);  // 单体电压使能（bit0），单体温度使能（bit1）
             uint8_t fan = ui->cbFan2->isChecked();
-            fan = fan << 0x01 | ui->cbFan1->isChecked();
+            fan = fan << 0x01 | checkStatus;
             msg.data[2] = fan;  // 风扇 1 控制（bit0）,风扇 2 控制（bit1）
             m_can->Write(msg);
         }

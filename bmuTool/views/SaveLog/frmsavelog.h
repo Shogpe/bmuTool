@@ -4,6 +4,8 @@
 #include <QWidget>
 #include <QListWidgetItem>
 
+
+class QRadioButton;
 namespace Ui {
 class frmSaveLog;
 }
@@ -16,28 +18,27 @@ public:
     explicit frmSaveLog(QWidget *parent = 0);
     ~frmSaveLog();
 
-    void Start();
+
 
 private:
     Ui::frmSaveLog *ui;
-    int count;
-    QTimer *timer;
+    QList<QRadioButton*> rdbList;
+
+    void SaveSettings();
+    void LoadLogSettings();
 
 private slots:
     void initForm();
     void append(const QString &flag = QString());
+    void getLogDirection();
+    void getstr(const QString &content);
 
 private slots:
-    void on_btnLog_clicked();
-    void on_ckNet_stateChanged(int arg1);
-    void on_ckSave_stateChanged(int arg1);
-    void on_ck_Form_stateChanged(int arg1);
-
+    void on_btnLog_clicked(); 
     void on_cboxSize_currentIndexChanged(int index);
     void on_cboxRow_currentIndexChanged(int index);
     void on_listType_itemPressed(QListWidgetItem *item);
-    void getstr(const QString &content);
-
+    void on_cboxViewRows_currentIndexChanged(int index);
 };
 
 #endif // FRMSAVELOG_H

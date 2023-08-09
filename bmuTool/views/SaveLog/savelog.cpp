@@ -104,7 +104,6 @@ SaveLog::SaveLog(QObject *parent) : QObject(parent)
     isRun = false;
     maxRow = currentRow = 0;
     maxSize = 128;
-    toNet = false;
     useContext = true;
 
     //全局的文件对象,在需要的时候打开而不是每次添加日志都打开
@@ -140,6 +139,50 @@ void SaveLog::openFile(const QString &fileName)
         //以 Append 追加的形式打开
         file->open(QIODevice::WriteOnly | QIODevice::Append | QFile::Text);
     }
+}
+
+void SaveLog::redirectionToFile(const QString &content)
+{
+    QDir dir(path);
+    if (!dir.exists()) {
+        dir.mkdir(path);
+    }
+
+    //日志存储规则有多种策略 优先级 行数>大小>日期
+    //1: 设置了最大行数限制则按照行数限制来
+    //2: 设置了大小则按照大小来控制日志文件
+    //3: 都没有设置都存储到日期命名的文件,只有当日期变化了才会切换到新的日志文件
+    bool needOpen = false;
+    if (maxRow > 0) {
+        currentRow++;
+        if (fileName.isEmpty()) {
+            needOpen = true;
+        } else if (currentRow >= maxRow) {
+            needOpen = true;
+        }
+    } else if (maxSize > 0) {
+        //1MB=1024*1024 经过大量测试 QFile().size() 方法速度非常快
+        //首次需要重新打开文件以及超过大小需要重新打开文件
+        if (fileName.isEmpty()) {
+            needOpen = true;
+        } else if (file->size() > (maxSize * 1024)) {
+            needOpen = true;
+        }
+    } else {
+        //日期改变了才会触发
+        QString fileName = QString("%1/%2_log_%3.txt").arg(path).arg(name).arg(QDATE);
+        openFile(fileName);
+    }
+
+    if ((maxRow > 0 || maxSize > 0) && needOpen) {
+        currentRow = 0;
+        QString fileName = QString("%1/%2_log_%3.txt").arg(path).arg(name).arg(QDATETIMS);
+        openFile(fileName);
+    }
+
+    //用文本流的输出速度更快
+    QTextStream stream(file);
+    stream << content << "\n";
 }
 
 bool SaveLog::getUseContext()
@@ -195,52 +238,28 @@ void SaveLog::clear()
 void SaveLog::save(const QString &content)
 {
     //如果重定向输出到网络则通过网络发出去,否则输出到日志文件
-    if (toNet) {
-        emit send(content);
-    }else if(toMaintxt){
-        emit sendToForm(content);
-    }else {
-        //目录不存在则先新建目录
-        QDir dir(path);
-        if (!dir.exists()) {
-            dir.mkdir(path);
+    switch (m_direction)
+    {
+        case RedirectionType::Cancel :
+        {
+            break;
         }
-
-        //日志存储规则有多种策略 优先级 行数>大小>日期
-        //1: 设置了最大行数限制则按照行数限制来
-        //2: 设置了大小则按照大小来控制日志文件
-        //3: 都没有设置都存储到日期命名的文件,只有当日期变化了才会切换到新的日志文件
-        bool needOpen = false;
-        if (maxRow > 0) {
-            currentRow++;
-            if (fileName.isEmpty()) {
-                needOpen = true;
-            } else if (currentRow >= maxRow) {
-                needOpen = true;
-            }
-        } else if (maxSize > 0) {
-            //1MB=1024*1024 经过大量测试 QFile().size() 方法速度非常快
-            //首次需要重新打开文件以及超过大小需要重新打开文件
-            if (fileName.isEmpty()) {
-                needOpen = true;
-            } else if (file->size() > (maxSize * 1024)) {
-                needOpen = true;
-            }
-        } else {
-            //日期改变了才会触发
-            QString fileName = QString("%1/%2_log_%3.txt").arg(path).arg(name).arg(QDATE);
-            openFile(fileName);
+        case RedirectionType::To_Form :
+        {
+            emit sendToForm(content);
+            break;
         }
-
-        if ((maxRow > 0 || maxSize > 0) && needOpen) {
-            currentRow = 0;
-            QString fileName = QString("%1/%2_log_%3.txt").arg(path).arg(name).arg(QDATETIMS);
-            openFile(fileName);
+        case RedirectionType::To_Net :
+        {
+            emit send(content);
+            break;
         }
-
-        //用文本流的输出速度更快
-        QTextStream stream(file);
-        stream << content << "\n";
+        case RedirectionType::To_File :
+        {
+            redirectionToFile(content);
+            break;
+        }
+        default:break;
     }
 }
 
@@ -267,24 +286,23 @@ void SaveLog::setListenPort(int listenPort)
     SendLog::Instance()->setListenPort(listenPort);
 }
 
-void SaveLog::setToNet(bool toNet)
+void SaveLog::setDirection(RedirectionType arg)
 {
-    this->toNet = toNet;
-    if (toNet) {
+
+    if(arg == RedirectionType::To_File || arg == RedirectionType::To_Form)
+    {
+        this->start();
+    }
+    else if(arg == RedirectionType::To_Net)
+    {
         SendLog::Instance()->start();
-    } else {
+    }else if(arg == RedirectionType::Cancel)
+    {
+        this->stop();
         SendLog::Instance()->stop();
     }
-}
 
-void SaveLog::setToForm(bool toForm)
-{
-    this->toMaintxt = toForm;
-    if (toMaintxt) {
-        this->start();
-    } else {
-        this->stop();
-    }
+    m_direction = arg;
 }
 
 void SaveLog::setUseContext(bool useContext)
