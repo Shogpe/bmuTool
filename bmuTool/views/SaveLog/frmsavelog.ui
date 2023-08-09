@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>966</width>
+    <height>643</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -120,7 +120,7 @@
       <item>
        <widget class="QPushButton" name="btnLog">
         <property name="text">
-         <string>手动插入消息</string>
+         <string>手动清除窗体日志</string>
         </property>
        </widget>
       </item>

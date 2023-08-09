@@ -59,7 +59,7 @@ private:
     //是否输出日志上下文
     bool useContext;
     // 重定向到控件
-    bool toMaintxt;
+    bool toMaintxt = false;
 
     //文件对象
     QFile *file;

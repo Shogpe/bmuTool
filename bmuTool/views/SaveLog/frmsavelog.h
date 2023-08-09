@@ -16,6 +16,8 @@ public:
     explicit frmSaveLog(QWidget *parent = 0);
     ~frmSaveLog();
 
+    void Start();
+
 private:
     Ui::frmSaveLog *ui;
     int count;

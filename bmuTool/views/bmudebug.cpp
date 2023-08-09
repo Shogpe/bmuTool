@@ -49,6 +49,9 @@ static uint64_t pu8ToU64(uint8_t* u8data) {
 }
 bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     ui->setupUi(this);
+
+    savelog.Start();
+
     qRegisterMetaType<can_message_t>("can_message_t");
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetFixedSize);
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
@@ -2067,7 +2070,7 @@ void bmuDebug::on_pb_update_boot_status_clicked()
 
 
 void bmuDebug::on_pb_watchlog_clicked()
-{
+{     
     savelog.show();
 }
 
