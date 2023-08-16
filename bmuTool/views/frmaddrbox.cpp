@@ -17,13 +17,13 @@ frmAddrBox::frmAddrBox(QWidget *parent) : QDialog(parent), ui(new Ui::frmAddrBox
         int old_addr = m_model->data(m_model->index(row, Column_Addr)).toInt();
         qDebug() << "click" << row << uid;
         bool ok;
-        QString v = myHelper::showInputBox("请输入新地址[0,63]：", ok);
+        QString v = myHelper::showInputBox(tr("请输入新地址[0,63]："), ok);
         if (ok) {
             uint16_t new_addr = v.toUInt(&ok);
             if (ok && (new_addr >= 0 && new_addr <= 0x3F)) {
                 emit set_addr(uid, old_addr, new_addr);
             } else {
-                myHelper::ShowMessageBoxError("输入地址格式错误或范围超限！");
+                myHelper::ShowMessageBoxError(tr("输入地址格式错误或范围超限！"));
             }
         }
     });
@@ -48,7 +48,7 @@ frmAddrBox::~frmAddrBox() {
 }
 
 void frmAddrBox::initStyle() {
-    this->setWindowTitle("地址分配");
+    this->setWindowTitle(tr("地址分配"));
     this->setWindowFlags(Qt::WindowCloseButtonHint);
 
     //    this->adjustSize();
@@ -57,7 +57,7 @@ void frmAddrBox::initStyle() {
 
 void frmAddrBox::on_btnAuto_clicked() {
     QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
-    ui->linfo->setText("读取中......");
+    ui->linfo->setText(tr("读取中......"));
     m_timer.singleShot(1500, this, [this]() {
         ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Fixed);
         QHash<uint32_t, uint8_t>::iterator i;
@@ -68,7 +68,7 @@ void frmAddrBox::on_btnAuto_clicked() {
         m_model->setListData(list);
         ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         QApplication::restoreOverrideCursor();
-        ui->linfo->setText("读取完成！");
+        ui->linfo->setText(tr("读取完成！"));
     });
     m_list.clear();
     emit get_addr();

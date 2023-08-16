@@ -11,6 +11,8 @@
 
 frmSaveLog::frmSaveLog(QWidget *parent) : QWidget(parent), ui(new Ui::frmSaveLog)
 {
+    this->setAttribute(Qt::WA_QuitOnClose,false);
+
     ui->setupUi(this);
 
     this->initForm();
@@ -72,7 +74,7 @@ void frmSaveLog::initForm()
     // 创建拦截信息与窗体追加报文的连接
     connect(SaveLog::Instance(), SIGNAL(sendToForm(QString)), this, SLOT(getstr(QString)));
 
-    this->setWindowTitle("日志显示");
+    this->setWindowTitle(tr("日志显示"));
 
     //添加消息类型
     QStringList types, datas;

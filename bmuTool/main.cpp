@@ -42,7 +42,7 @@ int main(int argc, char* argv[]) {
 
     //设置标题
 
-    titleBar.setTitle(QString("BMU 上位机 版本:%1").arg(VER_PRODUCTVERSION_STR));
+    titleBar.setTitle(QObject::tr("BMU 上位机 版本:%1").arg(VER_PRODUCTVERSION_STR));
 
     //设置标题文本居中
     titleBar.setAlignment(Qt::AlignCenter);
@@ -66,6 +66,6 @@ int main(int argc, char* argv[]) {
     // titleBar.setPixmap(QUIWidget::Lab_Ico, ":/main.ico");
 
     titleBar.show();
-    //LogManager::instance()->debug_log_console_on();
+    LogManager::instance()->debug_log_console_on();
     return a.exec();
 }

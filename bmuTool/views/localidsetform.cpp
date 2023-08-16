@@ -5,6 +5,8 @@ LocalIDSetForm::LocalIDSetForm(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::LocalIDSetForm)
 {
+
+    this->setAttribute(Qt::WA_QuitOnClose,false);
     ui->setupUi(this);
 
     ui->cb_setID->clear();

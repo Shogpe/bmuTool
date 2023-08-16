@@ -5,7 +5,7 @@
 //判断值范围
 #define CHECK(v, l, h, msg)                                                   \
     if (!(v > l && v <= h)) {                                                 \
-        myHelper::ShowMessageBoxError(QString(msg) + "参数不合法！请检查。"); \
+        myHelper::ShowMessageBoxError(QString(msg) + tr("参数不合法！请检查。")); \
         return;                                                               \
     }
 
@@ -23,7 +23,7 @@ enum BALANCE_MODE {
     BALANCE_AUTO = 0xAA,
 };
 void frmBalanceBox::initStyle() {
-    this->setWindowTitle("均衡控制");
+    this->setWindowTitle(tr("均衡控制"));
     loadValue();
     //设置窗体标题栏隐藏
     //    this->setWindowFlags(Qt::FramelessWindowHint | Qt::WindowSystemMenuHint | Qt::WindowMinimizeButtonHint);

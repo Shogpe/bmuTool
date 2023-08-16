@@ -63,5 +63,10 @@ FORMS += \
 
 RESOURCES   += other/app.qrc
 RESOURCES   += ../theme/qss.qrc
+RESOURCES   += lang/lang.qrc
+
 RC_FILE += app.rc
+
+TRANSLATIONS += lang/zh_CN.ts \
+               lang/zh_TW.ts
 

@@ -126,21 +126,21 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
         if ((bmu_data.Ubreak2 > 0) && (row % (bmu_data.NcellU / 4)) == 0) {
             int group = row / (bmu_data.NcellU / 4);
             if (((bmu_data.Ubreak2 >> group) & 0x01) > 0) {
-                //                status << QString("%1%2").arg(group + 1).arg("-断线");
-                status << "负断线";
+                //                status << QString("%1%2").arg(group + 1).arg(tr("-断线"));
+                status << tr("负断线");
             }
         }
         if ((bmu_data.BalanceStatus >> row) & 0x01) {
-            status << "均衡";
+            status << tr("均衡");
         }
         if ((bmu_data.BalanceErr >> row) & 0x01) {
-            status << "均衡故障";
+            status << tr("均衡故障");
         }
         if (bmu_data.BalanceN > 0) {
             int i = row / 8;
             int r = row % 8;
             if ((bmu_data.BalanceByte[i] >> r) & 0x01) {
-                status << "均衡";
+                status << tr("均衡");
             }
         }
         row_data << status.join(",");

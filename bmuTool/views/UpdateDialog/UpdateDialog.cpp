@@ -60,7 +60,7 @@ int UpdateDialog::loadfile(QString fileName) {
         return -3;
     }
     m_crc32_send = CRC32Stm32((uint32_t *)m_filedata.mid(0, m_filelen).data(), m_filelen / 4);
-    ui->info->setText(QString("文件版本：%1, 长度 %2 字节(%3)").arg(myHelper::IntegerToHexString(m_version)).arg(m_filelen).arg(m_crc32_send, 8, 16));
+    ui->info->setText(tr("文件版本：%1, 长度 %2 字节(%3)").arg(myHelper::IntegerToHexString(m_version)).arg(m_filelen).arg(m_crc32_send, 8, 16));
     return 1;
 }
 
@@ -176,5 +176,5 @@ void UpdateDialog::timerUpdate() {
     }
     if (transmitButtonStatus) timer->start(loop_time);
     qint64 t = timecost.elapsed();
-    ui->info_2->setText(QString("耗时：%1分%2秒").arg(t / (60 * 1000)).arg(t / 1000));
+    ui->info_2->setText(tr("耗时：%1分%2秒").arg(t / (60 * 1000)).arg(t / 1000));
 }

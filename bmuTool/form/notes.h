@@ -14,6 +14,8 @@ class notes : public QDialog {
     explicit notes(QDialog *parent = nullptr);
     ~notes();
 
+    void SetNoteLanguage(QString &str);
+
    private:
     Ui::notes *ui;
 };

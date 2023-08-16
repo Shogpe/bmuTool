@@ -29,12 +29,13 @@ AppInit::AppInit(QObject *parent) : QObject(parent) {}
 void AppInit::start() {
     QBreakpadInstance.setDumpPath(".");
     myHelper::SetStyle("silvery");
-    QLocale locale;
-    if (locale.language() != QLocale::Chinese)  //获取系统语言环境
-    {
-        qDebug() << "English system";
-        myHelper::SetTranslation("en_US");
-    }
+
+    QLocale local = QLocale::system();
+    QString default_locale = local.name();
+    QString setLocale = myHelper::GetAppValue("locale", default_locale).toString();
+    //qDebug() << setLocale;
+    myHelper::SetAppValue("Locale", setLocale);
+    myHelper::SetTranslation(setLocale);
 
     updateCheck(url_coding);
 }

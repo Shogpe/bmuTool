@@ -108,6 +108,7 @@ class TitleBar : public QDialog
     void initControl();  //初始化控件
     void initForm();     //初始化窗体
     void changeStyle();  //更换样式
+    void changeLangue(); //改变语言
 
    private slots:
     void on_btnMenu_Min_clicked();
