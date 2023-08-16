@@ -66,6 +66,6 @@ int main(int argc, char* argv[]) {
     // titleBar.setPixmap(QUIWidget::Lab_Ico, ":/main.ico");
 
     titleBar.show();
-    LogManager::instance()->debug_log_console_on();
+    //LogManager::instance()->debug_log_console_on();
     return a.exec();
 }

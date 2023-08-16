@@ -238,9 +238,6 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     //            qDebug() << index.row() << index.column() << "new" << state;
     //        }
     //    });
-
-    ui->pb_watchlog->hide();
-    ui->gCommand->hide();
 }
 
 bmuDebug::~bmuDebug() {  
@@ -500,7 +497,7 @@ void bmuDebug::uiChange() {
         }
 
         ui->errStatus->setStyleSheet("QLabel { color : red; }");
-        ui->tabWidget->setTabVisible(1,false);
+        ui->tabWidget->setTabVisible(1,true);
 
     } else if (can_proto_ver == CAN_BMU_V2_0) {
         ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
