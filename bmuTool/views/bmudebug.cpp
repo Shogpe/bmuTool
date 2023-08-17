@@ -132,6 +132,34 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                         this->current_bmu_id = (uint8_t)text.toInt(); });
 
 
+
+    fanStatus.status = 0x00;
+    fanStatus.pwmValue = 0x00;
+
+    connect(ui->le_FanPwm, &QLineEdit::textChanged, this,
+            [this](const QString& text) {
+            uint8_t temp;
+            bool ok;
+            temp = text.toInt(&ok,10);
+            if(ok)
+            {
+                fanStatus.pwmValue = temp;
+            }
+            else
+            {
+                ui->le_FanPwm->setText(QString("%1").arg(fanStatus.pwmValue));
+            }
+    });
+    connect(ui->rb_FanDisable,&QRadioButton::toggled,this,[this]{
+        if(ui->rb_FanNoAction->isChecked()){
+            fanStatus.status = 0x00;
+        }else if(ui->rb_FanDisable->isChecked()){
+            fanStatus.status = 0x44;
+        }else if(ui->rb_FanEnable->isChecked()){
+            fanStatus.status = 0x55;
+        }
+    });
+
     void (QComboBox::*indexChange)(int) = &QComboBox::currentIndexChanged;
     connect(ui->cbProtoVer, indexChange, this, [this](int index) {
         QSettings("config.ini", QSettings::IniFormat).setValue("bmu/protover", index);
@@ -440,14 +468,25 @@ void bmuDebug::timer_bmu2_0() {
             uint16_t Iset = qRound(ui->dISet->value() * 10) + 32000;
             msg.id = 0x18D0F100 | bmu_id;
             msg.data[0] = 0xA1;
-            msg.data[1] = (Iset >> 8) & 0xFF;  // 簇电流
+            msg.data[1] = (Iset >> 8) & 0xFF;        // 簇电流
             msg.data[2] = Iset & 0xFF;
-            msg.data[3] = ui->cbFan1->isChecked() ? 0x55 : 0x44;  // 风机控制
-            msg.data[4] = 0b11001111;                             // 概要信息
-            if (index % 50 == 0) {
-                msg.data[4] = 0xFF;  // 概要信息
+
+                                                     // 每300ms获取
+            msg.data[3] = 0b11001111;                // 概要信息 仅获取
+                                                     // bit0:簇电压以及电池概要信息
+                                                     // bit1:单体电压概要信息
+                                                     // bit2:电池PACK温度概要信息
+                                                     // bit3:均衡概要状态信息
+
+            if (index % 50 == 0) {                   // 每500ms增加获取
+                msg.data[3] = 0xFF;                  // bit4:BMU版本信息
+                                                     // bit5:BMU条码信息
             }
-            msg.data[5] = 0xFF;  // 详细信息
+
+
+            msg.data[5] = fanStatus.status;          // 风机控制
+
+            msg.data[6] = fanStatus.pwmValue;        // 风机pwm值
             m_can->Write(msg);
         }
     }
@@ -468,7 +507,7 @@ void bmuDebug::uiChange() {
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->setBalanceMode << ui->cbFan1 << ui->cbFan2 << ui->AdjUcell << ui->AdjTcell << ui->dSetBanlanceU << ui->dSetBanlanceUdiff
+        hideList << ui->setBalanceMode << ui->gb_FANCtrl << ui->AdjUcell << ui->AdjTcell << ui->dSetBanlanceU << ui->dSetBanlanceUdiff
                  << ui->dSetBanlanceT << ui->setBalance << ui->setAddr;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
@@ -491,7 +530,7 @@ void bmuDebug::uiChange() {
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->cbFan2 << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl << ui->setNTcell
+        hideList << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->readVer << ui->clearBalErr << ui->fanControl << ui->setNTcell
                  << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_ReadBarCode<< ui->pb_WriteBarCode<<ui->readBootVer<<ui->pb_bomaCtrl<<ui->pb_localIDSet;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
@@ -1183,11 +1222,11 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
 
             switch (value_type) {
                 case 0x00:  // 总电压,极柱温度,告警信息
-                    pBmuData->Udc = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;
-                    pBmuData->Tpole[0] = CanPacket.u8Data[2] - 40.0;
-                    pBmuData->Tpole[1] = CanPacket.u8Data[3] - 40.0;
-                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[4]);
-                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[6]);
+                    pBmuData->Udc = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;  // 单位V
+                    pBmuData->Tpole[0] = CanPacket.u8Data[2] - 50.0;         // 单位℃
+                    pBmuData->Tpole[1] = CanPacket.u8Data[3] - 50.0;         // 单位℃
+                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[4]);       // 状态信息
+                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[6]);          // 告警信息
                     break;
                 case 0x01:  // 单体概要信息
                     pBmuData->UMaxId = CanPacket.u8Data[0];
@@ -1208,9 +1247,9 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                     break;
                 case 0x03:  // 均衡概要状态信息
                     pBmuData->BalanceTMaxId = CanPacket.u8Data[0];
-                    pBmuData->BalanceTMax = CanPacket.u8Data[1] - 40.0;
+                    pBmuData->BalanceTMax = CanPacket.u8Data[1] - 50.0;
                     pBmuData->BalanceTMinId = CanPacket.u8Data[2];
-                    pBmuData->BalanceTMin = CanPacket.u8Data[3] - 40.0;
+                    pBmuData->BalanceTMin = CanPacket.u8Data[3] - 50.0;
                     pBmuData->NBalanceT = CanPacket.u8Data[4];
                     pBmuData->BalanceN = CanPacket.u8Data[5];
                     pBmuData->BalanceErr = CanPacket.u8Data[6];

@@ -84,6 +84,11 @@ class bmuDebug : public QWidget {
         ch_BarCode,
         ch_Addr
     };
+    struct FAN_Status
+    {
+        uint8_t status;
+        uint8_t pwmValue;
+    };
 
 #define PRO_ACTIVE_AND_PASSIVE 0 // 主动与被动均衡
 #define PRO_WATER_AND_MERGE    1 // 液冷与并充
@@ -95,7 +100,7 @@ class bmuDebug : public QWidget {
     bool parseData(can_message_t &msg);
     bool parseData_V1_1(can_message_t &msg);
     bool parseData_v2_0(can_message_t &msg);
-    BMU_DATA_T m_bmu_data;
+    BMU_DATA_T m_bmu_data;    
     void uiUpdate();
     void doCommand(uint16_t v[4], int ptp);
     void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp = 1, uint8_t pf = 0xD0);
@@ -122,7 +127,7 @@ class bmuDebug : public QWidget {
     QMap<int,BMU_BOOT_T*>boot_status_dic;
     QString statusBarText;
     StatusBarChl statusBarMulChl;//状态栏复用通道
-
+    FAN_Status fanStatus;
     void uiChange();
     void writeBarCode(QString v);
     bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);
