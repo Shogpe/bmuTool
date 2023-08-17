@@ -54,39 +54,34 @@
       </spacer>
      </item>
      <item>
-      <widget class="QPushButton" name="pb_watchlog">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="minimumSize">
-        <size>
-         <width>80</width>
-         <height>0</height>
-        </size>
-       </property>
+      <widget class="QLabel" name="label_2">
        <property name="text">
-        <string>调试</string>
+        <string>协议：</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QComboBox" name="cbProtoVer">
+       <property name="minimumSize">
+        <size>
+         <width>140</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="editable">
+        <bool>false</bool>
+       </property>
+       <property name="currentText">
+        <string>BMU主动&amp;被动均衡</string>
+       </property>
        <item>
         <property name="text">
-         <string>BMU1.0</string>
+         <string>BMU主动&amp;被动均衡</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>BMU1.1</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>BMU2.0</string>
+         <string>BMU液冷&amp;并充</string>
         </property>
        </item>
       </widget>

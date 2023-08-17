@@ -16,7 +16,6 @@
 namespace Ui {
 class bmuDebug;
 }
-enum CAN_PROTO { CAN_BMU_V1 = 0, CAN_BMU_V1_1, CAN_BMU_V2_0 };
 
 class CanReadThread : public QThread {
     Q_OBJECT
@@ -86,6 +85,10 @@ class bmuDebug : public QWidget {
         ch_Addr
     };
 
+#define PRO_ACTIVE_AND_PASSIVE 0 // 主动与被动均衡
+#define PRO_WATER_AND_MERGE    1 // 液冷与并充
+
+
    public:
     explicit bmuDebug(QWidget *parent = nullptr);
     ~bmuDebug();
@@ -107,7 +110,7 @@ class bmuDebug : public QWidget {
 
     ECanClass *m_can;
     CanReadThread *m_thread;
-    CAN_PROTO can_proto_ver = CAN_BMU_V1;
+    int can_proto_ver = PRO_ACTIVE_AND_PASSIVE;
     QTimer *m_timer;
     frmBalanceBox *inputBalance;
     LocalIDSetForm localIDSetForm;
@@ -140,8 +143,6 @@ class bmuDebug : public QWidget {
     void on_pb_update_app_status_clicked();
 
     void on_pb_update_boot_status_clicked();
-
-    void on_pb_watchlog_clicked();
 
 public slots:
     void deal_msg(const QString &msg);   
