@@ -41,8 +41,15 @@
      <string>系统维护</string>
     </property>
     <addaction name="actUpgrade"/>
+    <addaction name="action_LogView"/>
+   </widget>
+   <widget class="QMenu" name="menu">
+    <property name="title">
+     <string/>
+    </property>
    </widget>
    <addaction name="menuUpgrade"/>
+   <addaction name="menu"/>
   </widget>
   <action name="action">
    <property name="text">
@@ -100,6 +107,14 @@
    </property>
    <property name="toolTip">
     <string>程序升级(U)</string>
+   </property>
+  </action>
+  <action name="action_LogView">
+   <property name="text">
+    <string>输出日志(&amp;L)</string>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;日志重定向&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
   </action>
  </widget>
