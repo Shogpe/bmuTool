@@ -1,5 +1,5 @@
 #include "frmbalancebox.h"
-#include "iconhelper.h"
+//#include "iconhelper.h"
 #include "myhelper.h"
 #include "ui_frmbalancebox.h"
 //判断值范围
@@ -104,6 +104,7 @@ void frmBalanceBox::saveValue() {
     settings->setValue("balance/BMU_loop_Charge", ui->cbDirection_loop->currentIndex());
     settings->setValue("balance/BMU_loop_ISet", ui->cb_curLoop->value());
     settings->setValue("balance/BMU_loop_time", ui->cbtime_loop->value());
+    settings->setValue("balance/BMU_loop_Cnt", ui->Sb_LoopCount->value());
 
 
     delete settings;
@@ -119,11 +120,12 @@ void frmBalanceBox::loadValue() {
     ui->BMUID2->setValue(settings->value("balance/BMUID2", "0").toInt());
     ui->targetU->setValue(settings->value("balance/Ucell", "3.3").toDouble());
 
-    ui->BmuID_Loop->setValue(settings->value("balance/BMU_ID_loop").toInt());
-    ui->le_loopInterval->setText(settings->value("balance/BMU_loop_Interval").toString());
-    ui->cbDirection_loop->setCurrentIndex(settings->value("balance/BMU_loop_Charge").toInt());
-    ui->cb_curLoop->setValue(settings->value("balance/BMU_loop_ISet").toInt());
-    ui->cbtime_loop->setValue(settings->value("balance/BMU_loop_time").toInt());
+    ui->BmuID_Loop->setValue(settings->value("balance/BMU_ID_loop","1").toInt());
+    ui->le_loopInterval->setText(settings->value("balance/BMU_loop_Interval","100").toString());
+    ui->cbDirection_loop->setCurrentIndex(settings->value("balance/BMU_loop_Charge","1").toInt());
+    ui->cb_curLoop->setValue(settings->value("balance/BMU_loop_ISet","2").toInt());
+    ui->cbtime_loop->setValue(settings->value("balance/BMU_loop_time","2000").toInt());
+    ui->Sb_LoopCount->setValue(settings->value("balance/BMU_loop_Cnt","1").toInt());
 
     loop_ch_List.clear();
     this->loop_ch_List = settings->value("balance/BMU_loop_chls").toList();
@@ -192,7 +194,13 @@ void frmBalanceBox::on_btnForce_clicked() {
 void frmBalanceBox::on_btnMode_clicked() {
     Value.clear();
     this->saveValue();
+
     m_timer->stop();
+//    ui->btnManually_loop->setStyleSheet("background-color:rgb(255, 255, 255)");
+//    ui->btnManually_loop->setEnabled(true);
+    ui->gManual_Loop->setEnabled(true);
+    btn_AlternateLoop_clickFlag = false;
+
     emit valueChange(Value);
 }
 #define V_SAVE(WIDGET)   QSettings("config.ini", QSettings::IniFormat).setValue("balance/" + WIDGET->objectName(), WIDGET->value());
@@ -245,22 +253,48 @@ void frmBalanceBox::on_btnManually_loop_clicked()
     {
         if(item->checkState() == Qt::Checked)
         {
-            loop_ch_List<< item->text().toInt();
+            loop_ch_List<< item->text().toInt();           
         }
     }
 
     loop_send_list.clear();
     foreach (QCheckBox* var, cblist) {
         if(var->checkState() == Qt::Checked)
-        loop_send_list.append(var->text().toInt());
+        {
+            loop_send_list.append(var->text().toInt());
+            if(btn_AlternateLoop_clickFlag)
+            {
+                loop_send_list.append(var->text().toInt());
+            }
+        }
     }
     std::sort(loop_send_list.begin(),loop_send_list.end());
-    qDebug()<<"待发送通道号（1-16）"<<loop_send_list;
+
+
+    QList<int>loopListTemp;
+    loopListTemp.clear();
+    loopListTemp.append(loop_send_list);
+    if(ui->Sb_LoopCount->value()>1)
+    {
+        for (int i = 0; i < (ui->Sb_LoopCount->value()-1); ++i)
+        {
+
+            loop_send_list.append(loopListTemp);
+        }
+    }
+    else if(ui->Sb_LoopCount->value() == 0)
+    {
+        myHelper::ShowMessageBoxError(tr("轮询次数不能为0"),tr("轮询次数错误"));
+        return;
+    }
+
+    qInfo()<<"待发送通道号"<<loop_send_list;
 
     if(loop_ch_List.count() == 0)
     {
+        myHelper::ShowMessageBoxError(tr("通道数不能为0"),tr("通道选择错误"));
         return;
-    }
+    }   
 
     time_interval = ui->le_loopInterval->text().toInt(&ok,10);
     if(ok)
@@ -268,6 +302,11 @@ void frmBalanceBox::on_btnManually_loop_clicked()
         m_timer->setInterval(time_interval);
         this->saveValue();
         m_timer->start();
+
+//        ui->btnManually_loop->setStyleSheet("background-color:rgb(240, 135, 132)");
+//        ui->btnManually_loop->setEnabled(false);
+        ui->gManual_Loop->setEnabled(false);
+        this->timerUpdate();
     }
     else
     {
@@ -277,11 +316,6 @@ void frmBalanceBox::on_btnManually_loop_clicked()
 
 void frmBalanceBox::timerUpdate()
 {
-    if(loop_send_list.count() == 0)
-    {
-        m_timer->stop();
-        return;
-    }
     uint16_t val[4] = {0};
     uint8_t clleID = loop_send_list.takeFirst();
 
@@ -294,6 +328,39 @@ void frmBalanceBox::timerUpdate()
     Value.clear();
     Value.append(reinterpret_cast<char *>(&val), sizeof(val));
     this->saveValue();
+
+    qInfo()<<tr("通道%1开始%2").arg(clleID).arg((ui->cbDirection_loop->currentIndex() == 0)?("放电"):("充电"));
     emit valueChange(Value);
+
+    if(btn_AlternateLoop_clickFlag)
+    {
+
+        if(ui->cbDirection_loop->currentIndex() == 0)
+        {
+            ui->cbDirection_loop->setCurrentIndex(1);// 充电
+        }
+        else
+        {
+            ui->cbDirection_loop->setCurrentIndex(0);// 放电
+        }
+    }
+
+    if(loop_send_list.count() == 0)
+    {
+        m_timer->stop();
+
+//        ui->btnManually_loop->setStyleSheet(ui->btnAuto->styleSheet());
+//        ui->btnManually_loop->setEnabled(true);
+        ui->gManual_Loop->setEnabled(true);
+        btn_AlternateLoop_clickFlag = false;
+    }
+}
+
+
+
+void frmBalanceBox::on_btnManually_AlternateLoop_clicked()
+{
+    btn_AlternateLoop_clickFlag = true;
+    emit ui->btnManually_loop->click();
 }
 

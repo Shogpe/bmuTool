@@ -781,6 +781,8 @@ QString GetBitStatus(uint16_t value, QStringList tips) {
 }
 void bmuDebug::uiUpdate() {
 
+    static uint16_t err_status = 0;
+
     BMU_DATA_T* pBmuData = &m_bmu_data;
     bmuModel->setBmuData(m_bmu_data);
     ui->Udc->setValue(pBmuData->Udc);
@@ -830,10 +832,19 @@ void bmuDebug::uiUpdate() {
                                                                                                     tr("单体电压超范围"), tr("均衡参数错误"), tr("极性Mos故障")})));
         ui->SleepStatus->setText(tr("休眠状态: %1").arg(pBmuData->Sleep == 0xAA55 ? tr("休眠") : tr("运行")));
         ui->FanStatus->setText(
-            tr("风机:%1,干接点:%2").arg((pBmuData->Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->Status & 0b100) > 0 ? tr("开路") : tr("闭合")));
-        ui->errStatus->setText(
-            GetBitStatus(pBmuData->Err, {tr("配置状态"), tr("均衡状态"), tr("时钟异常"), tr("低温异常"), tr("过温异常"), tr("单体过压"), tr("单体欠压"), tr("单体断线"), tr("总正断线"), tr("总负断线"),
-                                         tr("校验异常"), tr("参考电压异常"), tr("校准电压异常"), tr("采样通道异常"), tr("芯片故障1"), tr("芯片故障2")}));
+            tr("风机:%1,干接点:%2").arg((pBmuData->Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->Status & 0b100) > 0 ? tr("开路") : tr("闭合")));            
+
+//        ui->errStatus->setText(
+//            GetBitStatus(pBmuData->Err, {tr("配置状态"), tr("均衡状态"), tr("时钟异常"), tr("低温异常"), tr("过温异常"), tr("单体过压"), tr("单体欠压"), tr("单体断线"), tr("总正断线"), tr("总负断线"),
+//                                         tr("校验异常"), tr("参考电压异常"), tr("校准电压异常"), tr("采样通道异常"), tr("芯片故障1"), tr("芯片故障2")}));      
+
+        err_status = err_status|(pBmuData->Err&0xFF00);
+        ui->errStatus->setText("Error:0x"+QString("%1").arg(err_status,4,16,QChar('0')));
+
+        if((pBmuData->Err&0XFF00))
+        {
+            qInfo()<< "0x"+QString("%1").arg(pBmuData->Err,4,16,QChar('0'));
+        }
 
         if(statusBarMulChl == ch_BMUVersion)
         {
