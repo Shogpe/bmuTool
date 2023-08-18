@@ -227,11 +227,14 @@ typedef struct {
     uint16_t TriseID;
     uint16_t Echg[SYS_MAX_BMU_CellNum];
     uint16_t Edischg[SYS_MAX_BMU_CellNum];
+
     uint8_t BalanceMode;
     int8_t BalanceIset;
     uint8_t BalanceNchg;  // 充电均衡通道数
     uint8_t BalanceNdischg;
     uint64_t BalanceStatus;
+
+
     uint16_t BarCode[3];  // 条形码源数据
     uint8_t BMUVersionInfor[6];
     uint8_t BMU_BOOTVersion[4];
@@ -288,7 +291,19 @@ typedef struct {
     double UcellMinHis;
     uint16_t UcellMinHisId;
 
-
+    // 液冷与并充协议数据
+    // 均衡概要状态信息1(主动均衡)
+    uint8_t BalanceMode_WM;   // 均衡模式
+    double  BalanceCur_WM;    // 均衡电流
+    double  VolValue24V_WM;   // 24V电压
+    uint8_t DisChargeChl_WM;  // 放电通道数
+    uint8_t ChargeChl_WM;     // 充电通道数
+    uint16_t BalanceErr_WM;   // 均衡告警
+    // 均衡概要状态信息2(主动均衡)
+    uint64_t BalanceErrChl_WM;  // 均衡故障/闭锁通道
+    uint8_t BMUVerInfor_WM[8];  // BMU版本信息
+    uint8_t BMU_BOOTVer_WM[8];  // BMUboot版本信息
+    uint8_t BMU_BarCode_WM[8];  // BMU条码信息
 } BMU_DATA_T;
 
 

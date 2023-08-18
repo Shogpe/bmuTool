@@ -77,18 +77,26 @@ class bmuDebug : public QWidget {
         uint16_t boma;
         uint16_t addr;
     };
-    enum StatusBarChl
+    enum status_bar_chl_em
     {
         ch_BMUVersion = 1,
         ch_BootVersion,
         ch_BarCode,
         ch_Addr
     };
-    struct FAN_Status
+    struct fan_status
     {
         uint8_t status;
         uint8_t pwmValue;
     };
+    struct bmuInfor_request_flag_t
+    {
+        bool barCodeFlag;
+        bool bmuVersionFlag;
+        bool bmuBootVersionFlag;
+        bool reserve;
+    };
+
 
 #define PRO_ACTIVE_AND_PASSIVE 0 // 主动与被动均衡
 #define PRO_WATER_AND_MERGE    1 // 液冷与并充
@@ -108,7 +116,9 @@ class bmuDebug : public QWidget {
     QString sendGetVersionAsk(uint8_t addr);
     bool sendBarCodeAsk(uint8_t addr);
 
-   private:
+    void ParseBarCode_WM(BMU_DATA_T* pBmuData);
+
+private:
     Ui::bmuDebug *ui;
     QMutex m_mutex;
     QMutex m_upDatetex;
@@ -126,17 +136,27 @@ class bmuDebug : public QWidget {
     QMap<int,BMU_STATUS_T*>app_status_dic;
     QMap<int,BMU_BOOT_T*>boot_status_dic;
     QString statusBarText;
-    StatusBarChl statusBarMulChl;//状态栏复用通道
-    FAN_Status fanStatus;
+
+    status_bar_chl_em statusBarMulChl;   // 状态栏复用通道
+    fan_status fanStatus;                // 风扇控制相关信息
+    bmuInfor_request_flag_t bmu_REQ_flag;// bmu请求相关信息使能标志
+
     void uiChange();
     void writeBarCode(QString v);
     bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);
     void UpDateBootStatusUI();
     void UpDateBMUStatusUI();
 
+
     uint8_t current_bmu_id;
 
-   private slots:
+    void ParseBootVer_WM(BMU_DATA_T* pBmuData);
+
+    void ParseBMUVer_WM(BMU_DATA_T* pBmuData);
+
+    void ParseBarCode_WM(BMU_DATA_T* pBmuData);
+
+private slots:
     void btn_clicked();
     void timerUpdate();
     void menuClicked();
@@ -148,6 +168,7 @@ class bmuDebug : public QWidget {
     void on_pb_update_app_status_clicked();
 
     void on_pb_update_boot_status_clicked();
+    void FANStateChanged();
 
 public slots:
     void deal_msg(const QString &msg);   
