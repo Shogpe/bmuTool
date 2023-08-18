@@ -105,7 +105,6 @@ void frmBalanceBox::saveValue() {
     settings->setValue("balance/BMU_loop_ISet", ui->cb_curLoop->value());
     settings->setValue("balance/BMU_loop_time", ui->cbtime_loop->value());
 
-
     delete settings;
 }
 void frmBalanceBox::loadValue() {
@@ -193,6 +192,9 @@ void frmBalanceBox::on_btnMode_clicked() {
     Value.clear();
     this->saveValue();
     m_timer->stop();
+    ui->btnManually_loop->setStyleSheet("background-color:rgb(255, 255, 255)");
+    ui->btnManually_loop->setEnabled(true);
+
     emit valueChange(Value);
 }
 #define V_SAVE(WIDGET)   QSettings("config.ini", QSettings::IniFormat).setValue("balance/" + WIDGET->objectName(), WIDGET->value());
@@ -260,7 +262,7 @@ void frmBalanceBox::on_btnManually_loop_clicked()
     if(loop_ch_List.count() == 0)
     {
         return;
-    }
+    }   
 
     time_interval = ui->le_loopInterval->text().toInt(&ok,10);
     if(ok)
@@ -277,11 +279,6 @@ void frmBalanceBox::on_btnManually_loop_clicked()
 
 void frmBalanceBox::timerUpdate()
 {
-    if(loop_send_list.count() == 0)
-    {
-        m_timer->stop();
-        return;
-    }
     uint16_t val[4] = {0};
     uint8_t clleID = loop_send_list.takeFirst();
 
@@ -295,5 +292,31 @@ void frmBalanceBox::timerUpdate()
     Value.append(reinterpret_cast<char *>(&val), sizeof(val));
     this->saveValue();
     emit valueChange(Value);
+
+    ui->btnManually_loop->setStyleSheet("background-color:rgb(240, 135, 132)");
+
+    if(loop_send_list.count() == 0)
+    {
+        m_timer->stop();
+        loopCnt--;
+        if(loopCnt != 0)
+        {
+            ui->btnManually_loop->setEnabled(false);
+            emit ui->btnManually_loop->clicked();
+        }
+        else
+        {
+            ui->btnManually_loop->setStyleSheet("background-color:rgb(255, 255, 255)");
+            loopCnt = ui->Sb_LoopCount->value();
+            ui->btnManually_loop->setEnabled(true);
+        }
+        return;
+    }
+}
+
+
+void frmBalanceBox::on_Sb_LoopCount_valueChanged(int arg1)
+{
+    loopCnt = arg1;
 }
 
