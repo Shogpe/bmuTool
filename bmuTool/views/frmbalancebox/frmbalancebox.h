@@ -24,7 +24,8 @@ class frmBalanceBox : public QDialog {
     QVariantList loop_ch_List;
     QList<int> loop_send_list;
     QTimer *m_timer;
-    int loopCnt = 1;
+    bool btn_AlternateLoop_clickFlag = false;
+
     private slots:
 
     void on_btnManually_clicked();
@@ -39,7 +40,7 @@ class frmBalanceBox : public QDialog {
 private slots:
     void timerUpdate();
 
-    void on_Sb_LoopCount_valueChanged(int arg1);
+    void on_btnManually_AlternateLoop_clicked();
 
 signals:
     void valueChange(QByteArray b);
