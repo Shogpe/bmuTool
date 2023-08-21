@@ -388,8 +388,12 @@ void bmuDebug::deal_msg(const QString& msg) {
                 memset(msg.data, 0, msg.dlc);
                 QByteArray b = QByteArray::fromHex(uid.toUtf8());
                 b.resize(4);
-                b.insert(0, char(0xB7));
-                b.append(char(new_addr & 0xFF));
+                b[0]= 0xB7;
+                b[1]= b[2];
+                b[2]= b[3];
+                b[3] = new_addr & 0xFF;
+                b.append(char(0x0));
+                b.append(char(0x0));
                 b.append(char(0x0));
                 b.append(char(0x0));
                 memcpy(msg.data, b.data(), 8);
@@ -1801,7 +1805,7 @@ void bmuDebug::menuClicked() {
     QAction* act = (QAction*)sender();
     qDebug() << act->objectName();
     if (act->text() == tr("重置配置参数")) {
-        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()+tr("(广播)")) == QDialog::Accepted) {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
                 doCommandV2_0(value, 0xB4, 0);
@@ -1811,7 +1815,7 @@ void bmuDebug::menuClicked() {
             }
         }
     } else if (act->text() == tr("重置均衡参数")) {
-        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()+tr("(广播)")) == QDialog::Accepted) {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
                 doCommandV2_0(value, 0xB6, 0);
@@ -1821,7 +1825,7 @@ void bmuDebug::menuClicked() {
             }
         }
     } else if (act->text() == tr("重置校准参数")) {
-        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()+tr("(广播)")) == QDialog::Accepted) {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
                 doCommandV2_0(value, 0xB5, 0);
@@ -1993,16 +1997,16 @@ void bmuDebug::pushButton_clicked() {
     {
         ui->statusBar->setText("");
 
-        if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {           
+            get_all_addr();
+            statusBarMulChl = ch_Addr;
+        }
+        else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             //            uint16_t value[4] = {0, 0, 0, 0};
             //            doCommandV2_0(value, 0xC1, 0x0,0xFE);
             this->deal_msg("get_addr");
-            statusBarMulChl = ch_Addr;
-        }
-        else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
-        {           
-            get_all_addr();
             statusBarMulChl = ch_Addr;
         }
     }
@@ -2105,7 +2109,7 @@ void bmuDebug::pushButton_clicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             bool ok;
-            QString v = myHelper::showInputBox(tr("设置标准电压值V"), ok);
+            QString v = myHelper::showInputBox(tr("设置标准电压值0.0V"), ok);
             if (ok)
             {
                 uint16_t cmd = v.toDouble(&ok) * 1000;
@@ -2126,7 +2130,7 @@ void bmuDebug::pushButton_clicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             bool ok;
-            QString v = myHelper::showInputBox(tr("设置标准温度值℃"), ok);
+            QString v = myHelper::showInputBox(tr("设置标准温度值0.0℃"), ok);
             if (ok) {
                 uint16_t cmd = v.toDouble(&ok)*10 + 500;
                 if (ok) {
@@ -2156,7 +2160,7 @@ void bmuDebug::pushButton_clicked() {
         if (ok) {
             uint16_t cmd = v.toInt(&ok);
             if (ok) {
-                uint16_t value[4] = {U16FromU8(&m_bmu_data.UniqueID[0]), U16FromU8(&m_bmu_data.UniqueID[2]), (uint16_t)(cmd << 8), 0};
+                uint16_t value[4] = {U16FromU8(&m_bmu_data.UniqueID[2]), (uint16_t)(cmd << 8), 0,0};
                 doCommandV2_0(value, 0xB7, 1);
             }
         }

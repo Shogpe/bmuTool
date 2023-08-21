@@ -769,7 +769,7 @@
         <item>
          <widget class="QPushButton" name="setAddr">
           <property name="text">
-           <string>设置地址</string>
+           <string>设置当前板卡地址</string>
           </property>
          </widget>
         </item>
