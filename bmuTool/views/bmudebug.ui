@@ -774,9 +774,9 @@
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="clearBalErr">
+         <widget class="QPushButton" name="pb_localIDSet">
           <property name="text">
-           <string>清除均衡故障</string>
+           <string>本机地址设定</string>
           </property>
          </widget>
         </item>
@@ -788,13 +788,6 @@
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="sleep">
-          <property name="text">
-           <string>低功耗控制</string>
-          </property>
-         </widget>
-        </item>
-        <item>
          <widget class="QPushButton" name="pb_bomaCtrl">
           <property name="text">
            <string>拨码地址操作</string>
@@ -802,23 +795,9 @@
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="pb_localIDSet">
+         <widget class="QPushButton" name="sleep">
           <property name="text">
-           <string>本机地址设定</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="AdjUcell">
-          <property name="text">
-           <string>电压校准</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="AdjTcell">
-          <property name="text">
-           <string>温度校准</string>
+           <string>低功耗控制</string>
           </property>
          </widget>
         </item>
@@ -837,39 +816,16 @@
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="AdjU24">
+         <widget class="QPushButton" name="clearBalErr">
           <property name="text">
-           <string>24V母线校准</string>
+           <string>清除均衡故障</string>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="AdjDCU">
+         <widget class="QPushButton" name="pb_Adjusting">
           <property name="text">
-           <string>DCDC电压校准</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QToolButton" name="AdjI">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="text">
-           <string>母线电流校准</string>
-          </property>
-          <property name="popupMode">
-           <enum>QToolButton::InstantPopup</enum>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="AdjDC0">
-          <property name="text">
-           <string>电池电流零校准</string>
+           <string>校准</string>
           </property>
          </widget>
         </item>
@@ -1210,7 +1166,7 @@
     </layout>
    </item>
   </layout>
-  <widget class="QWidget" name="layoutWidget">
+  <widget class="QWidget" name="layoutWidget1">
    <property name="geometry">
     <rect>
      <x>0</x>
@@ -1221,7 +1177,7 @@
    </property>
    <layout class="QVBoxLayout" name="verticalLayout_8"/>
   </widget>
-  <widget class="QWidget" name="layoutWidget">
+  <widget class="QWidget" name="layoutWidget2">
    <property name="geometry">
     <rect>
      <x>0</x>

@@ -179,16 +179,6 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     resetParMenu->actions().constLast()->setObjectName("resetRunPar");
     ui->resetPar->setMenu(resetParMenu);
 
-    ui->AdjI->setContextMenuPolicy(Qt::CustomContextMenu);
-    QMenu* AdjIMenu = new QMenu(this);
-    AdjIMenu->addAction(tr("电流零点校准"), this, &bmuDebug::menuClicked);
-    AdjIMenu->actions().constLast()->setObjectName("AdjI0");
-    AdjIMenu->addAction(tr("电流正向校准"), this, &bmuDebug::menuClicked);
-    AdjIMenu->actions().constLast()->setObjectName("AdjIp");
-    AdjIMenu->addAction(tr("电流负向校准"), this, &bmuDebug::menuClicked);
-    AdjIMenu->actions().constLast()->setObjectName("AdjIn");
-    ui->AdjI->setMenu(AdjIMenu);
-
     // BMU 2_0 均衡模式
     ui->setBalanceMode->setContextMenuPolicy(Qt::CustomContextMenu);
     QMenu* balanceModeMenu = new QMenu(this);
@@ -229,6 +219,34 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     bomaCtrlMenu->addAction(tr("解锁"), this, &bmuDebug::menuClicked);
     bomaCtrlMenu->actions().constLast()->setObjectName("boma_unlocok");
     ui->pb_bomaCtrl->setMenu(bomaCtrlMenu);
+
+    // 校准操作
+    ui->pb_Adjusting->setContextMenuPolicy(Qt::CustomContextMenu);
+    QMenu* AdjlMenu = new QMenu(this);
+    AdjlMenu->addAction(tr("单体电压"), this, &bmuDebug::menuClicked);
+    AdjlMenu->actions().constLast()->setObjectName("adj_Ucell");
+    AdjlMenu->addAction(tr("电池包温度"), this, &bmuDebug::menuClicked);
+    AdjlMenu->actions().constLast()->setObjectName("adj_PackTemp");
+
+    AdjlMenu->addAction(tr("24V母线电压"), this, &bmuDebug::menuClicked);
+    AdjlMenu->actions().constLast()->setObjectName("adj_24V_Volt");
+    AdjlMenu->addAction(tr("24V母线电流"), this, &bmuDebug::menuClicked);
+    AdjlMenu->actions().constLast()->setObjectName("adj_24V_I");
+    QMenu* IAdj_24V_Menu = new QMenu(this);
+    IAdj_24V_Menu->addAction(tr("零点"), this, &bmuDebug::menuClicked);
+    IAdj_24V_Menu->actions().constLast()->setObjectName("adj_24V_IZero");
+    IAdj_24V_Menu->addAction(tr("正向"), this, &bmuDebug::menuClicked);
+    IAdj_24V_Menu->actions().constLast()->setObjectName("adj_24V_IPlus");
+    IAdj_24V_Menu->addAction(tr("负向"), this, &bmuDebug::menuClicked);
+    IAdj_24V_Menu->actions().constLast()->setObjectName("adj_24V_IMinus");
+    AdjlMenu->actions().constLast()->setMenu(IAdj_24V_Menu);
+
+    AdjlMenu->addAction(tr("DC/DC电池电压"), this, &bmuDebug::menuClicked);
+    AdjlMenu->actions().constLast()->setObjectName("adj_DC_DC_Volt");
+    AdjlMenu->addAction(tr("DC/DC电池电流"), this, &bmuDebug::menuClicked);
+    AdjlMenu->actions().constLast()->setObjectName("adj_DC_DC_I");
+
+    ui->pb_Adjusting->setMenu(AdjlMenu);
 
     //
     ui->gCommand->setDisabled(true);
@@ -388,7 +406,7 @@ void bmuDebug::deal_msg(const QString& msg) {
                 memset(msg.data, 0, msg.dlc);
                 QByteArray b = QByteArray::fromHex(uid.toUtf8());
                 b.resize(4);
-                b[0]= 0xB7;
+                b[0]= (byte)(0xB7);
                 b[1]= b[2];
                 b[2]= b[3];
                 b[3] = new_addr & 0xFF;
@@ -507,7 +525,7 @@ void bmuDebug::uiChange() {
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->setBalanceMode << ui->AdjUcell << ui->AdjTcell << ui->dSetBanlanceU << ui->dSetBanlanceUdiff
+        hideList << ui->setBalanceMode<< ui->dSetBanlanceU << ui->dSetBanlanceUdiff
                  << ui->dSetBanlanceT << ui->setBalance << ui->setAddr;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
@@ -530,8 +548,7 @@ void bmuDebug::uiChange() {
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->clearBalErr << ui->setNTcell
-                 << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_localIDSet;
+        hideList << ui->setNTcell << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_localIDSet;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -1505,8 +1522,7 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                 case 0x81:  // 均衡概要状态信息2(主动均衡)
                     pBmuData->BalanceErrChl_WM = pu8ToU64(&CanPacket.u8Data[0]);
                     break;
-                case 0xFE:  // BMU 主动上传数据
-                    qDebug() << "0xFE";
+                case 0xFE:  // BMU 主动上传数据                   
                     pBmuData->Status = pu8ToU16(&CanPacket.u8Data[0]);
                     pBmuData->Err = pu8ToU16(&CanPacket.u8Data[2]);
                     //
@@ -1840,40 +1856,13 @@ void bmuDebug::menuClicked() {
                 uint16_t value[4] = {0x230B, 0xAA55, 0, 0};
                 doCommand(value, 1);
             }
-        } else {
-            myHelper::ShowMessageBoxInfo(tr("不支持该功能！"));
+        } else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            uint16_t value[4] = {0xAA55, 0, 0, 0};
+            doCommandV2_0(value, 0xC0, 1);
         }
-    } else if (act->objectName() == "AdjI0") {
-        bool ok;
-        QString v = myHelper::showInputBox(tr("设置母线电流零点值"), ok);
-        if (ok) {
-            uint16_t cmd = v.toUInt(&ok);
-            if (ok) {
-                uint16_t value[4] = {0x2302, cmd, 0, 0};
-                doCommand(value, 1);
-            }
-        }
-    } else if (act->objectName() == "AdjIp") {
-        bool ok;
-        QString v = myHelper::showInputBox(tr("设置母线电流正向值"), ok);
-        if (ok) {
-            uint16_t cmd = v.toUInt(&ok);
-            if (ok) {
-                uint16_t value[4] = {0x2303, cmd, 0, 0};
-                doCommand(value, 1);
-            }
-        }
-    } else if (act->objectName() == "AdjIn") {
-        bool ok;
-        QString v = myHelper::showInputBox(tr("设置母线电流负向值"), ok);
-        if (ok) {
-            uint16_t cmd = v.toUInt(&ok);
-            if (ok) {
-                uint16_t value[4] = {0x2304, cmd, 0, 0};
-                doCommand(value, 1);
-            }
-        }
-    } else if (act->objectName() == "fan_on") {
+
+    }else if (act->objectName() == "fan_on") {
         if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE){
             bool ok;
             QString v = myHelper::showInputBox(tr("设置风扇PWM波值(0-100)"), ok);
@@ -1988,6 +1977,225 @@ void bmuDebug::menuClicked() {
             doCommandV2_0(value, 0xA6, 0);
         }
     }
+    else if( act->objectName() == "adj_Ucell" )
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            myHelper::ShowMessageBoxInfo(tr("此协议不支持此操作"));
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置标准电压值0.0V"), ok);
+            if (ok)
+            {
+                uint16_t cmd = v.toDouble(&ok) * 1000;
+                if (ok)
+                {
+                    uint16_t value[4] = {0xAA55, cmd, 0, 0};
+                    doCommandV2_0(value, 0xB2, 1);
+                }
+            }
+        }
+    }
+    else if(act->objectName() == "adj_PackTemp")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            myHelper::ShowMessageBoxInfo(tr("此协议不支持此操作"));
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置标准温度值0.0℃"), ok);
+            if (ok) {
+                uint16_t cmd = v.toDouble(&ok)*10 + 500;
+                if (ok) {
+                    uint16_t value[4] = {0xAA55, cmd, 0, 0};
+                    doCommandV2_0(value, 0xB3, 1);
+                }
+            }
+        }
+    }
+    else if(act->objectName() == "adj_24V_Volt")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置母线电压值(mV)"), ok);
+            if (ok)
+            {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok)
+                {
+                    uint16_t value[4] = {0x2300, cmd, 0, 0};
+                    doCommand(value, 1);
+                }
+            }
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置母线电压值(mV)(18000-30000mV)"), ok);
+            if (ok)
+            {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok)
+                {
+                    uint16_t value[4] = {cmd,0, 0, 0};
+                    doCommandV2_0(value, 0xC2, 1);
+                }
+            }
+        }
+    }
+    else if(act->objectName() == "adj_24V_IZero")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置母线电流零点值"), ok);
+            if (ok) {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok) {
+                    uint16_t value[4] = {0x2302, cmd, 0, 0};
+                    doCommand(value, 1);
+                }
+            }
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            //QString v = myHelper::showInputBox(tr("设置母线电流零点值"), ok);
+            QString v = "1250";// 协议里固定为1250
+            ok = true;
+            if (ok) {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok)
+                {
+                    uint16_t value[4] = {cmd,0, 0, 0};
+                    doCommandV2_0(value, 0xC4, 1);
+                }
+            }
+        }
+    }
+    else if(act->objectName() == "adj_24V_IPlus")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置母线电流正向值"), ok);
+            if (ok) {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok) {
+                    uint16_t value[4] = {0x2303, cmd, 0, 0};
+                    doCommand(value, 1);
+                }
+            }
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置母线电流正向值(1250-2000)"), ok);
+            if (ok) {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok)
+                {
+                    uint16_t value[4] = {cmd,0, 0, 0};
+                    doCommandV2_0(value, 0xC5, 1);
+                }
+            }
+        }
+    }
+    else if(act->objectName() == "adj_24V_IMinus")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置母线电流负向值"), ok);
+            if (ok) {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok) {
+                    uint16_t value[4] = {0x2304, cmd, 0, 0};
+                    doCommand(value, 1);
+                }
+            }
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置母线电流负向值(500-1250)"), ok);
+            if (ok) {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok)
+                {
+                    uint16_t value[4] = {cmd,0, 0, 0};
+                    doCommandV2_0(value, 0xC6, 1);
+                }
+            }
+        }
+    }
+    else if (act->objectName() == "adj_DC_DC_Volt")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置DCDC电压值(mV)"), ok);
+            if (ok)
+            {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok)
+                {
+                    uint16_t value[4] = {0x2301, cmd, 0, 0};
+                    doCommand(value, 1);
+                }
+            }
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("校准DCDC电压值(mV)"), ok);
+            if (ok)
+            {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok)
+                {
+                    uint16_t value[4] = {cmd,0, 0, 0};
+                    doCommandV2_0(value, 0xC3, 1);
+                }
+            }
+        }
+    }
+    else if (act->objectName() == "adj_DC_DC_I")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置DC电流零点值"), ok);
+            if (ok) {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok) {
+                    uint16_t value[4] = {0x2305, cmd, 0, 0};
+                    doCommand(value, 1);
+                }
+            }
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            //QString v = myHelper::showInputBox(tr("设置DC电流零点值"), ok);
+            ok = true;
+            QString v = "0";
+            if (ok)
+            {
+                uint16_t cmd = v.toUInt(&ok);
+                if (ok)
+                {
+                    uint16_t value[4] = {cmd,0, 0, 0};
+                    doCommandV2_0(value, 0xC7, 1);
+                }
+            }
+        }
+    }
 }
 
 void bmuDebug::pushButton_clicked() {
@@ -2026,8 +2234,16 @@ void bmuDebug::pushButton_clicked() {
     }
     else if (btn->objectName() == "clearBalErr")
     {
-        uint16_t value[4] = {0x2201, 0xAA55, 0, 0};
-        doCommand(value, 1);
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            uint16_t value[4] = {0x2201, 0xAA55, 0, 0};
+            doCommand(value, 1);
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            uint16_t value[4] = {0xAA55, 0, 0, 0};
+            doCommandV2_0(value, 0xC1, 1);
+        }
     }
     else if (btn->objectName() == "setNUcell") {
         bool ok;
@@ -2060,91 +2276,11 @@ void bmuDebug::pushButton_clicked() {
             }
         }
     }
-    else if (btn->objectName() == "AdjU24")
-    {
-        bool ok;
-        QString v = myHelper::showInputBox(tr("设置母线电压值(mV)"), ok);
-        if (ok)
-        {
-            uint16_t cmd = v.toUInt(&ok);
-            if (ok)
-            {
-                uint16_t value[4] = {0x2300, cmd, 0, 0};
-                doCommand(value, 1);
-            }
-        }
-    }
-    else if (btn->objectName() == "AdjDCU")
-    {
-        bool ok;
-        QString v = myHelper::showInputBox(tr("设置DCDC电压值(mV)"), ok);
-        if (ok)
-        {
-            uint16_t cmd = v.toUInt(&ok);
-            if (ok)
-            {
-                uint16_t value[4] = {0x2301, cmd, 0, 0};
-                doCommand(value, 1);
-            }
-        }
-    }
-    else if (btn->objectName() == "AdjDC0")
-    {
-        bool ok;
-        QString v = myHelper::showInputBox(tr("设置DC电流零点值"), ok);
-        if (ok) {
-            uint16_t cmd = v.toUInt(&ok);
-            if (ok) {
-                uint16_t value[4] = {0x2305, cmd, 0, 0};
-                doCommand(value, 1);
-            }
-        }
-    }
-    else if (btn->objectName() == "AdjUcell")
-    {
-        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
-        {
-
-        }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
-        {
-            bool ok;
-            QString v = myHelper::showInputBox(tr("设置标准电压值0.0V"), ok);
-            if (ok)
-            {
-                uint16_t cmd = v.toDouble(&ok) * 1000;
-                if (ok)
-                {
-                    uint16_t value[4] = {0xAA55, cmd, 0, 0};
-                    doCommandV2_0(value, 0xB2, 1);
-                }
-            }
-        }
-    }
-    else if (btn->objectName() == "AdjTcell")
-    {
-        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
-        {
-
-        }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
-        {
-            bool ok;
-            QString v = myHelper::showInputBox(tr("设置标准温度值0.0℃"), ok);
-            if (ok) {
-                uint16_t cmd = v.toDouble(&ok)*10 + 500;
-                if (ok) {
-                    uint16_t value[4] = {0xAA55, cmd, 0, 0};
-                    doCommandV2_0(value, 0xB3, 1);
-                }
-            }
-        }
-    }
     else if (btn->objectName() == "setBalance")
     {
         if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
         {
-
+            myHelper::ShowMessageBoxInfo(tr("此协议不支持此操作"));
         }
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
