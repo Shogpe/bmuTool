@@ -527,7 +527,7 @@ void bmuDebug::uiChange() {
 
         QList<QWidget*> hideList;
         hideList << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->clearBalErr << ui->setNTcell
-                 << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_bomaCtrl<<ui->pb_localIDSet;
+                 << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_localIDSet;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -1926,36 +1926,38 @@ void bmuDebug::menuClicked() {
         uint16_t value[4] = {(uint16_t)(mode >> 40 & 0xFFFF), (uint16_t)(mode >> 24 & 0xFFFF), (uint16_t)(mode >> 8 & 0xFFFF), (uint16_t)(mode & 0xFF)};
         doCommandV2_0(value, 0x55, 1, 0xD1);
     }else if(act->objectName() == "sleep")
-    {
-        if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
-            uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xA2, 0);
-        } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
+    {      
+        if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
             uint16_t value[4] = {0x2204, 0xAA55, 0, 0};
             doCommand(value, 1);
         }
-    }else if(act->objectName() == "wakeUp")
-    {
-        if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
-        {
-            uint16_t value[4] = {0x55AA, 0, 0, 0};
+        else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
+            uint16_t value[4] = {0xAA55, 0, 0, 0};
             doCommandV2_0(value, 0xA2, 0);
-        } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        }
+    }else if(act->objectName() == "wakeUp")
+    {       
+        if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
         {
             uint16_t value[4] = {0x2204, 0x55AA, 0, 0};
             doCommand(value, 1);
         }
-    }else if(act->objectName() == "reboot")
-    {
-        if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
-            uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xA3, 0);
+            uint16_t value[4] = {0x55AA, 0, 0, 0};
+            doCommandV2_0(value, 0xA2, 0);
         }
-        else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+    }else if(act->objectName() == "reboot")
+    {       
+        if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
         {
             uint16_t value[4] = {0x2FAA, 0xAA55, 0, 0};
             doCommand(value, 1);
+        }
+        else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            uint16_t value[4] = {0xAA55, 0, 0, 0};
+            doCommandV2_0(value, 0xA3, 0);
         }
     }else if(act->objectName() == "boma_locok")
     {
@@ -1964,12 +1966,22 @@ void bmuDebug::menuClicked() {
             uint16_t value[4] = {0x2205, 0xEEAA, 0, 0};
             doCommand(value, 0);
         }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            uint16_t value[4] = {0xEEAA, 0, 0, 0};
+            doCommandV2_0(value, 0xA6, 0);
+        }
     }else if(act->objectName() == "boma_unlocok")
     {
         if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
         {
             uint16_t value[4] = {0x2205, 0xEE55, 0, 0};
             doCommand(value, 0);
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            uint16_t value[4] = {0xEE55, 0, 0, 0};
+            doCommandV2_0(value, 0xA6, 0);
         }
     }
 }
