@@ -114,9 +114,7 @@ class bmuDebug : public QWidget {
     void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp = 1, uint8_t pf = 0xD0);
     int get_all_addr();
     QString sendGetVersionAsk(uint8_t addr);
-    bool sendBarCodeAsk(uint8_t addr);
-
-    void ParseBarCode_WM(BMU_DATA_T* pBmuData);
+    bool sendBarCodeAsk(uint8_t addr);   
 
 private:
     Ui::bmuDebug *ui;
@@ -168,7 +166,7 @@ private slots:
     void on_pb_update_app_status_clicked();
 
     void on_pb_update_boot_status_clicked();
-    void FANStateChanged();
+
 
 public slots:
     void deal_msg(const QString &msg);   

@@ -149,25 +149,6 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     fanStatus.status = 0x00;
     fanStatus.pwmValue = 0x00;
 
-    connect(ui->le_FanPwm, &QLineEdit::editingFinished, this,
-            [this]() {
-            uint8_t temp;
-            bool ok;
-            temp = ui->le_FanPwm->text().toInt(&ok,10);
-            if(ok)
-            {
-                fanStatus.pwmValue = temp;
-            }
-            else
-            {
-                ui->le_FanPwm->setText(QString("%1").arg(fanStatus.pwmValue));
-            }
-    });
-
-    connect(ui->rb_FanNoAction,&QRadioButton::toggled,this,&bmuDebug::FANStateChanged);
-    connect(ui->rb_FanDisable,&QRadioButton::toggled,this,&bmuDebug::FANStateChanged);
-    connect(ui->rb_FanEnable,&QRadioButton::toggled,this,&bmuDebug::FANStateChanged);
-
     void (QComboBox::*indexChange)(int) = &QComboBox::currentIndexChanged;
     connect(ui->cbProtoVer, indexChange, this, [this](int index) {
         QSettings("config.ini", QSettings::IniFormat).setValue("bmu/protover", index);
@@ -225,6 +206,8 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     Menu->actions().constLast()->setObjectName("fan_on");
     Menu->addAction(tr("关闭风扇"), this, &bmuDebug::menuClicked);
     Menu->actions().constLast()->setObjectName("fan_off");
+    Menu->addAction(tr("不动作"), this, &bmuDebug::menuClicked);
+    Menu->actions().constLast()->setObjectName("fan_noAction");
     ui->fanControl->setMenu(Menu);
 
     // 单片机休眠唤醒重启控制
@@ -520,7 +503,7 @@ void bmuDebug::uiChange() {
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->setBalanceMode << ui->gb_FANCtrl << ui->AdjUcell << ui->AdjTcell << ui->dSetBanlanceU << ui->dSetBanlanceUdiff
+        hideList << ui->setBalanceMode << ui->AdjUcell << ui->AdjTcell << ui->dSetBanlanceU << ui->dSetBanlanceUdiff
                  << ui->dSetBanlanceT << ui->setBalance << ui->setAddr;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
@@ -543,7 +526,7 @@ void bmuDebug::uiChange() {
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->clearBalErr << ui->fanControl << ui->setNTcell
+        hideList << ui->AdjDC0 << ui->AdjDCU << ui->AdjI << ui->AdjU24 << ui->clearBalErr << ui->setNTcell
                  << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_bomaCtrl<<ui->pb_localIDSet;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
@@ -1778,16 +1761,7 @@ void bmuDebug::UpDateBMUStatusUI()
     //ui->tb_BMUStatus->resizeColumnsToContents();
 }
 
-void bmuDebug::FANStateChanged()
-{
-    if(ui->rb_FanNoAction->isChecked()){
-        fanStatus.status = 0x00;
-    }else if(ui->rb_FanDisable->isChecked()){
-        fanStatus.status = 0x44;
-    }else if(ui->rb_FanEnable->isChecked()){
-        fanStatus.status = 0x55;
-    }
-}
+
 
 /**
  * @brief 收到条形码信息后，进行解析
@@ -1896,29 +1870,52 @@ void bmuDebug::menuClicked() {
             }
         }
     } else if (act->objectName() == "fan_on") {
-        bool ok;
-        QString v = myHelper::showInputBox(tr("设置风扇PWM波值(0-100)"), ok);
-        if (ok) {
-            bool result;
-            uint16_t value[4] = {0x0000, 0, 0x55, 0};
-            uint16_t Iset = qRound(ui->dISet->value() * 10);
-            value[1] = Iset;
-            value[3] = v.toInt(&result);
-            if(result == false || value[3]<0 || value[3] >100){
-                myHelper::ShowMessageBoxError(tr("风扇PWM波值设置异常"),tr("错误"));
-            }else{
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE){
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置风扇PWM波值(0-100)"), ok);
+            if (ok) {
+                bool result;
+                uint16_t value[4] = {0x0000, 0, 0x55, 0};
+                uint16_t Iset = qRound(ui->dISet->value() * 10);
+                value[1] = Iset;
+                value[3] = v.toInt(&result);
+                if(result == false || value[3]<0 || value[3] >100){
+                    myHelper::ShowMessageBoxError(tr("风扇PWM波值设置异常"),tr("错误"));
+                }else{
+                    doCommand(value, 1);
+                }
+            }
+        }else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE){
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置风扇PWM波值(0-100)"), ok);
+            if (ok) {
+                bool result;
+                int temp;
+                temp = v.toInt(&result);
+                if(result == false || temp<0 || temp >100){
+                    myHelper::ShowMessageBoxError(tr("风扇PWM波值设置异常"),tr("错误"));
+                }else{
+                    fanStatus.status = 0x55;
+                    fanStatus.pwmValue = (uint8_t)temp;
+                }
+            }
+        }
+    } else if (act->objectName() == "fan_off") {      
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE){
+            if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+                uint16_t value[4] = {0x0000, 0, 0x44, 0};
+                uint16_t Iset = qRound(ui->dISet->value() * 10);
+                value[1] = Iset;
                 doCommand(value, 1);
             }
-
+        }else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE){
+            fanStatus.status = 0x44;
         }
-    } else if (act->objectName() == "fan_off") {
-        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
-            uint16_t value[4] = {0x0000, 0, 0x44, 0};
-            uint16_t Iset = qRound(ui->dISet->value() * 10);
-            value[1] = Iset;
-            doCommand(value, 1);
+    }else if (act->objectName() == "fan_noAction") {
+        if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE){
+            fanStatus.status = 0x00;
         }
-    } else if (act->objectName() == "BalanceAuto") {
+    }else if (act->objectName() == "BalanceAuto") {
         uint16_t value[4] = {0, 0, 0, 0};
         doCommandV2_0(value, 0xAA, 0, 0xD1);
     } else if (act->objectName() == "BalanceStop") {
