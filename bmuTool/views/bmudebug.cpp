@@ -2098,34 +2098,55 @@ void bmuDebug::pushButton_clicked() {
     }
     else if (btn->objectName() == "AdjUcell")
     {
-        bool ok;
-        QString v = myHelper::showInputBox(tr("设置标准电压值"), ok);
-        if (ok)
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
         {
-            uint16_t cmd = v.toDouble(&ok) * 1000;
+
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置标准电压值V"), ok);
             if (ok)
             {
-                uint16_t value[4] = {0xAA55, cmd, 0, 0};
-                doCommandV2_0(value, 0xB2, 0);
+                uint16_t cmd = v.toDouble(&ok) * 1000;
+                if (ok)
+                {
+                    uint16_t value[4] = {0xAA55, cmd, 0, 0};
+                    doCommandV2_0(value, 0xB2, 1);
+                }
             }
         }
     }
     else if (btn->objectName() == "AdjTcell")
     {
-        bool ok;
-        QString v = myHelper::showInputBox(tr("设置标准温度值"), ok);
-        if (ok) {
-            uint16_t cmd = v.toInt(&ok) + 40;
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置标准温度值℃"), ok);
             if (ok) {
-                uint16_t value[4] = {0xAA55, (uint16_t)(cmd << 8), 0, 0};
-                doCommandV2_0(value, 0xB3, 0);
+                uint16_t cmd = v.toDouble(&ok)*10 + 500;
+                if (ok) {
+                    uint16_t value[4] = {0xAA55, cmd, 0, 0};
+                    doCommandV2_0(value, 0xB3, 1);
+                }
             }
         }
     }
     else if (btn->objectName() == "setBalance")
     {
-        uint16_t value[4] = {(uint16_t)(ui->dSetBanlanceU->value() * 1000), (uint16_t)(ui->dSetBanlanceUdiff->value()), (uint16_t)(ui->dSetBanlanceT->value()), 0};
-        doCommandV2_0(value, 0xB1, 0);
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            uint16_t value[4] = {(uint16_t)(ui->dSetBanlanceU->value() * 1000), (uint16_t)(ui->dSetBanlanceUdiff->value()), (uint16_t)(ui->dSetBanlanceT->value()), 0};
+            doCommandV2_0(value, 0xB1, 0);
+        }
     }
     else if (btn->objectName() == "setAddr")
     {
