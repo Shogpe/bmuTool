@@ -1,0 +1,374 @@
+#include "ui_frmbalancebox_WM.h"
+#include "frmbalancebox_WM.h"
+//#include "iconhelper.h"
+#include "myhelper.h"
+
+//判断值范围
+#define CHECK(v, l, h, msg)                                                   \
+    if (!(v > l && v <= h)) {                                                 \
+        myHelper::ShowMessageBoxError(QString(msg) + tr("参数不合法！请检查。")); \
+        return;                                                               \
+    }
+
+frmBalanceBox_WM::frmBalanceBox_WM(QWidget *parent) : QDialog(parent), ui(new Ui::frmBalanceBox_WM) {
+    ui->setupUi(this);
+    this->initStyle();
+    //    myHelper::moveFormToCenter(this);
+}
+
+frmBalanceBox_WM::~frmBalanceBox_WM() { delete ui; }
+enum BALANCE_MODE {
+    BALANCE_STOP = 0x0,
+    BALANCE_FORCE = 0x55,
+    BALANCE_MANUAL = 0x88,
+    BALANCE_AUTO = 0xAA,
+};
+void frmBalanceBox_WM::initStyle() {
+    this->setWindowTitle(tr("均衡控制"));
+    loadValue();
+    //设置窗体标题栏隐藏
+    //    this->setWindowFlags(Qt::FramelessWindowHint | Qt::WindowSystemMenuHint | Qt::WindowMinimizeButtonHint);
+    this->setWindowFlags(Qt::WindowCloseButtonHint);
+    //设置图形字体
+    //    IconHelper::Instance()->setIcon(ui->lab_Ico, QChar(0xf015));
+    //    IconHelper::Instance()->setIcon(ui->btnMenu_Close, QChar(0xf00d));
+    //    //关联关闭按钮
+    //    connect(ui->btnMenu_Close, SIGNAL(clicked()), this, SLOT(close()));
+    //    connect(ui->btnManually, SIGNAL(clicked()), this, SLOT(close()));
+    //    connect(ui->btnForce, SIGNAL(clicked()), this, SLOT(close()));
+    ui->cbMode->addItem(tr("停止均衡"), BALANCE_STOP);
+    ui->cbMode->addItem(tr("强制均衡"), BALANCE_FORCE);
+    ui->cbMode->addItem(tr("自动均衡"), BALANCE_AUTO);
+    ui->cbMode->addItem(tr("手动均衡"), BALANCE_MANUAL);
+    ui->cbMode->addItem(tr("轮询均衡"), 0xFF);
+
+    ui->gManual->hide();
+    ui->gForce->hide();
+    ui->gAuto->hide();
+    ui->gManual_Loop->hide();
+
+    connect(ui->cbMode, &QComboBox::currentTextChanged, this, [=]() {
+        curMode = ui->cbMode->currentData().toUInt();
+        switch (curMode) {
+            case BALANCE_FORCE:
+                ui->gManual->hide();
+                ui->gAuto->hide();
+                ui->gForce->show();
+                ui->gManual_Loop->hide();
+                break;
+            case BALANCE_MANUAL:
+                ui->gManual->show();
+                ui->gAuto->hide();
+                ui->gForce->hide();
+                ui->gManual_Loop->hide();
+                break;
+            case BALANCE_AUTO:
+                ui->gAuto->show();
+                ui->gManual->hide();
+                ui->gForce->hide();
+                ui->gManual_Loop->hide();
+                break;
+            case 0xFF:
+                ui->gAuto->hide();
+                ui->gManual->hide();
+                ui->gForce->hide();
+                ui->gManual_Loop->show();
+                m_timer = new QTimer(this);
+                connect(m_timer, &QTimer::timeout, this, &frmBalanceBox_WM::timerUpdate);
+                break;
+            default:
+                ui->gAuto->hide();
+                ui->gManual->hide();
+                ui->gForce->hide();
+                ui->gManual_Loop->hide();
+                break;
+        }
+        this->adjustSize();
+//        ui->horizontalLayout->setSizeConstraint(QLayout::SetFixedSize);
+    });
+}
+void frmBalanceBox_WM::saveValue() {
+    QSettings *settings = new QSettings("config.ini", QSettings::IniFormat);
+    settings->value("balance/BMUID", "1").toInt();
+    settings->setValue("balance/BMUID1", ui->BmuID1->value());
+    settings->setValue("balance/cellId", ui->CellID->value());
+    settings->setValue("balance/chg", ui->cbDirection->currentIndex());
+    settings->setValue("balance/Icell", ui->doubleI->value());
+    settings->setValue("balance/delay", ui->time->value());
+
+    settings->setValue("balance/BMUID2", ui->BMUID2->value());
+    settings->setValue("balance/Ucell", ui->targetU->value());
+
+    settings->setValue("balance/BMU_ID_loop", ui->BmuID_Loop->value());
+    settings->setValue("balance/BMU_loop_Interval", ui->le_loopInterval->text());
+    settings->setValue("balance/BMU_loop_chls", loop_ch_List);
+    settings->setValue("balance/BMU_loop_Charge", ui->cbDirection_loop->currentIndex());
+    settings->setValue("balance/BMU_loop_ISet", ui->cb_curLoop->value());
+    settings->setValue("balance/BMU_loop_time", ui->cbtime_loop->value());
+    settings->setValue("balance/BMU_loop_Cnt", ui->Sb_LoopCount->value());
+
+
+    delete settings;
+}
+void frmBalanceBox_WM::loadValue() {
+    QSettings *settings = new QSettings("config.ini", QSettings::IniFormat);
+    ui->BmuID1->setValue(settings->value("balance/BMUID1", "0").toInt());
+    ui->CellID->setValue(settings->value("balance/cellId", "0").toInt());
+    ui->cbDirection->setCurrentIndex(settings->value("balance/chg", "1").toInt());
+    ui->doubleI->setValue(settings->value("balance/Icell", "2").toDouble());
+    ui->time->setValue(settings->value("balance/delay", "10").toInt());
+
+    ui->BMUID2->setValue(settings->value("balance/BMUID2", "0").toInt());
+    ui->targetU->setValue(settings->value("balance/Ucell", "3.3").toDouble());
+
+    ui->BmuID_Loop->setValue(settings->value("balance/BMU_ID_loop","1").toInt());
+    ui->le_loopInterval->setText(settings->value("balance/BMU_loop_Interval","100").toString());
+    ui->cbDirection_loop->setCurrentIndex(settings->value("balance/BMU_loop_Charge","1").toInt());
+    ui->cb_curLoop->setValue(settings->value("balance/BMU_loop_ISet","2").toInt());
+    ui->cbtime_loop->setValue(settings->value("balance/BMU_loop_time","2000").toInt());
+    ui->Sb_LoopCount->setValue(settings->value("balance/BMU_loop_Cnt","1").toInt());
+
+    loop_ch_List.clear();
+    this->loop_ch_List = settings->value("balance/BMU_loop_chls").toList();
+    QList<QCheckBox*> cblist = ui->groupBox_loopChl->findChildren<QCheckBox *>();
+    foreach (QCheckBox *item, cblist)
+    {
+        item->setCheckState(Qt::Unchecked);
+        if(loop_ch_List.contains(item->text()))
+        {
+            item->setCheckState(Qt::Checked);
+        }
+    }
+
+    delete settings;
+}
+void frmBalanceBox_WM::on_btnManually_clicked() {
+    uint16_t val[4] = {0};
+    CHECK(ui->BmuID1->value(), 0, 60, tr("BMU序号"));
+    CHECK(ui->CellID->value(), 0, 64, tr("包序号"));
+    val[0] = ((((uint16_t)curMode)<<8)&0xFF00)               |             // Byte[0]:均衡模式
+             (((uint16_t)(ui->BmuID1->value()-1))&0x00FF)    ;             // Byte[1]:bmu id
+
+    val[1] = (((uint16_t)(ui->CellID->value()-1)<<8)&0xFF00) |             // Byte[2]:均衡通道
+             (((uint16_t)(ui->cbDirection->currentIndex() + 1)) & 0x00FF); // Byte[3]:均衡方向 0x01充电 0x02放电
+
+    val[2] = ((((uint16_t)ui->doubleI->value())<<8) & 0xFF00)|             // Byte[4]:均衡电流A
+             (((uint16_t)ui->time->value()) & 0x00FF)        ;             // Byte[5]:均衡时间s
+
+    val[3] = 0;
+
+    Value.clear();
+    Value.append(reinterpret_cast<char *>(&val), sizeof(val));
+    this->saveValue();
+    emit valueChange(Value);
+}
+bool frmBalanceBox_WM::setMode(uint8_t mode) {
+    ui->cbMode->blockSignals(true);
+    curMode = mode;
+    switch (curMode) {
+        case BALANCE_FORCE:
+            ui->cbMode->setCurrentIndex(1);
+            ui->gForce->show();
+            break;
+        case BALANCE_AUTO:
+            ui->cbMode->setCurrentIndex(2);
+            ui->gAuto->show();
+            break;
+        case BALANCE_MANUAL:
+            ui->cbMode->setCurrentIndex(3);
+            ui->gManual->show();
+            break;
+        default:
+            curMode = 0;
+            ui->cbMode->setCurrentIndex(0);
+            break;
+    }
+    ui->cbMode->blockSignals(false);
+    return true;
+}
+void frmBalanceBox_WM::on_btnForce_clicked() {
+    uint16_t val[4] = {0};
+    val[0] = 0x1200;
+    CHECK(ui->BMUID2->value(), 0, 60, tr("BMU序号"));
+    val[1] = (0x55 << 8) | (((uint16_t)ui->BMUID2->value() - 1) & 0xFF);
+    val[2] = ui->targetU->value() * 10000;
+    val[3] = 0;
+    Value.clear();
+    Value.append(reinterpret_cast<char *>(&val), sizeof(val));
+    this->saveValue();
+    emit valueChange(Value);
+}
+
+void frmBalanceBox_WM::on_btnMode_clicked() {
+    Value.clear();
+    this->saveValue();
+
+    m_timer->stop();
+//    ui->btnManually_loop->setStyleSheet("background-color:rgb(255, 255, 255)");
+//    ui->btnManually_loop->setEnabled(true);
+    ui->gManual_Loop->setEnabled(true);
+    btn_AlternateLoop_clickFlag = false;
+
+    emit valueChange(Value);
+}
+#define V_SAVE(WIDGET)   QSettings("config.ini", QSettings::IniFormat).setValue("balance/" + WIDGET->objectName(), WIDGET->value());
+#define V_LOAD(WIDGET)   WIDGET->setValue(QSettings("config.ini", QSettings::IniFormat).Value("balance/" + WIDGET->objectName()));
+#define CHK_SAVE(WIDGET) QSettings("config.ini", QSettings::IniFormat).setValue("balance/" + WIDGET->objectName(), WIDGET->isChecked());
+#define CHK_LOAD(WIDGET) WIDGET->setChecked(QSettings("config.ini", QSettings::IniFormat).Value("balance/" + WIDGET->objectName()));
+#define AUTO_CHK(i)                                                                                                                                           \
+    CHK_SAVE(ui->auto_##i);                                                                                                                                   \
+    if (ui->auto_##i->isChecked()) {                                                                                                                          \
+        uint16_t val[4] = {0};                                                                                                                                \
+        val[0] = 0x1200;                                                                                                                                      \
+        CHECK(ui->chgUID_##i->value(), -1, 60, tr("BMU序号"));                                                                                                \
+        CHECK(ui->chgCID_##i->value(), 0, 16, tr("BMU序号"));                                                                                                 \
+        CHECK(ui->dischgUID_##i->value(), -1, 60, tr("BMU序号"));                                                                                             \
+        CHECK(ui->dischgCID_##i->value(), 0, 16, tr("BMU序号"));                                                                                              \
+        uint16_t uid_chg = ui->chgUID_##i->value();                                                                                                           \
+        uint16_t uid_dischg = ui->dischgUID_##i->value();                                                                                                     \
+        val[1] = (BALANCE_AUTO << 8) | ((uid_chg - 1) & 0xFF);                                                                                                \
+        val[2] =                                                                                                                                              \
+            (((uid_dischg - 1) & 0xFF) << 8) | ((((uint16_t)ui->chgCID_##i->value() - 1) & 0xF) << 4) | ((((uint16_t)ui->dischgCID_##i->value() - 1) & 0xF)); \
+        val[3] = (((uint16_t)(ui->setI_##i->value()) & 0xFF) << 8) | (((uint16_t)ui->setTime_##i->value() & 0xFF));                                           \
+        Value.clear();                                                                                                                                        \
+        Value.append(reinterpret_cast<char *>(&val), sizeof(val));                                                                                            \
+        V_SAVE(ui->chgUID_##i);                                                                                                                               \
+        V_SAVE(ui->chgCID_##i);                                                                                                                               \
+        V_SAVE(ui->dischgUID_##i);                                                                                                                            \
+        V_SAVE(ui->dischgCID_##i);                                                                                                                            \
+        V_SAVE(ui->setI_##i);                                                                                                                                 \
+        V_SAVE(ui->setTime_##i);                                                                                                                              \
+        emit valueChange(Value);                                                                                                                              \
+    }
+void frmBalanceBox_WM::on_btnAuto_clicked() {
+    AUTO_CHK(1);
+    AUTO_CHK(2);
+    AUTO_CHK(3);
+    AUTO_CHK(4);
+    AUTO_CHK(5);
+}
+
+void frmBalanceBox_WM::on_btnManually_loop_clicked()
+{
+
+    bool ok;
+    int time_interval = 0;
+
+    loop_ch_List.clear();
+
+    QList<QCheckBox*> cblist = ui->groupBox_loopChl->findChildren<QCheckBox *>();
+    foreach (QCheckBox *item, cblist)
+    {
+        if(item->checkState() == Qt::Checked)
+        {
+            loop_ch_List<< item->text().toInt();           
+        }
+    }
+
+    loop_send_list.clear();
+    foreach (QCheckBox* var, cblist) {
+        if(var->checkState() == Qt::Checked)
+        {
+            loop_send_list.append(var->text().toInt());
+            if(btn_AlternateLoop_clickFlag)
+            {
+                loop_send_list.append(var->text().toInt());
+            }
+        }
+    }
+    std::sort(loop_send_list.begin(),loop_send_list.end());
+
+
+    QList<int>loopListTemp;
+    loopListTemp.clear();
+    loopListTemp.append(loop_send_list);
+    if(ui->Sb_LoopCount->value()>1)
+    {
+        for (int i = 0; i < (ui->Sb_LoopCount->value()-1); ++i)
+        {
+
+            loop_send_list.append(loopListTemp);
+        }
+    }
+    else if(ui->Sb_LoopCount->value() == 0)
+    {
+        myHelper::ShowMessageBoxError(tr("轮询次数不能为0"),tr("轮询次数错误"));
+        return;
+    }
+
+    qInfo()<<"待发送通道号"<<loop_send_list;
+
+    if(loop_ch_List.count() == 0)
+    {
+        myHelper::ShowMessageBoxError(tr("通道数不能为0"),tr("通道选择错误"));
+        return;
+    }   
+
+    time_interval = ui->le_loopInterval->text().toInt(&ok,10);
+    if(ok)
+    {
+        m_timer->setInterval(time_interval);
+        this->saveValue();
+        m_timer->start();
+
+//        ui->btnManually_loop->setStyleSheet("background-color:rgb(240, 135, 132)");
+//        ui->btnManually_loop->setEnabled(false);
+        ui->gManual_Loop->setEnabled(false);
+        this->timerUpdate();
+    }
+    else
+    {
+        myHelper::ShowMessageBoxQuesion(tr("轮询间隔时间设置错误"));
+    }
+}
+
+void frmBalanceBox_WM::timerUpdate()
+{
+    uint16_t val[4] = {0};
+    uint8_t clleID = loop_send_list.takeFirst();
+
+    CHECK(ui->BmuID_Loop->value(), 0, 60, tr("BMU序号"));
+
+    val[0] = 0x1200;
+    val[1] = (0x88 << 8) | (((uint16_t)ui->BmuID_Loop->value() - 1) & 0xFF);
+    val[2] = ((((uint16_t)clleID - 1) & 0xFF) << 8) | (((uint16_t)(ui->cbDirection_loop->currentIndex() + 1) & 0xFF));
+    val[3] = (((uint16_t)(ui->cb_curLoop->value()) & 0xFF) << 8) | (((uint16_t)ui->cbtime_loop->value() & 0xFF));
+    Value.clear();
+    Value.append(reinterpret_cast<char *>(&val), sizeof(val));
+    this->saveValue();
+
+    qInfo()<<tr("通道%1开始%2").arg(clleID).arg((ui->cbDirection_loop->currentIndex() == 0)?("放电"):("充电"));
+    emit valueChange(Value);
+
+    if(btn_AlternateLoop_clickFlag)
+    {
+
+        if(ui->cbDirection_loop->currentIndex() == 0)
+        {
+            ui->cbDirection_loop->setCurrentIndex(1);// 充电
+        }
+        else
+        {
+            ui->cbDirection_loop->setCurrentIndex(0);// 放电
+        }
+    }
+
+    if(loop_send_list.count() == 0)
+    {
+        m_timer->stop();
+
+//        ui->btnManually_loop->setStyleSheet(ui->btnAuto->styleSheet());
+//        ui->btnManually_loop->setEnabled(true);
+        ui->gManual_Loop->setEnabled(true);
+        btn_AlternateLoop_clickFlag = false;
+    }
+}
+
+
+
+void frmBalanceBox_WM::on_btnManually_AlternateLoop_clicked()
+{
+    btn_AlternateLoop_clickFlag = true;
+    emit ui->btnManually_loop->click();
+}
+

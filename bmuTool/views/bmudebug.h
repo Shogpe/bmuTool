@@ -6,6 +6,7 @@
 #include <QThread>
 #include <QTimer>
 #include <QWidget>
+#include <frmBalanceBox_WM.h>
 #include <frmsavelog.h>
 #include "drivers/ECan/ECanClass.h"
 #include "frmbalancebox/frmbalancebox.h"
@@ -111,7 +112,8 @@ class bmuDebug : public QWidget {
     BMU_DATA_T m_bmu_data;    
     void uiUpdate();
     void doCommand(uint16_t v[4], int ptp);
-    void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp = 1, uint8_t pf = 0xD0);
+    void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp, uint8_t pf);
+    void doCommandV2_0(uint16_t value[4],int ptp, uint8_t pf);
     int get_all_addr();
     QString sendGetVersionAsk(uint8_t addr);
     bool sendBarCodeAsk(uint8_t addr);   
@@ -125,7 +127,8 @@ private:
     CanReadThread *m_thread;
     int can_proto_ver = PRO_ACTIVE_AND_PASSIVE;
     QTimer *m_timer;
-    frmBalanceBox *inputBalance;
+    frmBalanceBox *inputBalance;      // 主动与被动协议的主动均衡对象
+    frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
     LocalIDSetForm localIDSetForm;
     frmSaveLog savelog;
     SingleBmuModel *bmuModel;

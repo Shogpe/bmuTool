@@ -110,6 +110,16 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
         doCommand(value, 0);
     });
 
+    inputBalance_WM = new frmBalanceBox_WM();
+    connect(inputBalance_WM, &frmBalanceBox_WM::valueChange, this, [this](QByteArray b) {
+        qDebug() << inputBalance_WM->getMode() << b.toHex();
+        uint16_t value[4] = {0, 0, 0, 0};
+        if (b.size() > 0) {
+            memcpy(value, b.data(), sizeof(value));
+        }
+        doCommandV2_0(value,0,0xD1);
+    });
+
     connect(&localIDSetForm, &LocalIDSetForm::valueChange, this, [this](QByteArray b) {
         //qDebug() << inputBalance->getMode() << b.toHex();
         uint16_t value[4] = {0x2206, 0, 0, 0};
@@ -129,9 +139,18 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 QMenu myMenu;
                 myMenu.addAction(tr("修改"), this, [=]() {
                     int mode = this->m_bmu_data.BalanceMode;
-                    inputBalance->setMode(mode);
-                    inputBalance->open();
-                    inputBalance->activateWindow();
+                    if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+                    {
+                        inputBalance->setMode(mode);
+                        inputBalance->open();
+                        inputBalance->activateWindow();
+                    }
+                    else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+                    {
+                        inputBalance_WM->setMode(mode);
+                        inputBalance_WM->open();
+                        inputBalance_WM->activateWindow();
+                    }
                 });
                 // Show context menu at handling position
                 myMenu.exec(globalPos);
@@ -516,7 +535,7 @@ void bmuDebug::uiChange() {
     can_proto_ver = ui->cbProtoVer->currentIndex();
     ui->sn->setText("");
     if (can_proto_ver == PRO_ACTIVE_AND_PASSIVE) {
-        ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
+        //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
         ui->gInfo->setTitle(tr("均衡信息"));
         ui->info->setText(tr("↓右键修改模式"));
 
@@ -539,10 +558,13 @@ void bmuDebug::uiChange() {
         ui->tabWidget->setTabVisible(1,true);
 
     } else if (can_proto_ver == PRO_WATER_AND_MERGE) {
-        ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
-        ui->gInfo->setTitle(tr("其他信息"));
+        //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
+        //ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
+
+        //ui->gInfo->setTitle(tr("其他信息"));
+        ui->info->setText(tr("↓右键修改模式"));
         ui->errStatus->setStyleSheet("QLabel { color : red; }");
-        ui->info->setText("");
+        //ui->info->setText("");
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
         allList.append(ui->gInfo->findChildren<QWidget*>());
@@ -728,6 +750,41 @@ void bmuDebug::doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp, uint8_t pf
         ui->com->setStyleSheet(red_Style);
     }
     //    m_mutex.unlock();
+}
+
+void bmuDebug::doCommandV2_0(uint16_t value[], int ptp, uint8_t pf)
+{
+    uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
+    can_message_t msg;
+    if (ptp) {
+        msg.id = 0x18D0F100 | bmu_id | ((uint32_t)pf << 16);
+    } else {
+        msg.id = 0x18D0F1FF | ((uint32_t)pf << 16);
+    }
+    msg.dlc = 8;
+    msg.RTR = 0;
+    msg.IDE = 1;
+    memset(msg.data, 0, msg.dlc);
+
+   // 由于CAN协议支持的是浮点型字节顺序
+    // 当数据位字节型数据时需要调换字节顺序
+    msg.data[0] = value[0] >> 8;
+    msg.data[1] = value[0] & 0xFF;
+
+    msg.data[2] = value[1] >> 8;
+    msg.data[3] = value[1] & 0xFF;
+
+    msg.data[4] = value[2] >> 8;
+    msg.data[5] = value[2] & 0xFF;
+
+    msg.data[6] = value[3] >> 8;
+    msg.data[7] = value[3] & 0xFF;
+
+    if (m_can->Write(msg) == STATUS_OK) {
+        ui->com->setStyleSheet(green_Style);
+    } else {
+        ui->com->setStyleSheet(red_Style);
+    }
 }
 
 enum BALANCE_MODE {
