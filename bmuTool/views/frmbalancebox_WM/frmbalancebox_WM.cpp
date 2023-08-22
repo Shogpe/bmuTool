@@ -233,25 +233,50 @@ bool frmBalanceBox_WM::setMode(uint8_t mode) {
     return true;
 }
 void frmBalanceBox_WM::on_btnForce_clicked() {
+
+    // 强制均衡协议有异议，无论是液冷还是并充都暂时不处理
+    return;
     uint16_t val[4] = {0};
-    val[0] = 0x1200;
-    CHECK(ui->BMUID2->value(), 0, 60, tr("BMU序号"));
-    val[1] = (0x55 << 8) | (((uint16_t)ui->BMUID2->value() - 1) & 0xFF);
-    val[2] = ui->targetU->value() * 10000;
-    val[3] = 0;
+
+    if(m_board == BalanceBoard::WaterCold)
+    {
+//        CHECK(ui->BMUID2->value(), 0, 60, tr("BMU序号"));
+//        CHECK(ui->CellID_2->value(),0,64,tr("BMU通道号"));
+//        val[0] = 0x1200;
+
+//        val[1] = (0x55 << 8) | (((uint16_t)ui->BMUID2->value() - 1) & 0xFF);
+//        val[2] = ui->targetU->value() * 10000;
+//        val[3] = 0;
+
+//        val[0] = ((((uint16_t)curMode)<<8)&0xFF00)               |             // Byte[0]:均衡模式
+//                 (((uint16_t)(ui->BMUID2->value()-1))&0x00FF)    ;             // Byte[1]:bmu id
+
+//        val[1] = (((uint16_t)(ui->CellID_2->value()-1)<<8)&0xFF00) |             // Byte[2]:均衡通道
+//                 (((uint16_t)(ui->cbDirection->currentIndex() + 1)) & 0x00FF); // Byte[3]:均衡方向 0x01充电 0x02放电
+
+//        val[2] = ((((uint16_t)ui->doubleI->value())<<8) & 0xFF00)|             // Byte[4]:均衡电流A
+//                 (((uint16_t)ui->time->value()) & 0x00FF)        ;             // Byte[5]:均衡时间s
+
+//        val[3] = 0;
+
+    }
+    else if(m_board == BalanceBoard::MergeCharge)
+    {
+
+    }
+
     Value.clear();
     Value.append(reinterpret_cast<char *>(&val), sizeof(val));
     this->saveValue();
     emit valueChange(Value);
 }
 
+// 停止均衡
 void frmBalanceBox_WM::on_btnMode_clicked() {
+
     Value.clear();
     this->saveValue();
-
     m_timer->stop();
-//    ui->btnManually_loop->setStyleSheet("background-color:rgb(255, 255, 255)");
-//    ui->btnManually_loop->setEnabled(true);
     ui->gManual_Loop->setEnabled(true);
     btn_AlternateLoop_clickFlag = false;
 
@@ -294,6 +319,7 @@ void frmBalanceBox_WM::on_btnAuto_clicked() {
     AUTO_CHK(5);
 }
 
+// 轮询均衡
 void frmBalanceBox_WM::on_btnManually_loop_clicked()
 {
 
@@ -410,8 +436,7 @@ void frmBalanceBox_WM::timerUpdate()
     }
 }
 
-
-
+// 交替轮询 针对每个通道充放电状态交替均衡
 void frmBalanceBox_WM::on_btnManually_AlternateLoop_clicked()
 {
     btn_AlternateLoop_clickFlag = true;
