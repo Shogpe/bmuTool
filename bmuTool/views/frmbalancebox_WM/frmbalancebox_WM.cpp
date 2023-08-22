@@ -83,8 +83,8 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gManual_Loop->hide();
                 break;
         }
-        this->adjustSize();
-//        ui->horizontalLayout->setSizeConstraint(QLayout::SetFixedSize);
+        //this->adjustSize();
+//       ui->horizontalLayout->setSizeConstraint(QLayout::SetFixedSize);
     });
 }
 void frmBalanceBox_WM::saveValue() {
@@ -109,6 +109,24 @@ void frmBalanceBox_WM::saveValue() {
 
 
     delete settings;
+}
+
+void frmBalanceBox_WM::open()
+{
+    if(m_board == BalanceBoard::WaterCold)
+    {
+        ui->splitter_2->hide();
+        ui->label->show();
+        ui->CellID->show();
+    }
+    else if(m_board == BalanceBoard::MergeCharge)
+    {
+        ui->splitter_2->show();
+        ui->label->hide();
+        ui->CellID->hide();
+    }
+    QDialog::open();
+    this->layout()->setSizeConstraint(QLayout::SetFixedSize);
 }
 void frmBalanceBox_WM::loadValue() {
     QSettings *settings = new QSettings("config.ini", QSettings::IniFormat);
@@ -144,18 +162,46 @@ void frmBalanceBox_WM::loadValue() {
 }
 void frmBalanceBox_WM::on_btnManually_clicked() {
     uint16_t val[4] = {0};
-    CHECK(ui->BmuID1->value(), 0, 60, tr("BMU序号"));
-    CHECK(ui->CellID->value(), 0, 64, tr("包序号"));
-    val[0] = ((((uint16_t)curMode)<<8)&0xFF00)               |             // Byte[0]:均衡模式
-             (((uint16_t)(ui->BmuID1->value()-1))&0x00FF)    ;             // Byte[1]:bmu id
+    if(m_board == BalanceBoard::WaterCold)
+    {
+        CHECK(ui->BmuID1->value(), 0, 60, tr("BMU序号"));
+        CHECK(ui->CellID->value(), 0, 64, tr("包序号"));
+        val[0] = ((((uint16_t)curMode)<<8)&0xFF00)               |             // Byte[0]:均衡模式
+                 (((uint16_t)(ui->BmuID1->value()-1))&0x00FF)    ;             // Byte[1]:bmu id
 
-    val[1] = (((uint16_t)(ui->CellID->value()-1)<<8)&0xFF00) |             // Byte[2]:均衡通道
-             (((uint16_t)(ui->cbDirection->currentIndex() + 1)) & 0x00FF); // Byte[3]:均衡方向 0x01充电 0x02放电
+        val[1] = (((uint16_t)(ui->CellID->value()-1)<<8)&0xFF00) |             // Byte[2]:均衡通道
+                 (((uint16_t)(ui->cbDirection->currentIndex() + 1)) & 0x00FF); // Byte[3]:均衡方向 0x01充电 0x02放电
 
-    val[2] = ((((uint16_t)ui->doubleI->value())<<8) & 0xFF00)|             // Byte[4]:均衡电流A
-             (((uint16_t)ui->time->value()) & 0x00FF)        ;             // Byte[5]:均衡时间s
+        val[2] = ((((uint16_t)ui->doubleI->value())<<8) & 0xFF00)|             // Byte[4]:均衡电流A
+                 (((uint16_t)ui->time->value()) & 0x00FF)        ;             // Byte[5]:均衡时间s
 
-    val[3] = 0;
+        val[3] = 0;
+
+    }
+    else if(m_board == BalanceBoard::MergeCharge)
+    {
+        uint16_t chl = 0;
+        QList<QCheckBox*> cblist = ui->gb_Manual_Channel->findChildren<QCheckBox *>();
+        foreach (QCheckBox *item, cblist)
+        {
+            if(item->checkState() == Qt::Checked)
+            {
+                chl |= (1 << (item->text().toInt()-1));
+            }
+        }
+
+        CHECK(ui->BmuID1->value(), 0, 60, tr("BMU序号"));
+        val[0] = ((((uint16_t)curMode)<<8)&0xFF00)               |                   // Byte[0]:均衡模式
+                 (((uint16_t)(ui->BmuID1->value()-1))&0x00FF)    ;                   // Byte[1]:bmu id
+
+        val[1] = chl;                                                                // Byte[2][3]:均衡通道
+
+        val[2] = ((((uint16_t)(ui->cbDirection->currentIndex() + 1))<<8) & 0xFF00) | // Byte[4]:均衡方向 0x01充电 0x02放电
+                 (((uint16_t)ui->doubleI->value()) & 0x00FF);                        // Byte[5]:均衡电流A
+
+        val[3] = ((((uint16_t)ui->time->value())<<8) & 0xFF00);                      // Byte[6]:均衡时间s
+
+    }
 
     Value.clear();
     Value.append(reinterpret_cast<char *>(&val), sizeof(val));
@@ -163,7 +209,7 @@ void frmBalanceBox_WM::on_btnManually_clicked() {
     emit valueChange(Value);
 }
 bool frmBalanceBox_WM::setMode(uint8_t mode) {
-    ui->cbMode->blockSignals(true);
+    //ui->cbMode->blockSignals(true);
     curMode = mode;
     switch (curMode) {
         case BALANCE_FORCE:
@@ -183,7 +229,7 @@ bool frmBalanceBox_WM::setMode(uint8_t mode) {
             ui->cbMode->setCurrentIndex(0);
             break;
     }
-    ui->cbMode->blockSignals(false);
+    //ui->cbMode->blockSignals(false);
     return true;
 }
 void frmBalanceBox_WM::on_btnForce_clicked() {

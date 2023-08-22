@@ -137,21 +137,38 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 QPoint globalPos = ui->BalSet->mapToGlobal(pos);
                 // Create menu and insert some actions
                 QMenu myMenu;
-                myMenu.addAction(tr("修改"), this, [=]() {
-                    int mode = this->m_bmu_data.BalanceMode;
-                    if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
-                    {
+
+                if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+                {
+                    myMenu.addAction(tr("修改"), this, [=]() {
+                        int mode = this->m_bmu_data.BalanceMode;
+
                         inputBalance->setMode(mode);
                         inputBalance->open();
                         inputBalance->activateWindow();
-                    }
-                    else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
-                    {
+                    });
+                }
+                else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+                {
+                    myMenu.addAction(tr("液冷板卡均衡"), this, [=]() {
+                        int mode = this->m_bmu_data.BalanceMode;
+
+                        inputBalance_WM->setWindowTitle(tr("液冷板卡均衡"));
+                        inputBalance_WM->m_board = BalanceBoard::WaterCold;
                         inputBalance_WM->setMode(mode);
                         inputBalance_WM->open();
                         inputBalance_WM->activateWindow();
-                    }
-                });
+                    });
+                    myMenu.addAction(tr("并充板卡均衡"), this, [=]() {
+                        int mode = this->m_bmu_data.BalanceMode;
+
+                        inputBalance_WM->setWindowTitle(tr("并充板卡均衡"));
+                        inputBalance_WM->m_board = BalanceBoard::MergeCharge;
+                        inputBalance_WM->setMode(mode);
+                        inputBalance_WM->open();
+                        inputBalance_WM->activateWindow();
+                    });
+                }
                 // Show context menu at handling position
                 myMenu.exec(globalPos);
             });

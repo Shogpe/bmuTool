@@ -3,6 +3,12 @@
 
 #include <QDialog>
 
+enum BalanceBoard
+{
+    WaterCold = 1,
+    MergeCharge,
+};
+
 namespace Ui {
 class frmBalanceBox_WM;
 }
@@ -19,7 +25,7 @@ class frmBalanceBox_WM : public QDialog {
     QByteArray getValue() const { return Value; }
     uint8_t getMode() const { return curMode; }
     bool setMode(uint8_t mode);
-
+    BalanceBoard m_board;
     private:
     QVariantList loop_ch_List;
     QList<int> loop_send_list;
@@ -49,10 +55,14 @@ signals:
     Ui::frmBalanceBox_WM *ui;
 
     void initStyle();  //初始化无边框窗体
-    uint8_t curMode;
+    uint8_t curMode;   
     QByteArray Value;
     void loadValue();
     void saveValue();
+
+    // QDialog interface
+public slots:
+    void open() override;
 };
 
 #endif  // FRMBALANCEBOX_H

@@ -41,11 +41,32 @@ public:
     QGroupBox *gManual;
     QVBoxLayout *verticalLayout_4;
     QVBoxLayout *verticalLayout;
+    QVBoxLayout *verticalLayout_7;
     QHBoxLayout *horizontalLayout_5;
     QLabel *label_3;
     QSpinBox *BmuID1;
     QLabel *label;
     QSpinBox *CellID;
+    QSplitter *splitter_2;
+    QLabel *label_20;
+    QGroupBox *gb_Manual_Channel;
+    QGridLayout *gridLayout_2;
+    QCheckBox *cb16_17;
+    QCheckBox *cb16_7;
+    QCheckBox *cb16_19;
+    QCheckBox *cb16_20;
+    QCheckBox *cb16_21;
+    QCheckBox *cb16_22;
+    QCheckBox *cb16_23;
+    QCheckBox *cb16_24;
+    QCheckBox *cb16_25;
+    QCheckBox *cb16_26;
+    QCheckBox *cb16_27;
+    QCheckBox *cb16_28;
+    QCheckBox *cb16_29;
+    QCheckBox *cb16_30;
+    QCheckBox *cb16_31;
+    QCheckBox *cb16_32;
     QHBoxLayout *horizontalLayout_6;
     QComboBox *cbDirection;
     QDoubleSpinBox *doubleI;
@@ -158,7 +179,7 @@ public:
         if (frmBalanceBox_WM->objectName().isEmpty())
             frmBalanceBox_WM->setObjectName(QString::fromUtf8("frmBalanceBox_WM"));
         frmBalanceBox_WM->setWindowModality(Qt::ApplicationModal);
-        frmBalanceBox_WM->resize(479, 864);
+        frmBalanceBox_WM->resize(481, 951);
         QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
@@ -167,7 +188,7 @@ public:
         horizontalLayout = new QHBoxLayout(frmBalanceBox_WM);
         horizontalLayout->setSpacing(0);
         horizontalLayout->setObjectName(QString::fromUtf8("horizontalLayout"));
-        horizontalLayout->setSizeConstraint(QLayout::SetFixedSize);
+        horizontalLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
         horizontalLayout->setContentsMargins(0, 0, 0, 0);
         groupBox = new QGroupBox(frmBalanceBox_WM);
         groupBox->setObjectName(QString::fromUtf8("groupBox"));
@@ -219,6 +240,8 @@ public:
         verticalLayout = new QVBoxLayout();
         verticalLayout->setObjectName(QString::fromUtf8("verticalLayout"));
         verticalLayout->setContentsMargins(9, -1, 9, -1);
+        verticalLayout_7 = new QVBoxLayout();
+        verticalLayout_7->setObjectName(QString::fromUtf8("verticalLayout_7"));
         horizontalLayout_5 = new QHBoxLayout();
         horizontalLayout_5->setObjectName(QString::fromUtf8("horizontalLayout_5"));
         label_3 = new QLabel(gManual);
@@ -251,7 +274,104 @@ public:
         horizontalLayout_5->addWidget(CellID);
 
 
-        verticalLayout->addLayout(horizontalLayout_5);
+        verticalLayout_7->addLayout(horizontalLayout_5);
+
+        splitter_2 = new QSplitter(gManual);
+        splitter_2->setObjectName(QString::fromUtf8("splitter_2"));
+        splitter_2->setOrientation(Qt::Horizontal);
+        label_20 = new QLabel(splitter_2);
+        label_20->setObjectName(QString::fromUtf8("label_20"));
+        splitter_2->addWidget(label_20);
+        gb_Manual_Channel = new QGroupBox(splitter_2);
+        gb_Manual_Channel->setObjectName(QString::fromUtf8("gb_Manual_Channel"));
+        gridLayout_2 = new QGridLayout(gb_Manual_Channel);
+        gridLayout_2->setObjectName(QString::fromUtf8("gridLayout_2"));
+        cb16_17 = new QCheckBox(gb_Manual_Channel);
+        cb16_17->setObjectName(QString::fromUtf8("cb16_17"));
+
+        gridLayout_2->addWidget(cb16_17, 1, 0, 1, 1);
+
+        cb16_7 = new QCheckBox(gb_Manual_Channel);
+        cb16_7->setObjectName(QString::fromUtf8("cb16_7"));
+
+        gridLayout_2->addWidget(cb16_7, 0, 5, 1, 1);
+
+        cb16_19 = new QCheckBox(gb_Manual_Channel);
+        cb16_19->setObjectName(QString::fromUtf8("cb16_19"));
+
+        gridLayout_2->addWidget(cb16_19, 0, 4, 1, 1);
+
+        cb16_20 = new QCheckBox(gb_Manual_Channel);
+        cb16_20->setObjectName(QString::fromUtf8("cb16_20"));
+
+        gridLayout_2->addWidget(cb16_20, 0, 0, 1, 1);
+
+        cb16_21 = new QCheckBox(gb_Manual_Channel);
+        cb16_21->setObjectName(QString::fromUtf8("cb16_21"));
+
+        gridLayout_2->addWidget(cb16_21, 1, 5, 1, 1);
+
+        cb16_22 = new QCheckBox(gb_Manual_Channel);
+        cb16_22->setObjectName(QString::fromUtf8("cb16_22"));
+
+        gridLayout_2->addWidget(cb16_22, 1, 6, 1, 1);
+
+        cb16_23 = new QCheckBox(gb_Manual_Channel);
+        cb16_23->setObjectName(QString::fromUtf8("cb16_23"));
+
+        gridLayout_2->addWidget(cb16_23, 1, 2, 1, 1);
+
+        cb16_24 = new QCheckBox(gb_Manual_Channel);
+        cb16_24->setObjectName(QString::fromUtf8("cb16_24"));
+
+        gridLayout_2->addWidget(cb16_24, 0, 3, 1, 1);
+
+        cb16_25 = new QCheckBox(gb_Manual_Channel);
+        cb16_25->setObjectName(QString::fromUtf8("cb16_25"));
+
+        gridLayout_2->addWidget(cb16_25, 1, 1, 1, 1);
+
+        cb16_26 = new QCheckBox(gb_Manual_Channel);
+        cb16_26->setObjectName(QString::fromUtf8("cb16_26"));
+
+        gridLayout_2->addWidget(cb16_26, 0, 6, 1, 1);
+
+        cb16_27 = new QCheckBox(gb_Manual_Channel);
+        cb16_27->setObjectName(QString::fromUtf8("cb16_27"));
+
+        gridLayout_2->addWidget(cb16_27, 1, 3, 1, 1);
+
+        cb16_28 = new QCheckBox(gb_Manual_Channel);
+        cb16_28->setObjectName(QString::fromUtf8("cb16_28"));
+
+        gridLayout_2->addWidget(cb16_28, 1, 7, 1, 1);
+
+        cb16_29 = new QCheckBox(gb_Manual_Channel);
+        cb16_29->setObjectName(QString::fromUtf8("cb16_29"));
+
+        gridLayout_2->addWidget(cb16_29, 0, 1, 1, 1);
+
+        cb16_30 = new QCheckBox(gb_Manual_Channel);
+        cb16_30->setObjectName(QString::fromUtf8("cb16_30"));
+
+        gridLayout_2->addWidget(cb16_30, 0, 7, 1, 1);
+
+        cb16_31 = new QCheckBox(gb_Manual_Channel);
+        cb16_31->setObjectName(QString::fromUtf8("cb16_31"));
+
+        gridLayout_2->addWidget(cb16_31, 0, 2, 1, 1);
+
+        cb16_32 = new QCheckBox(gb_Manual_Channel);
+        cb16_32->setObjectName(QString::fromUtf8("cb16_32"));
+
+        gridLayout_2->addWidget(cb16_32, 1, 4, 1, 1);
+
+        splitter_2->addWidget(gb_Manual_Channel);
+
+        verticalLayout_7->addWidget(splitter_2);
+
+
+        verticalLayout->addLayout(verticalLayout_7);
 
         horizontalLayout_6 = new QHBoxLayout();
         horizontalLayout_6->setObjectName(QString::fromUtf8("horizontalLayout_6"));
@@ -996,6 +1116,24 @@ public:
         gManual->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\346\211\213\345\212\250\345\235\207\350\241\241\345\217\202\346\225\260", nullptr));
         label_3->setText(QCoreApplication::translate("frmBalanceBox_WM", "BMU ID(\344\273\2161\345\274\200\345\247\213)", nullptr));
         label->setText(QCoreApplication::translate("frmBalanceBox_WM", "Cell ID(\344\273\2161\345\274\200\345\247\213)", nullptr));
+        label_20->setText(QCoreApplication::translate("frmBalanceBox_WM", "Channel:", nullptr));
+        gb_Manual_Channel->setTitle(QString());
+        cb16_17->setText(QCoreApplication::translate("frmBalanceBox_WM", "8", nullptr));
+        cb16_7->setText(QCoreApplication::translate("frmBalanceBox_WM", "11", nullptr));
+        cb16_19->setText(QCoreApplication::translate("frmBalanceBox_WM", "12", nullptr));
+        cb16_20->setText(QCoreApplication::translate("frmBalanceBox_WM", "16", nullptr));
+        cb16_21->setText(QCoreApplication::translate("frmBalanceBox_WM", "3", nullptr));
+        cb16_22->setText(QCoreApplication::translate("frmBalanceBox_WM", "2", nullptr));
+        cb16_23->setText(QCoreApplication::translate("frmBalanceBox_WM", "6", nullptr));
+        cb16_24->setText(QCoreApplication::translate("frmBalanceBox_WM", "13", nullptr));
+        cb16_25->setText(QCoreApplication::translate("frmBalanceBox_WM", "7", nullptr));
+        cb16_26->setText(QCoreApplication::translate("frmBalanceBox_WM", "10", nullptr));
+        cb16_27->setText(QCoreApplication::translate("frmBalanceBox_WM", "5", nullptr));
+        cb16_28->setText(QCoreApplication::translate("frmBalanceBox_WM", "1", nullptr));
+        cb16_29->setText(QCoreApplication::translate("frmBalanceBox_WM", "15", nullptr));
+        cb16_30->setText(QCoreApplication::translate("frmBalanceBox_WM", "9", nullptr));
+        cb16_31->setText(QCoreApplication::translate("frmBalanceBox_WM", "14", nullptr));
+        cb16_32->setText(QCoreApplication::translate("frmBalanceBox_WM", "4", nullptr));
         cbDirection->setItemText(0, QCoreApplication::translate("frmBalanceBox_WM", "\345\205\205\347\224\265", nullptr));
         cbDirection->setItemText(1, QCoreApplication::translate("frmBalanceBox_WM", "\346\224\276\347\224\265", nullptr));
 
