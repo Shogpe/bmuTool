@@ -40,7 +40,7 @@ void frmBalanceBox_WM::initStyle() {
     ui->cbMode->addItem(tr("强制均衡"), BALANCE_FORCE);
     ui->cbMode->addItem(tr("自动均衡"), BALANCE_AUTO);
     ui->cbMode->addItem(tr("手动均衡"), BALANCE_MANUAL);
-    ui->cbMode->addItem(tr("轮询均衡"), 0xFF);
+    //ui->cbMode->addItem(tr("轮询均衡"), 0xFF);//液冷与并充协议暂时不提供轮询均衡的功能
 
     ui->gManual->hide();
     ui->gForce->hide();
