@@ -264,9 +264,9 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     AdjlMenu->addAction(tr("电池包温度"), this, &bmuDebug::menuClicked);
     AdjlMenu->actions().constLast()->setObjectName("adj_PackTemp");
 
-    AdjlMenu->addAction(tr("24V母线电压"), this, &bmuDebug::menuClicked);
+    AdjlMenu->addAction(tr("原边母线均衡电压"), this, &bmuDebug::menuClicked);
     AdjlMenu->actions().constLast()->setObjectName("adj_24V_Volt");
-    AdjlMenu->addAction(tr("24V母线电流"), this, &bmuDebug::menuClicked);
+    AdjlMenu->addAction(tr("原边母线均衡电流"), this, &bmuDebug::menuClicked);
     AdjlMenu->actions().constLast()->setObjectName("adj_24V_I");
     QMenu* IAdj_24V_Menu = new QMenu(this);
     IAdj_24V_Menu->addAction(tr("零点"), this, &bmuDebug::menuClicked);
@@ -1906,7 +1906,7 @@ void bmuDebug::menuClicked() {
         if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()+tr("(广播)")) == QDialog::Accepted) {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
-                doCommandV2_0(value, 0xB4, 0);
+                doCommandV2_0(value, 0xB4, 0,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
                 uint16_t value[4] = {0x2308, 0xAA55, 0, 0};
                 doCommand(value, 1);
@@ -1916,7 +1916,7 @@ void bmuDebug::menuClicked() {
         if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()+tr("(广播)")) == QDialog::Accepted) {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
-                doCommandV2_0(value, 0xB6, 0);
+                doCommandV2_0(value, 0xB6, 0,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
                 uint16_t value[4] = {0x2309, 0xAA55, 0, 0};
                 doCommand(value, 1);
@@ -1926,7 +1926,7 @@ void bmuDebug::menuClicked() {
         if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()+tr("(广播)")) == QDialog::Accepted) {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
-                doCommandV2_0(value, 0xB5, 0);
+                doCommandV2_0(value, 0xB5, 0,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
                 uint16_t value[4] = {0x230A, 0xAA55, 0, 0};
                 doCommand(value, 1);
@@ -1941,7 +1941,7 @@ void bmuDebug::menuClicked() {
         } else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xC0, 1);
+            doCommandV2_0(value, 0xC0, 1,0xD0);
         }
 
     }else if (act->objectName() == "fan_on") {
@@ -2008,7 +2008,7 @@ void bmuDebug::menuClicked() {
         }
         else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xA2, 0);
+            doCommandV2_0(value, 0xA2, 0,0xD0);
         }
     }else if(act->objectName() == "wakeUp")
     {       
@@ -2020,7 +2020,7 @@ void bmuDebug::menuClicked() {
         else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0x55AA, 0, 0, 0};
-            doCommandV2_0(value, 0xA2, 0);
+            doCommandV2_0(value, 0xA2, 0,0xD0);
         }
     }else if(act->objectName() == "reboot")
     {       
@@ -2032,7 +2032,7 @@ void bmuDebug::menuClicked() {
         else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xA3, 0);
+            doCommandV2_0(value, 0xA3, 0,0xD0);
         }
     }else if(act->objectName() == "boma_locok")
     {
@@ -2044,7 +2044,7 @@ void bmuDebug::menuClicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0xEEAA, 0, 0, 0};
-            doCommandV2_0(value, 0xA6, 0);
+            doCommandV2_0(value, 0xA6, 0,0xD0);
         }
     }else if(act->objectName() == "boma_unlocok")
     {
@@ -2056,7 +2056,7 @@ void bmuDebug::menuClicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0xEE55, 0, 0, 0};
-            doCommandV2_0(value, 0xA6, 0);
+            doCommandV2_0(value, 0xA6, 0,0xD0);
         }
     }
     else if( act->objectName() == "adj_Ucell" )
@@ -2075,7 +2075,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {0xAA55, cmd, 0, 0};
-                    doCommandV2_0(value, 0xB2, 1);
+                    doCommandV2_0(value, 0xB2, 1,0xD0);
                 }
             }
         }
@@ -2094,7 +2094,7 @@ void bmuDebug::menuClicked() {
                 uint16_t cmd = v.toDouble(&ok)*10 + 500;
                 if (ok) {
                     uint16_t value[4] = {0xAA55, cmd, 0, 0};
-                    doCommandV2_0(value, 0xB3, 1);
+                    doCommandV2_0(value, 0xB3, 1,0xD0);
                 }
             }
         }
@@ -2118,14 +2118,14 @@ void bmuDebug::menuClicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             bool ok;
-            QString v = myHelper::showInputBox(tr("设置母线电压值(mV)(18000-30000mV)"), ok);
+            QString v = myHelper::showInputBox(tr("设置24V母线电压值(mV)(18000-30000mV)48V母线电压值(mV)(42000-54000mV)"), ok);
             if (ok)
             {
                 uint16_t cmd = v.toUInt(&ok);
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
-                    doCommandV2_0(value, 0xC2, 1);
+                    doCommandV2_0(value, 0xC2, 1,0xD0);
                 }
             }
         }
@@ -2155,7 +2155,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
-                    doCommandV2_0(value, 0xC4, 1);
+                    doCommandV2_0(value, 0xC4, 1,0xD0);
                 }
             }
         }
@@ -2183,7 +2183,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
-                    doCommandV2_0(value, 0xC5, 1);
+                    doCommandV2_0(value, 0xC5, 1,0xD0);
                 }
             }
         }
@@ -2211,7 +2211,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
-                    doCommandV2_0(value, 0xC6, 1);
+                    doCommandV2_0(value, 0xC6, 1,0xD0);
                 }
             }
         }
@@ -2242,7 +2242,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
-                    doCommandV2_0(value, 0xC3, 1);
+                    doCommandV2_0(value, 0xC3, 1,0xD0);
                 }
             }
         }
@@ -2273,7 +2273,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
-                    doCommandV2_0(value, 0xC7, 1);
+                    doCommandV2_0(value, 0xC7, 1,0xD0);
                 }
             }
         }
@@ -2374,7 +2374,7 @@ void bmuDebug::pushButton_clicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xC1, 1);
+            doCommandV2_0(value, 0xC1, 1,0xD0);
         }
     }
     else if (btn->objectName() == "setNUcell") {
@@ -2417,7 +2417,7 @@ void bmuDebug::pushButton_clicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {(uint16_t)(ui->dSetBanlanceU->value() * 1000), (uint16_t)(ui->dSetBanlanceUdiff->value()), (uint16_t)(ui->dSetBanlanceT->value()), 0};
-            doCommandV2_0(value, 0xB1, 0);
+            doCommandV2_0(value, 0xB1, 0,0xD0);
         }
     }
     else if (btn->objectName() == "setAddr")
@@ -2429,7 +2429,7 @@ void bmuDebug::pushButton_clicked() {
             uint16_t cmd = v.toInt(&ok);
             if (ok) {
                 uint16_t value[4] = {U16FromU8(&m_bmu_data.UniqueID[2]), (uint16_t)(cmd << 8), 0,0};
-                doCommandV2_0(value, 0xB7, 1);
+                doCommandV2_0(value, 0xB7, 1,0xD0);
             }
         }
     }
