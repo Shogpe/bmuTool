@@ -254,7 +254,7 @@ void bmuDebug::btn_clicked() {
     m_timer->stop();
     ui->gCommand->setDisabled(true);
     if (btn->objectName() == "btnOpenPoll") {
-        if (btn->text() == tr("打开接口")) {
+        if (btn->text() == tr("CAN连线")) {
             if (ui->CANBaudrate->currentText() == "500K") {
                 m_can->canSetBaudRate(CAN_500K);
             } else if (ui->CANBaudrate->currentText() == "250K") {
@@ -272,7 +272,7 @@ void bmuDebug::btn_clicked() {
                 }
                 ui->status->setStyleSheet("color:green");
                 ui->status->setText(tr("已连接"));
-                btn->setText(tr("关闭接口"));
+                btn->setText(tr("CAN断线"));
                 ui->gCommand->setDisabled(false);
             } else {
                 ui->status->setStyleSheet("color:red");
@@ -281,7 +281,7 @@ void bmuDebug::btn_clicked() {
             }
             QSettings("config.ini", QSettings::IniFormat).setValue("bmu/baudrate", ui->CANBaudrate->currentText());
         } else {
-            btn->setText(tr("打开接口"));
+            btn->setText(tr("CAN连线"));
             m_can->Uninitialize();
             m_thread->stopImmediately();
             ui->status->setStyleSheet("color:black");
