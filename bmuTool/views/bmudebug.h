@@ -144,6 +144,7 @@ private:
 
     void uiChange();
     void writeBarCode(QString v);
+    void writeBarCode_WM(QString v);
     bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);
     void UpDateBootStatusUI();
     void UpDateBMUStatusUI();

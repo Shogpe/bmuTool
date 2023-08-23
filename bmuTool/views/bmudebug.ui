@@ -830,16 +830,9 @@
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="pb_ReadBarCode">
+         <widget class="QPushButton" name="pb_WRBarCode">
           <property name="text">
-           <string>读条码</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="pb_WriteBarCode">
-          <property name="text">
-           <string>写条码</string>
+           <string>条码</string>
           </property>
          </widget>
         </item>

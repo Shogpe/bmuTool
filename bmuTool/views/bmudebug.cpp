@@ -281,8 +281,16 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     AdjlMenu->actions().constLast()->setObjectName("adj_DC_DC_Volt");
     AdjlMenu->addAction(tr("DC/DC电池电流"), this, &bmuDebug::menuClicked);
     AdjlMenu->actions().constLast()->setObjectName("adj_DC_DC_I");
-
     ui->pb_Adjusting->setMenu(AdjlMenu);
+
+    // 读写条码
+    ui->pb_WRBarCode->setContextMenuPolicy(Qt::CustomContextMenu);
+    QMenu* BarCodeMenu = new QMenu(this);
+    BarCodeMenu->addAction(tr("读条码"), this, &bmuDebug::menuClicked);
+    BarCodeMenu->actions().constLast()->setObjectName("read_BarCode");
+    BarCodeMenu->addAction(tr("写条码"), this, &bmuDebug::menuClicked);
+    BarCodeMenu->actions().constLast()->setObjectName("write_BarCode");
+    ui->pb_WRBarCode->setMenu(BarCodeMenu);
 
     //
     ui->gCommand->setDisabled(true);
@@ -1904,7 +1912,7 @@ void bmuDebug::menuClicked() {
                 doCommand(value, 1);
             }
         }
-    } else if (act->text() == tr("重置均衡参数")) {
+    }else if (act->text() == tr("重置均衡参数")) {
         if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()+tr("(广播)")) == QDialog::Accepted) {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
@@ -1914,7 +1922,7 @@ void bmuDebug::menuClicked() {
                 doCommand(value, 1);
             }
         }
-    } else if (act->text() == tr("重置校准参数")) {
+    }else if (act->text() == tr("重置校准参数")) {
         if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()+tr("(广播)")) == QDialog::Accepted) {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
@@ -1924,7 +1932,7 @@ void bmuDebug::menuClicked() {
                 doCommand(value, 1);
             }
         }
-    } else if (act->text() == tr("重置运行参数")) {
+    }else if (act->text() == tr("重置运行参数")) {
         if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
             if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
                 uint16_t value[4] = {0x230B, 0xAA55, 0, 0};
@@ -1967,7 +1975,7 @@ void bmuDebug::menuClicked() {
                 }
             }
         }
-    } else if (act->objectName() == "fan_off") {      
+    }else if (act->objectName() == "fan_off") {
         if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE){
             if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
                 uint16_t value[4] = {0x0000, 0, 0x44, 0};
@@ -1985,7 +1993,7 @@ void bmuDebug::menuClicked() {
     }else if (act->objectName() == "BalanceAuto") {
         uint16_t value[4] = {0, 0, 0, 0};
         doCommandV2_0(value, 0xAA, 0, 0xD1);
-    } else if (act->objectName() == "BalanceStop") {
+    }else if (act->objectName() == "BalanceStop") {
         uint16_t value[4] = {0, 0, 0, 0};
         doCommandV2_0(value, 0x00, 0, 0xD1);
     } else if (act->objectName() == "BalanceForce") {
@@ -2270,6 +2278,56 @@ void bmuDebug::menuClicked() {
             }
         }
     }
+    else if(act->objectName() == "read_BarCode")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            ui->statusBar->setText("");
+            sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_BARCODE,0x01);
+            statusBarMulChl = ch_BarCode;
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            bmu_REQ_flag.barCodeFlag = true;
+            statusBarMulChl = ch_BarCode;
+        }
+    }
+    else if(act->objectName() == "write_BarCode")
+    {
+        bool ok;
+        QString v = myHelper::showInputBox(tr("输入条形码"), ok);
+
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            if (ok)
+            {
+                if(v.isEmpty() == true || v.length() != 21)
+                {
+                    myHelper::ShowMessageBoxQuesion(tr("协议不支持当前条形码格式"));
+                    return;
+                }
+                else
+                {
+                    writeBarCode(v);
+                }
+            }
+        }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            if (ok)
+            {
+                if(v.isEmpty() == true || v.length() != 21)
+                {
+                    myHelper::ShowMessageBoxQuesion(tr("协议不支持当前条形码格式"));
+                    return;
+                }
+                else
+                {
+                    writeBarCode_WM(v);
+                }
+            }
+        }
+    }
 }
 
 void bmuDebug::pushButton_clicked() {
@@ -2386,44 +2444,6 @@ void bmuDebug::pushButton_clicked() {
         m_bmu_data.UcellMaxHis = 0;
         m_bmu_data.UcellMinHis = 0;
     }
-    else if (btn->objectName() == "pb_ReadBarCode")
-    {
-        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
-        {
-            ui->statusBar->setText("");
-            sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_BARCODE,0x01);
-            statusBarMulChl = ch_BarCode;
-        }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
-        {
-            bmu_REQ_flag.barCodeFlag = true;
-            statusBarMulChl = ch_BarCode;
-        }
-
-    }
-    else if (btn->objectName() == "pb_WriteBarCode") {
-        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
-        {
-            bool ok;
-            QString v = myHelper::showInputBox(tr("输入条形码"), ok);
-            if (ok) {
-                if(v.isEmpty() == true || v.length() != 21)
-                {
-                    myHelper::ShowMessageBoxQuesion(tr("协议不支持当前条形码格式"));
-                    return;
-                }
-                else
-                {
-                    writeBarCode(v);
-                }
-            }
-        }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
-        {
-
-        }
-
-    }
     else if (btn->objectName() == "readBootVer")
     {
         if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
@@ -2448,11 +2468,11 @@ void bmuDebug::writeBarCode(QString v)
 {
     bool ok;
     // B03020077 22081600005
-    uint16_t num = v.mid(5,4).toUInt(&ok);
-    uint16_t year = v.mid(10,2).toUInt(&ok)+2000;
-    uint16_t mon = v.mid(12,2).toUInt(&ok);
-    uint16_t day = v.mid(14,2).toUInt(&ok);
-    uint16_t serial = v.mid(16,5).toUInt(&ok);
+    uint16_t num = v.midRef(5,4).toUInt(&ok);
+    uint16_t year = v.midRef(10,2).toUInt(&ok)+2000;
+    uint16_t mon = v.midRef(12,2).toUInt(&ok);
+    uint16_t day = v.midRef(14,2).toUInt(&ok);
+    uint16_t serial = v.midRef(16,5).toUInt(&ok);
     //qDebug()<<"num:"<<v.mid(5,4)<<"year:"<<v.mid(10,2)<<"mon:"<<v.mid(12,2)<<"day:"<<v.mid(14,2)<<"serial:"<<v.mid(16,5);
     //qDebug()<<"num:"<<num<<"year:"<<year<<"mon:"<<mon<<"day:"<<day<<"serial:"<<serial;
     if (ok) {
@@ -2488,6 +2508,67 @@ void bmuDebug::writeBarCode(QString v)
 
         value[3] = serial;
         doCommand(value, 1);
+    }
+}
+
+void bmuDebug::writeBarCode_WM(QString v)
+{
+    bool ok;
+    // B03020077 22081600005
+    uint16_t bigHv   = v.midRef(0,1).toUInt(&ok,16);    // 硬件大版本
+    uint16_t smallHv = v.midRef(1,2).toUInt(&ok,10);    // 硬件小版本
+    uint16_t pcbN  = v.midRef(3,2).toUInt(&ok,10);      // pcb编号
+    uint16_t pcbn  = v.midRef(5,4).toUInt(&ok,10);      // pcb流水号
+    uint16_t year = v.midRef(10,2).toUInt(&ok,10)+2000; // 年
+    uint16_t mon = v.midRef(12,2).toUInt(&ok,10);       // 月
+    uint16_t day = v.midRef(14,2).toUInt(&ok,10);       // 日
+    uint16_t serial = v.midRef(16,5).toUInt(&ok);       // 生产流水号
+    //qDebug()<<"num:"<<v.mid(5,4)<<"year:"<<v.mid(10,2)<<"mon:"<<v.mid(12,2)<<"day:"<<v.mid(14,2)<<"serial:"<<v.mid(16,5);
+    //qDebug()<<"num:"<<num<<"year:"<<year<<"mon:"<<mon<<"day:"<<day<<"serial:"<<serial;
+    if (ok) {
+        uint16_t value[4];
+
+        if(pcbN<1 || pcbN > 3)
+        {
+            myHelper::ShowMessageBoxQuesion(tr("编码大类不在1-3范围内"));
+            return;
+        }
+        if(pcbn<1 || pcbn > 9999)
+        {
+            myHelper::ShowMessageBoxQuesion(tr("编码流水号不在1-9999范围内"));
+            return;
+        }
+        if(year<2019 || year > 2025)
+        {
+            myHelper::ShowMessageBoxQuesion(tr("年份不在2019-2025范围内"));
+            return;
+        }
+        if(mon<1 || mon > 12)
+        {
+            myHelper::ShowMessageBoxQuesion(tr("月份不在1-12范围内"));
+            return;
+        }
+        if(day<1 || day > 31)
+        {
+            myHelper::ShowMessageBoxQuesion(tr("年号不在1-31范围内"));
+            return;
+        }
+
+        value[0] = ((bigHv<<12)&0xF000)  |
+                   ((smallHv<<4)&0x0FF0) |
+                   ((pcbN)&0x000F)       ;
+
+        value[1] = pcbn;
+
+        year = (year == 2019)?(0x0A):(year-2020);
+        value[2] = (year<<12)|(mon<<8)|day;
+
+        value[3] = serial;
+        doCommandV2_0(value,1,0xD2);
+    }
+    else
+    {
+        myHelper::ShowMessageBoxError(tr("条码解析出错"),tr("条码异常"));
     }
 }
 
