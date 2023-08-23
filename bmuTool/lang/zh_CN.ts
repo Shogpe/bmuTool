@@ -439,7 +439,7 @@
         <location filename="../views/bmudebug.ui" line="163"/>
         <location filename="../views/bmudebug.cpp" line="257"/>
         <location filename="../views/bmudebug.cpp" line="284"/>
-        <source>打开接口</source>
+        <source>CAN连线</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -676,7 +676,7 @@
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="958"/>
-        <source>单体信息</source>
+        <source>单体讯息</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -845,7 +845,7 @@
     </message>
     <message>
         <location filename="../views/bmudebug.cpp" line="275"/>
-        <source>关闭接口</source>
+        <source>CAN断线</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -729,11 +729,15 @@
         <translation>打開CAN接口</translation>
     </message>
     <message>
+        <source>打开接口</source>
+        <translation type="vanished">打開接口</translation>
+    </message>
+    <message>
         <location filename="../views/bmudebug.ui" line="163"/>
         <location filename="../views/bmudebug.cpp" line="257"/>
         <location filename="../views/bmudebug.cpp" line="284"/>
-        <source>打开接口</source>
-        <translation>打開接口</translation>
+        <source>CAN连线</source>
+        <translation>CAN連線</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="170"/>
@@ -969,8 +973,12 @@
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="958"/>
+        <source>单体讯息</source>
+        <translation>單體訊息</translation>
+    </message>
+    <message>
         <source>单体信息</source>
-        <translation>單體信息</translation>
+        <translation type="vanished">單體信息</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="968"/>
@@ -1137,9 +1145,13 @@
         <translation>已連接</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="275"/>
         <source>关闭接口</source>
-        <translation>關閉接口</translation>
+        <translation type="vanished">關閉接口</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="275"/>
+        <source>CAN断线</source>
+        <translation>CAN斷線</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.cpp" line="279"/>
@@ -2138,7 +2150,7 @@
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="26"/>
         <source>均衡控制</source>
-        <translation>均衡控製</translation>
+        <translation>均衡控制</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="145"/>

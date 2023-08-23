@@ -161,7 +161,7 @@
         <string>打开CAN接口</string>
        </property>
        <property name="text">
-        <string>打开接口</string>
+        <string>CAN连线</string>
        </property>
       </widget>
      </item>
@@ -894,7 +894,7 @@
        </property>
        <widget class="QWidget" name="tab_7">
         <attribute name="title">
-         <string>单体信息</string>
+         <string>单体讯息</string>
         </attribute>
         <layout class="QVBoxLayout" name="verticalLayout_2">
          <item>
