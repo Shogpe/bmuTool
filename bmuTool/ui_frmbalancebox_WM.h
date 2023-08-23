@@ -30,7 +30,7 @@ QT_BEGIN_NAMESPACE
 class Ui_frmBalanceBox_WM
 {
 public:
-    QHBoxLayout *horizontalLayout;
+    QHBoxLayout *horizontalLayout_9;
     QGroupBox *groupBox;
     QVBoxLayout *verticalLayout_3;
     QHBoxLayout *horizontalLayout_8;
@@ -76,16 +76,47 @@ public:
     QGroupBox *gForce;
     QHBoxLayout *horizontalLayout_3;
     QVBoxLayout *verticalLayout_2;
-    QHBoxLayout *horizontalLayout_9;
+    QHBoxLayout *horizontalLayout;
     QLabel *label_5;
-    QSpinBox *BMUID2;
+    QSpinBox *sb_Force_ID_WM;
+    QLabel *label_21;
+    QSpinBox *sb_Force_IValue_WM;
     QLabel *label_6;
-    QDoubleSpinBox *targetU;
+    QDoubleSpinBox *dsb_Force_TargetVolt_WM;
     QHBoxLayout *horizontalLayout_2;
     QPushButton *btnForce;
     QGroupBox *gAuto;
     QHBoxLayout *horizontalLayout_12;
     QVBoxLayout *verticalLayout_5;
+    QVBoxLayout *Layout_Auto_M;
+    QSplitter *splitter_5;
+    QLabel *label_22;
+    QSpinBox *sb_Auto_ID_M;
+    QLabel *label_24;
+    QDoubleSpinBox *dsb_Auto_TargetVolt_M;
+    QSplitter *splitter_3;
+    QLabel *label_23;
+    QGroupBox *gb_Auto_ChannelSelect_M;
+    QGridLayout *gridLayout_3;
+    QCheckBox *cb16_33;
+    QCheckBox *cb16_34;
+    QCheckBox *cb16_35;
+    QCheckBox *cb16_36;
+    QCheckBox *cb16_37;
+    QCheckBox *cb16_38;
+    QCheckBox *cb16_39;
+    QCheckBox *cb16_40;
+    QCheckBox *cb16_41;
+    QCheckBox *cb16_42;
+    QCheckBox *cb16_43;
+    QCheckBox *cb16_44;
+    QCheckBox *cb16_45;
+    QCheckBox *cb16_46;
+    QCheckBox *cb16_47;
+    QCheckBox *cb16_48;
+    QSplitter *splitter_4;
+    QComboBox *cb_Auto_CurDir_M;
+    QDoubleSpinBox *dsb_Auto_IValue_M;
     QGroupBox *auto_1;
     QHBoxLayout *horizontalLayout_13;
     QLabel *label_7;
@@ -179,17 +210,16 @@ public:
         if (frmBalanceBox_WM->objectName().isEmpty())
             frmBalanceBox_WM->setObjectName(QString::fromUtf8("frmBalanceBox_WM"));
         frmBalanceBox_WM->setWindowModality(Qt::ApplicationModal);
-        frmBalanceBox_WM->resize(481, 951);
+        frmBalanceBox_WM->resize(481, 1095);
         QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
         sizePolicy.setHeightForWidth(frmBalanceBox_WM->sizePolicy().hasHeightForWidth());
         frmBalanceBox_WM->setSizePolicy(sizePolicy);
-        horizontalLayout = new QHBoxLayout(frmBalanceBox_WM);
-        horizontalLayout->setSpacing(0);
-        horizontalLayout->setObjectName(QString::fromUtf8("horizontalLayout"));
-        horizontalLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
-        horizontalLayout->setContentsMargins(0, 0, 0, 0);
+        horizontalLayout_9 = new QHBoxLayout(frmBalanceBox_WM);
+        horizontalLayout_9->setSpacing(0);
+        horizontalLayout_9->setObjectName(QString::fromUtf8("horizontalLayout_9"));
+        horizontalLayout_9->setContentsMargins(0, 0, 0, 0);
         groupBox = new QGroupBox(frmBalanceBox_WM);
         groupBox->setObjectName(QString::fromUtf8("groupBox"));
         sizePolicy.setHeightForWidth(groupBox->sizePolicy().hasHeightForWidth());
@@ -428,38 +458,51 @@ public:
         verticalLayout_2 = new QVBoxLayout();
         verticalLayout_2->setObjectName(QString::fromUtf8("verticalLayout_2"));
         verticalLayout_2->setContentsMargins(9, -1, 9, -1);
-        horizontalLayout_9 = new QHBoxLayout();
-        horizontalLayout_9->setObjectName(QString::fromUtf8("horizontalLayout_9"));
+        horizontalLayout = new QHBoxLayout();
+        horizontalLayout->setObjectName(QString::fromUtf8("horizontalLayout"));
         label_5 = new QLabel(gForce);
         label_5->setObjectName(QString::fromUtf8("label_5"));
 
-        horizontalLayout_9->addWidget(label_5);
+        horizontalLayout->addWidget(label_5);
 
-        BMUID2 = new QSpinBox(gForce);
-        BMUID2->setObjectName(QString::fromUtf8("BMUID2"));
-        sizePolicy1.setHeightForWidth(BMUID2->sizePolicy().hasHeightForWidth());
-        BMUID2->setSizePolicy(sizePolicy1);
-        BMUID2->setValue(1);
+        sb_Force_ID_WM = new QSpinBox(gForce);
+        sb_Force_ID_WM->setObjectName(QString::fromUtf8("sb_Force_ID_WM"));
+        sizePolicy1.setHeightForWidth(sb_Force_ID_WM->sizePolicy().hasHeightForWidth());
+        sb_Force_ID_WM->setSizePolicy(sizePolicy1);
+        sb_Force_ID_WM->setValue(1);
 
-        horizontalLayout_9->addWidget(BMUID2);
+        horizontalLayout->addWidget(sb_Force_ID_WM);
+
+        label_21 = new QLabel(gForce);
+        label_21->setObjectName(QString::fromUtf8("label_21"));
+
+        horizontalLayout->addWidget(label_21);
+
+        sb_Force_IValue_WM = new QSpinBox(gForce);
+        sb_Force_IValue_WM->setObjectName(QString::fromUtf8("sb_Force_IValue_WM"));
+        sizePolicy1.setHeightForWidth(sb_Force_IValue_WM->sizePolicy().hasHeightForWidth());
+        sb_Force_IValue_WM->setSizePolicy(sizePolicy1);
+        sb_Force_IValue_WM->setValue(1);
+
+        horizontalLayout->addWidget(sb_Force_IValue_WM);
 
         label_6 = new QLabel(gForce);
         label_6->setObjectName(QString::fromUtf8("label_6"));
 
-        horizontalLayout_9->addWidget(label_6);
+        horizontalLayout->addWidget(label_6);
 
-        targetU = new QDoubleSpinBox(gForce);
-        targetU->setObjectName(QString::fromUtf8("targetU"));
-        sizePolicy1.setHeightForWidth(targetU->sizePolicy().hasHeightForWidth());
-        targetU->setSizePolicy(sizePolicy1);
-        targetU->setDecimals(4);
-        targetU->setMaximum(7.000000000000000);
-        targetU->setValue(3.300000000000000);
+        dsb_Force_TargetVolt_WM = new QDoubleSpinBox(gForce);
+        dsb_Force_TargetVolt_WM->setObjectName(QString::fromUtf8("dsb_Force_TargetVolt_WM"));
+        sizePolicy1.setHeightForWidth(dsb_Force_TargetVolt_WM->sizePolicy().hasHeightForWidth());
+        dsb_Force_TargetVolt_WM->setSizePolicy(sizePolicy1);
+        dsb_Force_TargetVolt_WM->setDecimals(4);
+        dsb_Force_TargetVolt_WM->setMaximum(7.000000000000000);
+        dsb_Force_TargetVolt_WM->setValue(3.300000000000000);
 
-        horizontalLayout_9->addWidget(targetU);
+        horizontalLayout->addWidget(dsb_Force_TargetVolt_WM);
 
 
-        verticalLayout_2->addLayout(horizontalLayout_9);
+        verticalLayout_2->addLayout(horizontalLayout);
 
         horizontalLayout_2 = new QHBoxLayout();
         horizontalLayout_2->setObjectName(QString::fromUtf8("horizontalLayout_2"));
@@ -487,6 +530,149 @@ public:
         verticalLayout_5 = new QVBoxLayout();
         verticalLayout_5->setObjectName(QString::fromUtf8("verticalLayout_5"));
         verticalLayout_5->setContentsMargins(9, -1, 9, -1);
+        Layout_Auto_M = new QVBoxLayout();
+        Layout_Auto_M->setObjectName(QString::fromUtf8("Layout_Auto_M"));
+        splitter_5 = new QSplitter(gAuto);
+        splitter_5->setObjectName(QString::fromUtf8("splitter_5"));
+        splitter_5->setOrientation(Qt::Horizontal);
+        label_22 = new QLabel(splitter_5);
+        label_22->setObjectName(QString::fromUtf8("label_22"));
+        splitter_5->addWidget(label_22);
+        sb_Auto_ID_M = new QSpinBox(splitter_5);
+        sb_Auto_ID_M->setObjectName(QString::fromUtf8("sb_Auto_ID_M"));
+        sizePolicy1.setHeightForWidth(sb_Auto_ID_M->sizePolicy().hasHeightForWidth());
+        sb_Auto_ID_M->setSizePolicy(sizePolicy1);
+        sb_Auto_ID_M->setValue(1);
+        splitter_5->addWidget(sb_Auto_ID_M);
+        label_24 = new QLabel(splitter_5);
+        label_24->setObjectName(QString::fromUtf8("label_24"));
+        splitter_5->addWidget(label_24);
+        dsb_Auto_TargetVolt_M = new QDoubleSpinBox(splitter_5);
+        dsb_Auto_TargetVolt_M->setObjectName(QString::fromUtf8("dsb_Auto_TargetVolt_M"));
+        sizePolicy1.setHeightForWidth(dsb_Auto_TargetVolt_M->sizePolicy().hasHeightForWidth());
+        dsb_Auto_TargetVolt_M->setSizePolicy(sizePolicy1);
+        dsb_Auto_TargetVolt_M->setDecimals(4);
+        dsb_Auto_TargetVolt_M->setMaximum(7.000000000000000);
+        dsb_Auto_TargetVolt_M->setValue(3.300000000000000);
+        splitter_5->addWidget(dsb_Auto_TargetVolt_M);
+
+        Layout_Auto_M->addWidget(splitter_5);
+
+        splitter_3 = new QSplitter(gAuto);
+        splitter_3->setObjectName(QString::fromUtf8("splitter_3"));
+        splitter_3->setOrientation(Qt::Horizontal);
+        label_23 = new QLabel(splitter_3);
+        label_23->setObjectName(QString::fromUtf8("label_23"));
+        splitter_3->addWidget(label_23);
+        gb_Auto_ChannelSelect_M = new QGroupBox(splitter_3);
+        gb_Auto_ChannelSelect_M->setObjectName(QString::fromUtf8("gb_Auto_ChannelSelect_M"));
+        gridLayout_3 = new QGridLayout(gb_Auto_ChannelSelect_M);
+        gridLayout_3->setObjectName(QString::fromUtf8("gridLayout_3"));
+        cb16_33 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_33->setObjectName(QString::fromUtf8("cb16_33"));
+
+        gridLayout_3->addWidget(cb16_33, 1, 0, 1, 1);
+
+        cb16_34 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_34->setObjectName(QString::fromUtf8("cb16_34"));
+
+        gridLayout_3->addWidget(cb16_34, 0, 5, 1, 1);
+
+        cb16_35 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_35->setObjectName(QString::fromUtf8("cb16_35"));
+
+        gridLayout_3->addWidget(cb16_35, 0, 4, 1, 1);
+
+        cb16_36 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_36->setObjectName(QString::fromUtf8("cb16_36"));
+
+        gridLayout_3->addWidget(cb16_36, 0, 0, 1, 1);
+
+        cb16_37 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_37->setObjectName(QString::fromUtf8("cb16_37"));
+
+        gridLayout_3->addWidget(cb16_37, 1, 5, 1, 1);
+
+        cb16_38 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_38->setObjectName(QString::fromUtf8("cb16_38"));
+
+        gridLayout_3->addWidget(cb16_38, 1, 6, 1, 1);
+
+        cb16_39 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_39->setObjectName(QString::fromUtf8("cb16_39"));
+
+        gridLayout_3->addWidget(cb16_39, 1, 2, 1, 1);
+
+        cb16_40 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_40->setObjectName(QString::fromUtf8("cb16_40"));
+
+        gridLayout_3->addWidget(cb16_40, 0, 3, 1, 1);
+
+        cb16_41 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_41->setObjectName(QString::fromUtf8("cb16_41"));
+
+        gridLayout_3->addWidget(cb16_41, 1, 1, 1, 1);
+
+        cb16_42 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_42->setObjectName(QString::fromUtf8("cb16_42"));
+
+        gridLayout_3->addWidget(cb16_42, 0, 6, 1, 1);
+
+        cb16_43 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_43->setObjectName(QString::fromUtf8("cb16_43"));
+
+        gridLayout_3->addWidget(cb16_43, 1, 3, 1, 1);
+
+        cb16_44 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_44->setObjectName(QString::fromUtf8("cb16_44"));
+
+        gridLayout_3->addWidget(cb16_44, 1, 7, 1, 1);
+
+        cb16_45 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_45->setObjectName(QString::fromUtf8("cb16_45"));
+
+        gridLayout_3->addWidget(cb16_45, 0, 1, 1, 1);
+
+        cb16_46 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_46->setObjectName(QString::fromUtf8("cb16_46"));
+
+        gridLayout_3->addWidget(cb16_46, 0, 7, 1, 1);
+
+        cb16_47 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_47->setObjectName(QString::fromUtf8("cb16_47"));
+
+        gridLayout_3->addWidget(cb16_47, 0, 2, 1, 1);
+
+        cb16_48 = new QCheckBox(gb_Auto_ChannelSelect_M);
+        cb16_48->setObjectName(QString::fromUtf8("cb16_48"));
+
+        gridLayout_3->addWidget(cb16_48, 1, 4, 1, 1);
+
+        splitter_3->addWidget(gb_Auto_ChannelSelect_M);
+
+        Layout_Auto_M->addWidget(splitter_3);
+
+        splitter_4 = new QSplitter(gAuto);
+        splitter_4->setObjectName(QString::fromUtf8("splitter_4"));
+        splitter_4->setOrientation(Qt::Horizontal);
+        cb_Auto_CurDir_M = new QComboBox(splitter_4);
+        cb_Auto_CurDir_M->addItem(QString());
+        cb_Auto_CurDir_M->addItem(QString());
+        cb_Auto_CurDir_M->setObjectName(QString::fromUtf8("cb_Auto_CurDir_M"));
+        splitter_4->addWidget(cb_Auto_CurDir_M);
+        dsb_Auto_IValue_M = new QDoubleSpinBox(splitter_4);
+        dsb_Auto_IValue_M->setObjectName(QString::fromUtf8("dsb_Auto_IValue_M"));
+        sizePolicy1.setHeightForWidth(dsb_Auto_IValue_M->sizePolicy().hasHeightForWidth());
+        dsb_Auto_IValue_M->setSizePolicy(sizePolicy1);
+        dsb_Auto_IValue_M->setDecimals(0);
+        dsb_Auto_IValue_M->setValue(2.000000000000000);
+        splitter_4->addWidget(dsb_Auto_IValue_M);
+
+        Layout_Auto_M->addWidget(splitter_4);
+
+
+        verticalLayout_5->addLayout(Layout_Auto_M);
+
         auto_1 = new QGroupBox(gAuto);
         auto_1->setObjectName(QString::fromUtf8("auto_1"));
         auto_1->setCheckable(true);
@@ -1094,7 +1280,7 @@ public:
         verticalLayout_3->addWidget(gManual_Loop);
 
 
-        horizontalLayout->addWidget(groupBox);
+        horizontalLayout_9->addWidget(groupBox);
 
 
         retranslateUi(frmBalanceBox_WM);
@@ -1102,6 +1288,7 @@ public:
         cbMode->setCurrentIndex(-1);
         btnMode->setDefault(false);
         cbDirection->setCurrentIndex(0);
+        cb_Auto_CurDir_M->setCurrentIndex(0);
         cbDirection_loop->setCurrentIndex(1);
 
 
@@ -1149,11 +1336,42 @@ public:
         btnManually->setText(QCoreApplication::translate("frmBalanceBox_WM", "\346\211\213\345\212\250\345\235\207\350\241\241", nullptr));
         gForce->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\345\274\272\345\210\266\345\235\207\350\241\241\345\217\202\346\225\260", nullptr));
         label_5->setText(QCoreApplication::translate("frmBalanceBox_WM", "BMU ID(\344\273\2161\345\274\200\345\247\213)", nullptr));
+        label_21->setText(QCoreApplication::translate("frmBalanceBox_WM", "    \347\224\265\346\265\201(A)", nullptr));
         label_6->setText(QCoreApplication::translate("frmBalanceBox_WM", "\347\233\256\346\240\207\347\224\265\345\216\213", nullptr));
-        targetU->setPrefix(QString());
-        targetU->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " V", nullptr));
+        dsb_Force_TargetVolt_WM->setPrefix(QString());
+        dsb_Force_TargetVolt_WM->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " V", nullptr));
         btnForce->setText(QCoreApplication::translate("frmBalanceBox_WM", "\345\274\272\345\210\266\345\235\207\350\241\241", nullptr));
         gAuto->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\350\207\252\345\212\250\345\235\207\350\241\241\345\217\202\346\225\260", nullptr));
+        label_22->setText(QCoreApplication::translate("frmBalanceBox_WM", "BMU ID(\344\273\2161\345\274\200\345\247\213)", nullptr));
+        label_24->setText(QCoreApplication::translate("frmBalanceBox_WM", "              \347\233\256\346\240\207\347\224\265\345\216\213", nullptr));
+        dsb_Auto_TargetVolt_M->setPrefix(QString());
+        dsb_Auto_TargetVolt_M->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " V", nullptr));
+        label_23->setText(QCoreApplication::translate("frmBalanceBox_WM", "Channel:", nullptr));
+        gb_Auto_ChannelSelect_M->setTitle(QString());
+        cb16_33->setText(QCoreApplication::translate("frmBalanceBox_WM", "8", nullptr));
+        cb16_34->setText(QCoreApplication::translate("frmBalanceBox_WM", "11", nullptr));
+        cb16_35->setText(QCoreApplication::translate("frmBalanceBox_WM", "12", nullptr));
+        cb16_36->setText(QCoreApplication::translate("frmBalanceBox_WM", "16", nullptr));
+        cb16_37->setText(QCoreApplication::translate("frmBalanceBox_WM", "3", nullptr));
+        cb16_38->setText(QCoreApplication::translate("frmBalanceBox_WM", "2", nullptr));
+        cb16_39->setText(QCoreApplication::translate("frmBalanceBox_WM", "6", nullptr));
+        cb16_40->setText(QCoreApplication::translate("frmBalanceBox_WM", "13", nullptr));
+        cb16_41->setText(QCoreApplication::translate("frmBalanceBox_WM", "7", nullptr));
+        cb16_42->setText(QCoreApplication::translate("frmBalanceBox_WM", "10", nullptr));
+        cb16_43->setText(QCoreApplication::translate("frmBalanceBox_WM", "5", nullptr));
+        cb16_44->setText(QCoreApplication::translate("frmBalanceBox_WM", "1", nullptr));
+        cb16_45->setText(QCoreApplication::translate("frmBalanceBox_WM", "15", nullptr));
+        cb16_46->setText(QCoreApplication::translate("frmBalanceBox_WM", "9", nullptr));
+        cb16_47->setText(QCoreApplication::translate("frmBalanceBox_WM", "14", nullptr));
+        cb16_48->setText(QCoreApplication::translate("frmBalanceBox_WM", "4", nullptr));
+        cb_Auto_CurDir_M->setItemText(0, QCoreApplication::translate("frmBalanceBox_WM", "\345\205\205\347\224\265", nullptr));
+        cb_Auto_CurDir_M->setItemText(1, QCoreApplication::translate("frmBalanceBox_WM", "\346\224\276\347\224\265", nullptr));
+
+#if QT_CONFIG(tooltip)
+        dsb_Auto_IValue_M->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\347\224\265\346\265\201", nullptr));
+#endif // QT_CONFIG(tooltip)
+        dsb_Auto_IValue_M->setPrefix(QString());
+        dsb_Auto_IValue_M->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " A", nullptr));
         label_7->setText(QCoreApplication::translate("frmBalanceBox_WM", "\345\205\205\347\224\265", nullptr));
 #if QT_CONFIG(tooltip)
         chgUID_1->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "<html><head/><body><p>BMU  ID(\344\273\2161\345\274\200\345\247\213)</p></body></html>", nullptr));

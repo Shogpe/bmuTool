@@ -96,9 +96,6 @@ void frmBalanceBox_WM::saveValue() {
     settings->setValue("balance/Icell", ui->doubleI->value());
     settings->setValue("balance/delay", ui->time->value());
 
-    settings->setValue("balance/BMUID2", ui->BMUID2->value());
-    settings->setValue("balance/Ucell", ui->targetU->value());
-
     settings->setValue("balance/BMU_ID_loop", ui->BmuID_Loop->value());
     settings->setValue("balance/BMU_loop_Interval", ui->le_loopInterval->text());
     settings->setValue("balance/BMU_loop_chls", loop_ch_List);
@@ -107,7 +104,6 @@ void frmBalanceBox_WM::saveValue() {
     settings->setValue("balance/BMU_loop_time", ui->cbtime_loop->value());
     settings->setValue("balance/BMU_loop_Cnt", ui->Sb_LoopCount->value());
 
-
     delete settings;
 }
 
@@ -115,15 +111,43 @@ void frmBalanceBox_WM::open()
 {
     if(m_board == BalanceBoard::WaterCold)
     {
+        // 液冷手动均衡UI处理
         ui->splitter_2->hide();
         ui->label->show();
         ui->CellID->show();
+
+        // 液冷自动均衡UI处理
+        ui->auto_1->show();
+        ui->auto_2->show();
+        ui->auto_3->show();
+        ui->auto_4->show();
+        ui->auto_5->show();
+        for (int i = 0; i < ui->Layout_Auto_M->count(); ++i)
+        {
+            QWidget* w = ui->Layout_Auto_M->itemAt(i)->widget();
+            if (w != NULL)
+                w->hide();
+        }
     }
     else if(m_board == BalanceBoard::MergeCharge)
     {
+        // 并充手动均衡UI处理
         ui->splitter_2->show();
         ui->label->hide();
         ui->CellID->hide();
+
+        // 并充自动均衡UI处理
+        ui->auto_1->hide();
+        ui->auto_2->hide();
+        ui->auto_3->hide();
+        ui->auto_4->hide();
+        ui->auto_5->hide();
+        for (int i = 0; i < ui->Layout_Auto_M->count(); ++i)
+        {
+            QWidget* w = ui->Layout_Auto_M->itemAt(i)->widget();
+            if (w != NULL)
+                w->show();
+        }
     }
     QDialog::open();
     this->layout()->setSizeConstraint(QLayout::SetFixedSize);
@@ -135,9 +159,6 @@ void frmBalanceBox_WM::loadValue() {
     ui->cbDirection->setCurrentIndex(settings->value("balance/chg", "1").toInt());
     ui->doubleI->setValue(settings->value("balance/Icell", "2").toDouble());
     ui->time->setValue(settings->value("balance/delay", "10").toInt());
-
-    ui->BMUID2->setValue(settings->value("balance/BMUID2", "0").toInt());
-    ui->targetU->setValue(settings->value("balance/Ucell", "3.3").toDouble());
 
     ui->BmuID_Loop->setValue(settings->value("balance/BMU_ID_loop","1").toInt());
     ui->le_loopInterval->setText(settings->value("balance/BMU_loop_Interval","100").toString());
@@ -199,7 +220,7 @@ void frmBalanceBox_WM::on_btnManually_clicked() {
         val[2] = ((((uint16_t)(ui->cbDirection->currentIndex() + 1))<<8) & 0xFF00) | // Byte[4]:均衡方向 0x01充电 0x02放电
                  (((uint16_t)ui->doubleI->value()) & 0x00FF);                        // Byte[5]:均衡电流A
 
-        val[3] = ((((uint16_t)ui->time->value())<<8) & 0xFF00);                      // Byte[6]:均衡时间s
+        val[3] = (uint16_t)ui->time->value();                                        // Byte[6]:均衡时间s
 
     }
 
@@ -233,36 +254,35 @@ bool frmBalanceBox_WM::setMode(uint8_t mode) {
     return true;
 }
 void frmBalanceBox_WM::on_btnForce_clicked() {
-
-    // 强制均衡协议有异议，无论是液冷还是并充都暂时不处理
-    return;
     uint16_t val[4] = {0};
+
+    CHECK(ui->sb_Force_ID_WM->value(), 0, 60, tr("BMU序号"));
 
     if(m_board == BalanceBoard::WaterCold)
     {
-//        CHECK(ui->BMUID2->value(), 0, 60, tr("BMU序号"));
-//        CHECK(ui->CellID_2->value(),0,64,tr("BMU通道号"));
-//        val[0] = 0x1200;
+        val[0] = ((((uint16_t)curMode)<<8)&0xFF00)                    |               // Byte[0]:均衡模式
+                 (((uint16_t)(ui->sb_Force_ID_WM->value()-1))&0x00FF) ;               // Byte[1]:bmu id
 
-//        val[1] = (0x55 << 8) | (((uint16_t)ui->BMUID2->value() - 1) & 0xFF);
-//        val[2] = ui->targetU->value() * 10000;
-//        val[3] = 0;
+        val[1] = ((((uint16_t)ui->sb_Force_IValue_WM->value())<<8) & 0xFF00)|         // Byte[2]:均衡电流A
+                 (((uint16_t)(ui->dsb_Force_TargetVolt_WM->value()*1000)>>8)&0x00FF); // Byte[3]:均衡目标电压mv高字节
 
-//        val[0] = ((((uint16_t)curMode)<<8)&0xFF00)               |             // Byte[0]:均衡模式
-//                 (((uint16_t)(ui->BMUID2->value()-1))&0x00FF)    ;             // Byte[1]:bmu id
-
-//        val[1] = (((uint16_t)(ui->CellID_2->value()-1)<<8)&0xFF00) |             // Byte[2]:均衡通道
-//                 (((uint16_t)(ui->cbDirection->currentIndex() + 1)) & 0x00FF); // Byte[3]:均衡方向 0x01充电 0x02放电
-
-//        val[2] = ((((uint16_t)ui->doubleI->value())<<8) & 0xFF00)|             // Byte[4]:均衡电流A
-//                 (((uint16_t)ui->time->value()) & 0x00FF)        ;             // Byte[5]:均衡时间s
-
-//        val[3] = 0;
-
+        val[2] = (((uint16_t)(ui->dsb_Force_TargetVolt_WM->value()*1000)<<8)&0xFF00); // Byte[4]:均衡目标电压mv低字节
+                                                                                      // Byte[5]:预留
+        val[3] = 0;                                                                   // Byte[6]:预留
+                                                                                      // Byte[7]:预留
     }
     else if(m_board == BalanceBoard::MergeCharge)
     {
+        val[0] = ((((uint16_t)curMode)<<8)&0xFF00)                    |               // Byte[0]:均衡模式
+                 (((uint16_t)(ui->sb_Force_ID_WM->value()-1))&0x00FF) ;               // Byte[1]:bmu id
 
+        val[1] = 0;                                                                   // Byte[2]:预留
+                                                                                      // Byte[3]:预留
+
+                                                                                      // Byte[4]:预留
+        val[2] = (((uint16_t)ui->sb_Force_IValue_WM->value()) & 0x00FF);              // Byte[5]:均衡电流A
+
+        val[3] = (uint16_t)(ui->dsb_Force_TargetVolt_WM->value()*1000);               // Byte[6，7]:均衡目标电压mv
     }
 
     Value.clear();
@@ -286,15 +306,16 @@ void frmBalanceBox_WM::on_btnMode_clicked() {
 #define V_LOAD(WIDGET)   WIDGET->setValue(QSettings("config.ini", QSettings::IniFormat).Value("balance/" + WIDGET->objectName()));
 #define CHK_SAVE(WIDGET) QSettings("config.ini", QSettings::IniFormat).setValue("balance/" + WIDGET->objectName(), WIDGET->isChecked());
 #define CHK_LOAD(WIDGET) WIDGET->setChecked(QSettings("config.ini", QSettings::IniFormat).Value("balance/" + WIDGET->objectName()));
+
 #define AUTO_CHK(i)                                                                                                                                           \
     CHK_SAVE(ui->auto_##i);                                                                                                                                   \
     if (ui->auto_##i->isChecked()) {                                                                                                                          \
         uint16_t val[4] = {0};                                                                                                                                \
-        val[0] = 0x1200;                                                                                                                                      \
+        val[0] = ((((uint16_t)curMode)<<8)&0xFF00);                                                                                                           \
         CHECK(ui->chgUID_##i->value(), -1, 60, tr("BMU序号"));                                                                                                \
-        CHECK(ui->chgCID_##i->value(), 0, 16, tr("BMU序号"));                                                                                                 \
+        CHECK(ui->chgCID_##i->value(), 0, 64, tr("BMU序号"));                                                                                                 \
         CHECK(ui->dischgUID_##i->value(), -1, 60, tr("BMU序号"));                                                                                             \
-        CHECK(ui->dischgCID_##i->value(), 0, 16, tr("BMU序号"));                                                                                              \
+        CHECK(ui->dischgCID_##i->value(), 0, 64, tr("BMU序号"));                                                                                              \
         uint16_t uid_chg = ui->chgUID_##i->value();                                                                                                           \
         uint16_t uid_dischg = ui->dischgUID_##i->value();                                                                                                     \
         val[1] = (BALANCE_AUTO << 8) | ((uid_chg - 1) & 0xFF);                                                                                                \
@@ -312,11 +333,44 @@ void frmBalanceBox_WM::on_btnMode_clicked() {
         emit valueChange(Value);                                                                                                                              \
     }
 void frmBalanceBox_WM::on_btnAuto_clicked() {
-    AUTO_CHK(1);
-    AUTO_CHK(2);
-    AUTO_CHK(3);
-    AUTO_CHK(4);
-    AUTO_CHK(5);
+    if(m_board == BalanceBoard::WaterCold)
+    {
+          myHelper::ShowMessageBoxInfo(tr("此功能开发中"));
+//        AUTO_CHK(1);
+//        AUTO_CHK(2);
+//        AUTO_CHK(3);
+//        AUTO_CHK(4);
+//        AUTO_CHK(5);
+    }
+    else if(m_board == BalanceBoard::MergeCharge)
+    {
+        uint16_t val[4] = {0};
+        uint16_t chl = 0;
+        QList<QCheckBox*> cblist = ui->gb_Auto_ChannelSelect_M->findChildren<QCheckBox *>();
+        foreach (QCheckBox *item, cblist)
+        {
+            if(item->checkState() == Qt::Checked)
+            {
+                chl |= (1 << (item->text().toInt()-1));
+            }
+        }
+
+        CHECK(ui->sb_Auto_ID_M->value(), 0, 60, tr("BMU序号"));
+        val[0] = ((((uint16_t)curMode)<<8)&0xFF00)                     |                   // Byte[0]:均衡模式
+                 (((uint16_t)(ui->sb_Auto_ID_M->value()-1))&0x00FF)    ;                   // Byte[1]:bmu id
+
+        val[1] = chl;                                                                      // Byte[2][3]:均衡通道
+
+        val[2] = ((((uint16_t)(ui->cb_Auto_CurDir_M->currentIndex() + 1))<<8) & 0xFF00) |   // Byte[4]:均衡方向 0x01充电 0x02放电
+                 (((uint16_t)ui->dsb_Auto_IValue_M->value()) & 0x00FF)                  ;   // Byte[5]:均衡电流A
+
+        val[3] = (uint16_t)(ui->dsb_Auto_TargetVolt_M->value()*1000);                              // Byte[6]:均衡目标电压mv
+
+        Value.clear();
+        Value.append(reinterpret_cast<char *>(&val), sizeof(val));
+        this->saveValue();
+        emit valueChange(Value);
+    }
 }
 
 // 轮询均衡
