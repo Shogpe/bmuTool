@@ -23,7 +23,7 @@ class frmBalanceBox : public QDialog {
     private:
     QVariantList loop_ch_List;
     QList<int> loop_send_list;
-    QTimer *m_timer;
+    QTimer *m_timer = NULL;
     bool btn_AlternateLoop_clickFlag = false;
 
     private slots:

@@ -72,8 +72,11 @@ void frmBalanceBox::initStyle() {
                 ui->gManual->hide();
                 ui->gForce->hide();
                 ui->gManual_Loop->show();
-                m_timer = new QTimer(this);
-                connect(m_timer, &QTimer::timeout, this, &frmBalanceBox::timerUpdate);
+                if(m_timer == NULL)
+                {
+                    m_timer = new QTimer(this);
+                    connect(m_timer, &QTimer::timeout, this, &frmBalanceBox::timerUpdate);
+                }
                 break;
             default:
                 ui->gAuto->hide();
@@ -195,12 +198,14 @@ void frmBalanceBox::on_btnMode_clicked() {
     Value.clear();
     this->saveValue();
 
-    m_timer->stop();
+    if(m_timer != NULL)
+    {
+        m_timer->stop();
+    }
 //    ui->btnManually_loop->setStyleSheet("background-color:rgb(255, 255, 255)");
 //    ui->btnManually_loop->setEnabled(true);
     ui->gManual_Loop->setEnabled(true);
     btn_AlternateLoop_clickFlag = false;
-
     emit valueChange(Value);
 }
 #define V_SAVE(WIDGET)   QSettings("config.ini", QSettings::IniFormat).setValue("balance/" + WIDGET->objectName(), WIDGET->value());

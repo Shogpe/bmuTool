@@ -73,8 +73,11 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gManual->hide();
                 ui->gForce->hide();
                 ui->gManual_Loop->show();
-                m_timer = new QTimer(this);
-                connect(m_timer, &QTimer::timeout, this, &frmBalanceBox_WM::timerUpdate);
+                if(m_timer == NULL)
+                {
+                    m_timer = new QTimer(this);
+                    connect(m_timer, &QTimer::timeout, this, &frmBalanceBox_WM::timerUpdate);
+                }
                 break;
             default:
                 ui->gAuto->hide();
@@ -296,7 +299,10 @@ void frmBalanceBox_WM::on_btnMode_clicked() {
 
     Value.clear();
     this->saveValue();
-    m_timer->stop();
+    if(m_timer != NULL)
+    {
+        m_timer->stop();
+    }
     ui->gManual_Loop->setEnabled(true);
     btn_AlternateLoop_clickFlag = false;
 
