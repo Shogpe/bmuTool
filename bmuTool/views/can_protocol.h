@@ -322,10 +322,10 @@ typedef struct
 
 typedef struct
 {
-    uint8_t EnterBootCnt;        // 进入boot心跳计数
-    uint16_t PrjNum;             // 项目名
-    uint16_t BootVersion;        // boot版本信息
-    bool    bl_initFlag;         // 字典初始化标志
+    uint8_t  u8_EnterBootCnt;        // 进入boot心跳计数
+    uint16_t u16_PrjNum;             // 项目名
+    uint16_t u16_BootVersion;        // boot版本信息
+    bool     bl_initFlag;            // 字典初始化标志
 }BOOT_AutoUPLoad_WM;
 
 typedef struct
