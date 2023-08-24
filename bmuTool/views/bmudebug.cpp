@@ -536,12 +536,12 @@ void bmuDebug::timer_bmu2_0() {
             msg.data[3] |= (1<<3);                           // bit3:均衡概要状态信息
             msg.data[3] |= (bmu_REQ_flag.bmuVersionFlag<<4); // bit4:读BMU版本信息使能
             msg.data[3] |= (bmu_REQ_flag.barCodeFlag<<5);    // bit5:读BMU条码信息使能
-            msg.data[3] |= (bmu_REQ_flag.bmuVersionFlag<<6); // bit6:读BMUBoot版本信息使能
+            msg.data[3] |= (bmu_REQ_flag.bmuBootVersionFlag<<6); // bit6:读BMUBoot版本信息使能
 
 
             bmu_REQ_flag.bmuVersionFlag = false;             // 版本信息不能一直请求,按需使能
             bmu_REQ_flag.barCodeFlag = false;                // 条码信息不能一直请求,按需使能
-            bmu_REQ_flag.bmuVersionFlag = false;             // Boot版本信息不能一直请求,按需使能
+            bmu_REQ_flag.bmuBootVersionFlag = false;         // Boot版本信息不能一直请求,按需使能
 
             msg.data[4] = 0x0F;                      // 详细帧信息
 
@@ -2454,7 +2454,7 @@ void bmuDebug::pushButton_clicked() {
         }
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
-            bmu_REQ_flag.bmuVersionFlag = true;
+            bmu_REQ_flag.bmuBootVersionFlag = true;
             statusBarMulChl = ch_BootVersion;
         }
     }
