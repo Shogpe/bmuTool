@@ -106,14 +106,19 @@ class bmuDebug : public QWidget {
    public:
     explicit bmuDebug(QWidget *parent = nullptr);
     ~bmuDebug();
-    bool parseData(can_message_t &msg);
-    bool parseData_V1_1(can_message_t &msg);
-    bool parseData_v2_0(can_message_t &msg);
-    BMU_DATA_T m_bmu_data;    
-    void uiUpdate();
+
+    BMU_DATA_T m_bmu_data = {0};
     void doCommand(uint16_t v[4], int ptp);
+    bool parseData(can_message_t &msg);
+
+    WM_BMU_DATA_T m_bmu_data_WM = {0};
     void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp, uint8_t pf);
     void doCommandV2_0(uint16_t value[4],int ptp, uint8_t pf);
+    bool parseData_v2_0(can_message_t &msg);
+
+
+    void uiUpdate();
+
     int get_all_addr();
     QString sendGetVersionAsk(uint8_t addr);
     bool sendBarCodeAsk(uint8_t addr);   
@@ -128,6 +133,7 @@ private:
     int can_proto_ver = PRO_ACTIVE_AND_PASSIVE;
     QTimer *m_timer;
     frmBalanceBox *inputBalance;      // 主动与被动协议的主动均衡对象
+
     frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
     LocalIDSetForm localIDSetForm;
     frmSaveLog savelog;

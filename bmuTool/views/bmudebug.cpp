@@ -1488,7 +1488,7 @@ bool bmuDebug::parseData_V1_1(can_message_t& msg) {
 bool bmuDebug::parseData_v2_0(can_message_t& msg) {
     // 解压包
     J1939_Packet_Typedef CanPacket;
-    //uint8_t BmuAddr;  // BMU偏移地址
+    uint8_t BmuAddr;  // BMU偏移地址
     do {
         if (true == J1939_Unpack(&msg, &CanPacket)) {
             // 回应类型不对或BMU地址超范围均结束本次循环
@@ -1499,124 +1499,218 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             //  SYS_MAX_CANxBmuNum为CAN2数据
             // 单CAN
             if (CanPacket.id.PS >= SYS_MAX_BmuNum) continue;
-            //BmuAddr = CanPacket.id.PS;
-            BMU_DATA_T* pBmuData = &m_bmu_data;
+            BmuAddr = CanPacket.id.PS;
+            WM_BMU_DATA_T *pBmuData =&m_bmu_data_WM;
             uint16_t value_type = CanPacket.id.PF;
 
             switch (value_type) {
-                case 0x00:  // 总电压,极柱温度,告警信息
-                    pBmuData->Udc = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;  // 单位V
-                    pBmuData->Tpole[0] = CanPacket.u8Data[2] - 50.0;         // 单位℃
-                    pBmuData->Tpole[1] = CanPacket.u8Data[3] - 50.0;         // 单位℃
-                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[4]);       // 状态信息
-                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[6]);          // 告警信息
+                case 0x00:  // 总电压,极柱温度
+                    pBmuData->d_TotalVol = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;        // 总电压，单位V
+                    pBmuData->d_Tpole[0] = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0;   // 极柱温度1，单位℃
+                    pBmuData->d_Tpole[1] = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;   // 极柱温度2，单位℃
+                    pBmuData->d_TpoleMax = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;   // 最高极柱温度，单位℃
                     break;
-                case 0x01:  // 单体概要信息
-                    pBmuData->UMaxId = CanPacket.u8Data[0];                   //最高单体编号
-                    pBmuData->UMax = pu8ToU16(&CanPacket.u8Data[1]) / 1000.0; //最高单体电压值 V
-                    pBmuData->UMinId = CanPacket.u8Data[3];                   //最低单体编号
-                    pBmuData->UMin = pu8ToU16(&CanPacket.u8Data[4]) / 1000.0; //最低单体电压值 V
-                    pBmuData->NcellU = CanPacket.u8Data[6];                   //电池pack单体数量
+                case 0x01: // 状态信息
+                    pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[0]);         // 状态信息
+                    pBmuData->u16_Alarm = pu8ToU16(&CanPacket.u8Data[2]);          // 告警信息
                     break;
-                case 0x02:  // 温度概要信息
-                    pBmuData->TMaxId = CanPacket.u8Data[0];                   //最高温度编号
-                    pBmuData->TMax = CanPacket.u8Data[1] - 40.0;              //最高温度值
-                    pBmuData->TMinId = CanPacket.u8Data[2];                   //最低温度编号
-                    pBmuData->TMin = CanPacket.u8Data[3] - 40.0;              //最低温度值
-                    pBmuData->TPoleMax = CanPacket.u8Data[4] - 40.0;          //最高极柱温度值
-                    pBmuData->TPoleMin = CanPacket.u8Data[5] - 40.0;          //最低极柱温度值
-                    pBmuData->NcellT = CanPacket.u8Data[6];                   //电池温度数量
-                    pBmuData->NpoleT = CanPacket.u8Data[7];                   //极柱温度数量
+                case 0x02:  // 单体概要信息
+                    pBmuData->u8_UMaxId = CanPacket.u8Data[0];                   //最高单体编号
+                    pBmuData->d_UMax = pu8ToU16(&CanPacket.u8Data[1]) / 1000.0;  //最高单体电压值 V
+                    pBmuData->u8_UMinId = CanPacket.u8Data[3];                   //最低单体编号
+                    pBmuData->d_UMin = pu8ToU16(&CanPacket.u8Data[4]) / 1000.0;  //最低单体电压值 V
+                    pBmuData->u8_NcellU = CanPacket.u8Data[6];                   //电池pack单体数量
                     break;
-                case 0x03:  // 被动均衡概要状态信息
-                    pBmuData->BalanceTMaxId = CanPacket.u8Data[0];            //最高均衡温度编号
-                    pBmuData->BalanceTMax = CanPacket.u8Data[1] - 50.0;       //最高均衡温度值
-                    pBmuData->BalanceTMinId = CanPacket.u8Data[2];            //最低均衡温度编号
-                    pBmuData->BalanceTMin = CanPacket.u8Data[3] - 50.0;       //最低均衡温度值
-                    pBmuData->NBalanceT = CanPacket.u8Data[4];                //均衡温度数量
-                    pBmuData->BalanceN = CanPacket.u8Data[5];                 //均衡开启通道数量
-                    pBmuData->BalanceErr = CanPacket.u8Data[6];               //均衡告警信息
-                    pBmuData->BalanceMode = CanPacket.u8Data[7];              //均衡模式
-                    break;               
-                case 0x05:
-                case 0x06:
-                case 0x07:
-                case 0x08:
-                case 0x09:
-                case 0x0A:
-                case 0x0B:
-                case 0x0C:
-                case 0x0D:
-                case 0x0E:
-                case 0x0F:
-                case 0x10:
+                case 0x03:  // 温度概要信息
+                    pBmuData->u8_TMaxId = CanPacket.u8Data[0];                       //最高温度编号
+                    pBmuData->d_TMax = (pu8ToU16(&CanPacket.u8Data[1])-500) / 10.0;  //最高电池包温度值
+                    pBmuData->u8_TMinId = CanPacket.u8Data[3];                       //最低温度编号
+                    pBmuData->d_TMin = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;  //最低温度值
+                    pBmuData->u8_NcellT = CanPacket.u8Data[6];                       //电池包温度数量
+                    break;
+                case 0x07:  // 被动均衡概要信息
+                    pBmuData->P_BlcInfo.u8_Mode      = CanPacket.u8Data[0];                         //均衡模式
+                    pBmuData->P_BlcInfo.u8_MaxTPose  = CanPacket.u8Data[1];                         //最高均衡温度位置
+                    pBmuData->P_BlcInfo.d_MaxTValue = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0;  //最高均衡温度值
+                    pBmuData->P_BlcInfo.u8_TNum      = CanPacket.u8Data[4];                         //均衡温度数量
+                    pBmuData->P_BlcInfo.u8_ChlNum    = CanPacket.u8Data[5];                         //均衡通道开启数量
+                    pBmuData->P_BlcInfo.u16_Alarm    = pu8ToU16(&CanPacket.u8Data[6]);              //均衡告警信息
+                    break;
+                case 0x08:  // 主动均衡概要信息1
+                    pBmuData->A_BlcInfo_1.u8_Mode     = CanPacket.u8Data[0];                         //均衡模式
+                    pBmuData->A_BlcInfo_1.d_Cur       = (CanPacket.u8Data[1]-100) / 10.0;            //均衡电流A
+                    pBmuData->A_BlcInfo_1.d_Vol       = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;     //均衡电压V
+                    pBmuData->A_BlcInfo_1.u8_DisChlN  = CanPacket.u8Data[4];                         //放电通道数
+                    pBmuData->A_BlcInfo_1.u8_ChgChlN  = CanPacket.u8Data[5];                         //充电通道数
+                    pBmuData->A_BlcInfo_1.u16_Alarm   = pu8ToU16(&CanPacket.u8Data[6]);              //均衡告警信息
+                    break;
+                case 0x09:  // 主动均衡概要信息2
+                   pBmuData->u64_ChlLockStatus = pu8ToU64(&CanPacket.u8Data[0]);                     //通道56-1故障/闭锁状态
+                   break;
+                case 0x0A:  // 主动均衡概要信息3
+                    pBmuData->d_BalanceCur[0] = (CanPacket.u8Data[0]-100) / 10.0;                      //通道1均衡电流
+                    pBmuData->d_BalanceCur[1] = (CanPacket.u8Data[1]-100) / 10.0;                      //通道2均衡电流
+                    pBmuData->d_BalanceCur[2] = (CanPacket.u8Data[2]-100) / 10.0;                      //通道3均衡电流
+                    pBmuData->d_BalanceCur[3] = (CanPacket.u8Data[3]-100) / 10.0;                      //通道4均衡电流
+                    pBmuData->d_BalanceCur[4] = (CanPacket.u8Data[4]-100) / 10.0;                      //通道5均衡电流
+                    pBmuData->d_BalanceCur[5] = (CanPacket.u8Data[5]-100) / 10.0;                      //通道6均衡电流
+                    pBmuData->d_BalanceCur[6] = (CanPacket.u8Data[6]-100) / 10.0;                      //通道7均衡电流
+                    pBmuData->d_BalanceCur[7] = (CanPacket.u8Data[7]-100) / 10.0;                      //通道8均衡电流
+                    break;
+                case 0x0B:  // 主动均衡概要信息4
+                    pBmuData->d_BalanceCur[8]  = (CanPacket.u8Data[0]-100) / 10.0;                     //通道9均衡电流
+                    pBmuData->d_BalanceCur[9]  = (CanPacket.u8Data[1]-100) / 10.0;                     //通道10均衡电流
+                    pBmuData->d_BalanceCur[10] = (CanPacket.u8Data[2]-100) / 10.0;                     //通道11均衡电流
+                    pBmuData->d_BalanceCur[11] = (CanPacket.u8Data[3]-100) / 10.0;                     //通道12均衡电流
+                    pBmuData->d_BalanceCur[12] = (CanPacket.u8Data[4]-100) / 10.0;                     //通道13均衡电流
+                    pBmuData->d_BalanceCur[13] = (CanPacket.u8Data[5]-100) / 10.0;                     //通道14均衡电流
+                    pBmuData->d_BalanceCur[14] = (CanPacket.u8Data[6]-100) / 10.0;                     //通道15均衡电流
+                    pBmuData->d_BalanceCur[15] = (CanPacket.u8Data[7]-100) / 10.0;                     //通道16均衡电流
+                    break;
+                case 0x10: // 单体电压信息
                 case 0x11:
                 case 0x12:
                 case 0x13:
-                case 0x14:{
-                    uint16_t offset_id = (value_type - 0x05) * 4U;
+                case 0x14:
+                case 0x15:
+                case 0x16:
+                case 0x17:
+                case 0x18:
+                case 0x19:
+                case 0x1A:
+                case 0x1B:
+                case 0x1C:
+                case 0x1D:
+                case 0x1E:
+                case 0x1F:{
+                    uint16_t offset_id = (value_type - 0x10) * 4U;
                     uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 4);
                     for (uint8_t i = 0; i < loop; i++) {
                         if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
-                        pBmuData->Ucell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]) / 1000.0;
+                        pBmuData->d_Ucell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]) / 1000.0;
                     };
-                } break;            
-                case 0x20:
-                case 0x21:
-                case 0x22:
-                case 0x23:
-                case 0x24:
-                case 0x25:
-                case 0x26:
-                case 0x27: {
-                    uint16_t offset_id = (value_type - 0x20) * 8U;
-                    uint16_t loop = MIN(SYS_MAX_BMU_PackTNum - offset_id, 8);
+                } break;
+                case 0x28: // 电池包温度信息
+                case 0x29:
+                case 0x2A:
+                case 0x2B:
+                case 0x2C:
+                case 0x2D:
+                case 0x2E:
+                case 0x2F:
+                case 0x30:
+                case 0x31:
+                case 0x32:
+                case 0x33:
+                case 0x34:
+                case 0x35:
+                case 0x36:
+                case 0x37: {
+                    uint16_t offset_id = (value_type - 0x28) * 4U;
+                    uint16_t loop = MIN(SYS_MAX_BMU_PackTNum - offset_id, 4);
                         for (uint8_t i = 0; i < loop; i++) {
-                            pBmuData->Tcell[i + offset_id] = CanPacket.u8Data[i] - 40.0;
+                            pBmuData->d_Tcell[i + offset_id] = (pu8ToU16(&CanPacket.u8Data[2*i])-500) / 10.0;
                         };
                     } break;
-                case 0x30:  // 单体均衡状态
-                    pBmuData->BalanceStatus = pu8ToU64(CanPacket.u8Data);
+                case 0x40:  // 单体均衡状态
+                    pBmuData->u64_BalanceStatus = pu8ToU64(CanPacket.u8Data);
                     break;
-                case 0x31: {  // 电压采样线束状态
+                case 0x41: {  // 电压采样线束状态
                     uint64_t status = pu8ToU64(CanPacket.u8Data);
-                    pBmuData->Ubreak = status & 0x00FFFFFFFFFF;
-                    pBmuData->Ubreak2 = CanPacket.u8Data[0];
-                    //                    pBmuData->Ubreak2 = 0xFF;
+                    pBmuData->u64_OpenLineCH = status & 0x00FFFFFFFFFF;
+                    pBmuData->u8_OpenLineCH = CanPacket.u8Data[0];
                 } break;
-                case 0x32:  // BMU 版本号
-                    memcpy(&pBmuData->BMUVerInfor_WM[0],&CanPacket.u8Data[0],8);
+                case 0x42:  // BMU 版本号
+                    memcpy(&pBmuData->u8_BMUVerInfor[0],&CanPacket.u8Data[0],8);
                     break;
-                case 0x33:  // BMU 条码信息
-                    memcpy(&pBmuData->BMU_BarCode_WM[0],&CanPacket.u8Data[0],8);
+                case 0x43:  // BMU 条码信息
+                    memcpy(&pBmuData->u8_BMU_BarCode[0],&CanPacket.u8Data[0],8);
                     break;
-                case 0x34:  // BMU Boot版本信息
-                    memcpy(&pBmuData->BMU_BOOTVer_WM[0],&CanPacket.u8Data[0],8);
+                case 0x44:  // BMU Boot版本信息
+                    memcpy(&pBmuData->u8_BMU_BOOTVer[0],&CanPacket.u8Data[0],8);
                     break;
-                case 0x80:  // 均衡概要状态信息1(主动均衡)
-                    pBmuData->BalanceMode_WM = CanPacket.u8Data[0];                 // 均衡模式
-                    pBmuData->BalanceCur_WM  = (CanPacket.u8Data[1]-100)/10;        // 实际均衡电流
-                    pBmuData->VolValue24V_WM = pu8ToU16(&CanPacket.u8Data[2])/1000; // 24V电压
-                    pBmuData->DisChargeChl_WM  = CanPacket.u8Data[4];               // 放电通道数
-                    pBmuData->ChargeChl_WM  = CanPacket.u8Data[5];                  // 充电通道数
-                    pBmuData->BalanceErr_WM = pu8ToU16(&CanPacket.u8Data[6]);       // 均衡告警信息
+                case 0x50: // 电池充电容量信息
+                case 0x51:
+                case 0x52:
+                case 0x53:
+                case 0x54:
+                case 0x55:
+                case 0x56:
+                case 0x57:
+                case 0x58:
+                case 0x59:
+                case 0x5A:
+                case 0x5B:
+                case 0x5C:
+                case 0x5D:
+                case 0x5E:
+                case 0x5F: {
+                    uint16_t offset_id = (value_type - 0x50) * 4U;
+                    uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 4);
+                        for (uint8_t i = 0; i < loop; i++) {
+                            pBmuData->u16_ChgCcell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2*i]);
+                        };
+                    } break;
+                case 0x70: // 电池放电容量信息
+                case 0x71:
+                case 0x72:
+                case 0x73:
+                case 0x74:
+                case 0x75:
+                case 0x76:
+                case 0x77:
+                case 0x78:
+                case 0x79:
+                case 0x7A:
+                case 0x7B:
+                case 0x7C:
+                case 0x7D:
+                case 0x7E:
+                case 0x7F: {
+                    uint16_t offset_id = (value_type - 0x70) * 4U;
+                    uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 4);
+                        for (uint8_t i = 0; i < loop; i++) {
+                            pBmuData->u16_DisCcell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2*i]);
+                        };
+                    } break;
+                case 0xFE:  // BMU 主动上传数据
+
+                    if(!pBmuData->app_auto_dic.keys().contains(BmuAddr))
+                    {
+                        APP_AutoUPLoad_WM *status = new APP_AutoUPLoad_WM;
+                        pBmuData->app_auto_dic[BmuAddr] = status;
+                    }
+                    pBmuData->app_auto_dic[BmuAddr]->u8_BomaAddr = CanPacket.u8Data[0];
+                    pBmuData->app_auto_dic[BmuAddr]->u8_ConnectAddr = CanPacket.u8Data[1];
+                    pBmuData->app_auto_dic[BmuAddr]->u16_StatusInfor= pu8ToU16(&CanPacket.u8Data[2]);
+                    pBmuData->app_auto_dic[BmuAddr]->u16_AlarmInfor = pu8ToU16(&CanPacket.u8Data[4]);
+                    pBmuData->app_auto_dic[BmuAddr]->u16_MCU_ID     = pu8ToU16(&CanPacket.u8Data[6]);
+                    pBmuData->app_auto_dic[BmuAddr]->bl_initFlag    = false;
                     break;
-                case 0x81:  // 均衡概要状态信息2(主动均衡)
-                    pBmuData->BalanceErrChl_WM = pu8ToU64(&CanPacket.u8Data[0]);
-                    break;
-                case 0xFE:  // BMU 主动上传数据                   
-                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[0]);
-                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[2]);
-                    //
-                    pBmuData->UniqueID[0] = CanPacket.u8Data[4];
-                    pBmuData->UniqueID[1] = CanPacket.u8Data[5];
-                    pBmuData->UniqueID[2] = CanPacket.u8Data[6];
-                    pBmuData->UniqueID[3] = CanPacket.u8Data[7];
+                case 0xC2:  // Boot主动上传数据
+                    if(!pBmuData->boot_auto_dic.keys().contains(BmuAddr))
+                    {
+                        BOOT_AutoUPLoad_WM *status = new BOOT_AutoUPLoad_WM;
+
+                        status->u8_EnterBootCnt = 0;
+                        pBmuData->boot_auto_dic[BmuAddr] = status;
+                    }
+
+                    pBmuData->boot_auto_dic[BmuAddr]->u8_EnterBootCnt++;
+                    if(pBmuData->boot_auto_dic[BmuAddr]->u8_EnterBootCnt == 0 )
+                    {
+                        pBmuData->boot_auto_dic[BmuAddr]->u8_EnterBootCnt = 1;
+                    }
+                    pBmuData->boot_auto_dic[BmuAddr]->u16_PrjNum = pu8ToU16(&msg.data[0]);
+                    pBmuData->boot_auto_dic[BmuAddr]->u16_BootVersion = pu8ToU16(&msg.data[2]);
+                    pBmuData->boot_auto_dic[BmuAddr]->bl_initFlag = false;
                     break;
                 default:
                     break;
             }
-        } else {
+        }
+        else
+        {
             qDebug() << "unpack err!";
         }
     } while (0);
