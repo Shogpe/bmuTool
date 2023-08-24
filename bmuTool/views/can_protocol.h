@@ -210,9 +210,8 @@ typedef struct
     uint8_t EnterBootCnt;        // 进入boot心跳计数
     uint16_t PrjNum;             // 项目名
     uint16_t BootVersion;        // boot版本信息
-    bool    bl_initFlag;         // 字典初始化标志
+    bool    bl_initFlag;          // 字典初始化标志
 }BMU_BOOT_T;
-
 
 typedef struct {
     // 1.0协议数据
@@ -220,7 +219,6 @@ typedef struct {
     double Ucell[SYS_MAX_BMU_CellNum];          // 单体电压
     double Tcell[SYS_MAX_BMU_PackTNum];         // 电池温度
     double Tpole[SYS_MAX_BMU_PoleTNum];         // 极柱温度
-    double TpoleMax;                            // 最高极柱温度
     double Trise;                               // 温升
     double BalanceIa;                           // 均衡电流
     double Balance24;                           // 均衡24V电压
@@ -230,7 +228,7 @@ typedef struct {
     uint16_t Echg[SYS_MAX_BMU_CellNum];
     uint16_t Edischg[SYS_MAX_BMU_CellNum];
 
-//    uint8_t BalanceMode;
+    uint8_t BalanceMode;
     int8_t BalanceIset;
     uint8_t BalanceNchg;  // 充电均衡通道数
     uint8_t BalanceNdischg;
@@ -241,7 +239,7 @@ typedef struct {
     uint8_t BMUVersionInfor[6];
     uint8_t BMU_BOOTVersion[4];
 
-//    uint16_t BalanceErr;  // 均衡故障
+    uint16_t BalanceErr;  // 均衡故障
 
     uint16_t HardVer;
     uint32_t SoftVer;
@@ -254,8 +252,8 @@ typedef struct {
 
     uint16_t NcellU;
     uint16_t NcellT;
-//  uint16_t NpoleT;
-//  uint16_t NBalanceT;
+    uint16_t NpoleT;
+    uint16_t NBalanceT;
 
     uint16_t boma;
     uint16_t addr;
@@ -263,70 +261,51 @@ typedef struct {
     uint16_t Sleep;
 
     // BMU1_1新增协议数据
-//    uint16_t fan_status;
-//    uint16_t warn;
-//    uint16_t UMaxId;
-//    double UMax;
-//    uint16_t UMinId;
-//    double UMin;
-      uint16_t TMinId;
-      double TMin;
-      uint16_t TMaxId;
-      double TMax;
-//    uint16_t TPoleMinId;
-//    double TPoleMin;
-//    uint16_t TPoleMaxId;
-//    double TPoleMax;
-//    uint8_t BalanceN;  // 均衡开启数量
-//    uint16_t BalanceTMaxId;
-//    double BalanceTMax;  // 均衡最高温度
-//    uint16_t BalanceTMinId;
-//    double BalanceTMin;  // 均衡最低温度
-//    uint8_t BalanceByte[7];
-
-    //
-//    double UcellMax[SYS_MAX_BMU_CellNum];
-//    double UcellMin[SYS_MAX_BMU_CellNum];
-//    double UcellDiff[SYS_MAX_BMU_CellNum];  // 单体电压极值差
-//    double UcellMaxHis; // 历史极值
-//    uint16_t UcellMaxHisId;
-//    double UcellMinHis;
-//    uint16_t UcellMinHisId;
-
-    // 液冷与并充协议数据
+    uint16_t fan_status;
+    uint16_t warn;
     uint16_t UMaxId;
     double UMax;
     uint16_t UMinId;
     double UMin;
+    uint16_t TMinId;
+    double TMin;
+    uint16_t TMaxId;
+    double TMax;
+    uint16_t TPoleMinId;
+    double TPoleMin;
+    uint16_t TPoleMaxId;
+    double TPoleMax;
+    uint8_t BalanceN;  // 均衡开启数量
+    uint16_t BalanceTMaxId;
+    double BalanceTMax;  // 均衡最高温度
+    uint16_t BalanceTMinId;
+    double BalanceTMin;  // 均衡最低温度
+    uint8_t BalanceByte[7];
 
+    //
+    double UcellMax[SYS_MAX_BMU_CellNum];
+    double UcellMin[SYS_MAX_BMU_CellNum];
+    double UcellDiff[SYS_MAX_BMU_CellNum];  // 单体电压极值差
+    double UcellMaxHis; // 历史极值
+    uint16_t UcellMaxHisId;
+    double UcellMinHis;
+    uint16_t UcellMinHisId;
 
-//    // 均衡概要状态信息1(主动均衡)
-//    uint8_t BalanceMode_WM;   // 均衡模式
-//    double  BalanceCur_WM;    // 均衡电流
-//    double  VolValue24V_WM;   // 24V电压
-//    uint8_t DisChargeChl_WM;  // 放电通道数
-//    uint8_t ChargeChl_WM;     // 充电通道数
-//    uint16_t BalanceErr_WM;   // 均衡告警
-//    // 均衡概要状态信息2(主动均衡)
-//    uint64_t BalanceErrChl_WM;  // 均衡故障/闭锁通道
-//    uint8_t BMUVerInfor_WM[8];  // BMU版本信息
-//    uint8_t BMU_BOOTVer_WM[8];  // BMUboot版本信息
-//    uint8_t BMU_BarCode_WM[8];  // BMU条码信息
+    // 液冷与并充协议数据
+    // 均衡概要状态信息1(主动均衡)
+    uint8_t BalanceMode_WM;   // 均衡模式
+    double  BalanceCur_WM;    // 均衡电流
+    double  VolValue24V_WM;   // 24V电压
+    uint8_t DisChargeChl_WM;  // 放电通道数
+    uint8_t ChargeChl_WM;     // 充电通道数
+    uint16_t BalanceErr_WM;   // 均衡告警
+    // 均衡概要状态信息2(主动均衡)
+    uint64_t BalanceErrChl_WM;  // 均衡故障/闭锁通道
+    uint8_t BMUVerInfor_WM[8];  // BMU版本信息
+    uint8_t BMU_BOOTVer_WM[8];  // BMUboot版本信息
+    uint8_t BMU_BarCode_WM[8];  // BMU条码信息
 } BMU_DATA_T;
 
-typedef struct
-{
-    double Udc;                       // 总电压
-    struct
-    {
-        uint8_t  Mode;                // 均衡模式
-        uint8_t  MaxTPose;            // 最高均衡温度位置
-        uint16_t MaxTValue;           // 最高均衡温度值
-        uint8_t  TNum;                // 均衡温度数量
-        uint8_t  ChlNum;              // 均衡开启通道数量
-        uint16_t Alarm;               // 均衡告警信息
-    }P_BlcInfo;
-}WM_BMU_DATA_T;
 
 
 

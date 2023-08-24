@@ -1504,40 +1504,31 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             uint16_t value_type = CanPacket.id.PF;
 
             switch (value_type) {
-                case 0x00:  // 总电压,极柱温度
-                    pBmuData->Udc = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;             // 总电压，单位V
-                    pBmuData->Tpole[0] = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0;   // 极柱温度1，单位℃
-                    pBmuData->Tpole[1] = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;   // 极柱温度2，单位℃
-                    pBmuData->TpoleMax = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;   // 最高极柱温度，单位℃
+                case 0x00:  // 总电压,极柱温度,告警信息
+                    pBmuData->Udc = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;  // 单位V
+                    pBmuData->Tpole[0] = CanPacket.u8Data[2] - 50.0;         // 单位℃
+                    pBmuData->Tpole[1] = CanPacket.u8Data[3] - 50.0;         // 单位℃
+                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[4]);       // 状态信息
+                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[6]);          // 告警信息
                     break;
-                case 0x01: // 状态信息
-                    pBmuData->Status = pu8ToU16(&CanPacket.u8Data[0]);       // 状态信息
-                    pBmuData->Err = pu8ToU16(&CanPacket.u8Data[2]);          // 告警信息
-                    break;
-                case 0x02:  // 单体概要信息
+                case 0x01:  // 单体概要信息
                     pBmuData->UMaxId = CanPacket.u8Data[0];                   //最高单体编号
                     pBmuData->UMax = pu8ToU16(&CanPacket.u8Data[1]) / 1000.0; //最高单体电压值 V
                     pBmuData->UMinId = CanPacket.u8Data[3];                   //最低单体编号
                     pBmuData->UMin = pu8ToU16(&CanPacket.u8Data[4]) / 1000.0; //最低单体电压值 V
                     pBmuData->NcellU = CanPacket.u8Data[6];                   //电池pack单体数量
                     break;
-                case 0x03:  // 温度概要信息
-                    pBmuData->TMaxId = CanPacket.u8Data[0];                       //最高温度编号
-                    pBmuData->TMax = (pu8ToU16(&CanPacket.u8Data[1])-500) / 10.0; //最高电池包温度值
-                    pBmuData->TMinId = CanPacket.u8Data[3];                       //最低温度编号
-                    pBmuData->TMin = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0; //最低温度值
-                    pBmuData->NcellT = CanPacket.u8Data[6];                       //电池包温度数量
+                case 0x02:  // 温度概要信息
+                    pBmuData->TMaxId = CanPacket.u8Data[0];                   //最高温度编号
+                    pBmuData->TMax = CanPacket.u8Data[1] - 40.0;              //最高温度值
+                    pBmuData->TMinId = CanPacket.u8Data[2];                   //最低温度编号
+                    pBmuData->TMin = CanPacket.u8Data[3] - 40.0;              //最低温度值
+                    pBmuData->TPoleMax = CanPacket.u8Data[4] - 40.0;          //最高极柱温度值
+                    pBmuData->TPoleMin = CanPacket.u8Data[5] - 40.0;          //最低极柱温度值
+                    pBmuData->NcellT = CanPacket.u8Data[6];                   //电池温度数量
+                    pBmuData->NpoleT = CanPacket.u8Data[7];                   //极柱温度数量
                     break;
-                case 0x07:  // 被动均衡概要信息
-                    pBmuData->balanceInfor_N.Mode      = CanPacket.u8Data[0];                         //均衡模式
-                    pBmuData->balanceInfor_N.MaxTPose  = CanPacket.u8Data[1];                         //最高均衡温度位置
-                    pBmuData->balanceInfor_N.MaxTValue = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0; //最高均衡温度值
-                    pBmuData->balanceInfor_N.TNum      = CanPacket.u8Data[4];                         //均衡温度数量
-                    pBmuData->balanceInfor_N.ChlNum    = CanPacket.u8Data[5];                         //均衡通道开启数量
-                    pBmuData->balanceInfor_N.Alarm     = pu8ToU16(&CanPacket.u8Data[6]);              //均衡告警信息
-
-                    break;
-                case 0x07:  // 被动均衡概要状态信息
+                case 0x03:  // 被动均衡概要状态信息
                     pBmuData->BalanceTMaxId = CanPacket.u8Data[0];            //最高均衡温度编号
                     pBmuData->BalanceTMax = CanPacket.u8Data[1] - 50.0;       //最高均衡温度值
                     pBmuData->BalanceTMinId = CanPacket.u8Data[2];            //最低均衡温度编号
