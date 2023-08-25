@@ -21,6 +21,7 @@ class SingleBmuModel : public QAbstractTableModel {
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     bool setData(const QModelIndex &index, const QVariant &value, int role);
     void setBmuData(BMU_DATA_T &bmu_data);
+    void setBmuData(WM_BMU_DATA_T &bmu_data);
     uint64_t getChecked() {
         uint64_t value = 0;
         QHash<int, uint>::iterator iter;

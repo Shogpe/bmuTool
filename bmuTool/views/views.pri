@@ -15,8 +15,9 @@ HEADERS += \
     $$PWD/singlebmumodel.h $$PWD/frmaddrbox.h
 
 SOURCES += \
-    $$PWD/bmudebug.cpp $$PWD/can_protocol.c \
+    $$PWD/bmudebug.cpp \
     $$PWD/buttondelegate.cpp \
+    $$PWD/can_protocol.cpp \
     $$PWD/localidsetform.cpp \
     $$PWD/singlebmumodel.cpp $$PWD/frmaddrbox.cpp
 

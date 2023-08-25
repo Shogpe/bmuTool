@@ -12,7 +12,7 @@
 #include "frmbalancebox/frmbalancebox.h"
 #include "localidsetform.h"
 #include "singlebmumodel.h"
-//#include "can_protocol.h"
+#include "can_protocol.h"
 
 namespace Ui {
 class bmuDebug;
@@ -138,7 +138,6 @@ private:
     LocalIDSetForm localIDSetForm;
     frmSaveLog savelog;
     SingleBmuModel *bmuModel;
-    //std::map<uint, board_addr_t*> addrDic;
     QMap<uint,board_addr_t*>addrDic;
     QMap<int,BMU_STATUS_T*>app_status_dic;
     QMap<int,BMU_BOOT_T*>boot_status_dic;
@@ -158,11 +157,11 @@ private:
 
     uint8_t current_bmu_id;
 
-    void ParseBootVer_WM(BMU_DATA_T* pBmuData);
+    void ParseBootVer_WM(WM_BMU_DATA_T* pBmuData);
 
-    void ParseBMUVer_WM(BMU_DATA_T* pBmuData);
+    void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
 
-    void ParseBarCode_WM(BMU_DATA_T* pBmuData);
+    void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
 
 private slots:
     void btn_clicked();
