@@ -151,8 +151,6 @@ private:
     void UpDateBootStatusUI();
     void UpDateBMUStatusUI();
 
-    uint8_t current_bmu_id;
-
 private:
     frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
 

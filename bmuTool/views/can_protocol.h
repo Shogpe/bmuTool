@@ -263,6 +263,12 @@ typedef struct {
     double UcellMax[SYS_MAX_BMU_CellNum];
     double UcellMin[SYS_MAX_BMU_CellNum];
     double UcellDiff[SYS_MAX_BMU_CellNum];
+
+    double UcellMaxHisId;
+    double UcellMaxHis;
+    double UcellMinHisId;
+    double UcellMinHis;
+
 } BMU_DATA_T;
 
 
@@ -333,10 +339,10 @@ typedef struct
 
     double d_Tcell[SYS_MAX_BMU_PackTNum];         // 电池温度
 
-    uint64_t u64_BalanceStatus;         // 单体均衡状态bit56-1对应ch56_1
+    uint64_t u64_BalanceStatus;                   // 单体均衡状态bit56-1对应ch56_1
 
-    uint64_t u64_OpenLineCH;            // 断线通道bit56-1对应ch56_1
-    uint8_t  u8_OpenLineCH;             // 断线通道bit3对应ch43 bit2对应ch29 bit1对应ch15 bit0对应ch1-0
+    uint64_t u64_OpenLineCH;                      // 断线通道bit56-1对应ch56_1
+    uint8_t  u8_OpenLineCH;                       // 断线通道bit3对应ch43 bit2对应ch29 bit1对应ch15 bit0对应ch1-0
 
     uint8_t u8_BMUVerInfor[8];                // BMU版本信息
 
@@ -356,6 +362,11 @@ typedef struct
     double UcellMax[SYS_MAX_BMU_CellNum];
     double UcellMin[SYS_MAX_BMU_CellNum];
     double UcellDiff[SYS_MAX_BMU_CellNum];
+
+    uint8_t u8_UcellMaxHisId;
+    double  d_UcellMaxHis;
+    uint8_t u8_UcellMinHisId;
+    double  d_UcellMinHis;
 
 }WM_BMU_DATA_T;
 

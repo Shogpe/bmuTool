@@ -176,9 +176,8 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     ui->canDstAddr->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/dstaddr", "1").toString());
 
     connect(ui->canDstAddr, &QComboBox::currentTextChanged, this,
-            [this](const QString& text) {
-                        QSettings("config.ini", QSettings::IniFormat).setValue("bmu/dstaddr", text),
-                        this->current_bmu_id = (uint8_t)text.toInt(); });
+            [](const QString& text) {
+                        QSettings("config.ini", QSettings::IniFormat).setValue("bmu/dstaddr", text);});
 
 
 
@@ -602,7 +601,7 @@ void bmuDebug::uiChange() {
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->setNTcell << ui->setNUcell << ui->UcellMax << ui->UcellMin<<ui->pb_localIDSet;
+        hideList << ui->setNTcell << ui->setNUcell<<ui->pb_localIDSet;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -1190,11 +1189,6 @@ void bmuDebug::uiUpdate() {
         int    UMinId  = 0;
         double UMin    = 0;
 
-        double UcellMaxHisId = 0;
-        double UcellMaxHis = 0;
-        double UcellMinHisId = 0;
-        double UcellMinHis = 0;
-
         BMU_DATA_T* pBmuData = &m_bmu_data;
 
         for (int i = 0; i < pBmuData->NcellU; i++) {
@@ -1218,17 +1212,17 @@ void bmuDebug::uiUpdate() {
                 UMinId = i;
                 UMin = pBmuData->Ucell[i];
             }
-            if (UcellMaxHis < UMax || UcellMaxHis < 0.5f) {
-                UcellMaxHis = UMax;
-                UcellMaxHisId = UMaxId;
+            if (pBmuData->UcellMaxHis < UMax || pBmuData->UcellMaxHis < 0.5f) {
+                pBmuData->UcellMaxHis = UMax;
+                pBmuData->UcellMaxHisId = UMaxId;
             }
-            if (UcellMinHis > UMin || UcellMinHis < 0.5f) {
-                UcellMinHis = UMin;
-                UcellMinHisId = UMinId;
+            if (pBmuData->UcellMinHis > UMin || pBmuData->UcellMinHis < 0.5f) {
+                pBmuData->UcellMinHis = UMin;
+                pBmuData->UcellMinHisId = UMinId;
             }
         }
-        ui->UcellMaxHis->setText(tr("历史最高电压(%1): %2V").arg(UcellMaxHisId + 1).arg(UcellMaxHis));
-        ui->UcellMinHis->setText(tr("历史最低电压(%1): %2V").arg(UcellMinHisId + 1).arg(UcellMinHis));
+        ui->UcellMaxHis->setText(tr("历史最高电压(%1): %2V").arg(pBmuData->UcellMaxHisId + 1).arg(pBmuData->UcellMaxHis));
+        ui->UcellMinHis->setText(tr("历史最低电压(%1): %2V").arg(pBmuData->UcellMinHisId + 1).arg(pBmuData->UcellMinHis));
         ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(UMaxId + 1).arg(UMax));
         ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(UMinId + 1).arg(UMin));
         ui->Trise->setText(tr("最大温升(%1): %2℃").arg(pBmuData->TriseID).arg(pBmuData->Trise));
@@ -1302,6 +1296,11 @@ void bmuDebug::uiUpdate() {
 
         double Usum    = 0;
 
+        int    UMaxId  = 0;
+        double UMax    = 0;
+        int    UMinId  = 0;
+        double UMin    = 0;
+
         WM_BMU_DATA_T* pBmuData = &m_bmu_data_WM;
 
         bmuModel->setBmuData(m_bmu_data_WM);
@@ -1309,6 +1308,32 @@ void bmuDebug::uiUpdate() {
         for (int i = 0; i < pBmuData->u8_NcellU; i++) {
             Usum += pBmuData->d_Ucell[i];
         }
+
+
+        UMax = pBmuData->d_Ucell[0];
+        UMin = pBmuData->d_Ucell[0];
+        for (int i = 0; i < pBmuData->u8_NcellU; i++) {
+            if (pBmuData->d_Ucell[i] > UMax) {
+                UMaxId = i;
+                UMax = pBmuData->d_Ucell[i];
+            }
+            if (pBmuData->d_Ucell[i] < UMin) {
+                UMinId = i;
+                UMin = pBmuData->d_Ucell[i];
+            }
+            if (pBmuData->d_UcellMaxHis < UMax || pBmuData->d_UcellMaxHis < 0.5f) {
+                pBmuData->d_UcellMaxHis = UMax;
+                pBmuData->u8_UcellMaxHisId = UMaxId;
+            }
+            if (pBmuData->d_UcellMinHis > UMin || pBmuData->d_UcellMinHis < 0.5f) {
+                pBmuData->d_UcellMinHis = UMin;
+                pBmuData->u8_UcellMinHisId = UMinId;
+            }
+        }
+        ui->UcellMaxHis->setText(tr("历史最高电压(%1): %2V").arg(pBmuData->u8_UcellMaxHisId + 1).arg(pBmuData->d_UcellMaxHis));
+        ui->UcellMinHis->setText(tr("历史最低电压(%1): %2V").arg(pBmuData->u8_UcellMinHisId + 1).arg(pBmuData->d_UcellMinHis));
+        ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(UMaxId + 1).arg(UMax));
+        ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(UMinId + 1).arg(UMin));
 
         ui->Udc->setValue(pBmuData->d_TotalVol);
         ui->UdcSUM->setValue(Usum);
@@ -1324,15 +1349,28 @@ void bmuDebug::uiUpdate() {
         ui->BalNchg->setText(tr("充电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_ChgChlN));
         ui->BalNdischg->setText(tr("放电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_DisChlN));
         ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
-        ui->BalIa->setText(tr("均衡总电流: %1A").arg(pBmuData->A_BlcInfo_1.d_TotalCur));
-        ui->BalErr->setText(tr("均衡故障: 0x%1").arg(pBmuData->u64_ChlLockStatus,0,16));
+        ui->BalIa->setText(tr("均衡总电流: %1A").arg(pBmuData->A_BlcInfo_1.d_TotalCur));        
+        ui->BalErr->setText(tr("均衡断线: 0x%1").arg(pBmuData->u64_OpenLineCH,0,16).toUpper());
+        if(pBmuData->u64_OpenLineCH)
+        {
+            ui->BalErr->setStyleSheet("color:red");
+        }
+        else
+        {
+            ui->BalErr->setStyleSheet("color:black");
+        }
 
-        err_status_wm = err_status_wm|(pBmuData->A_BlcInfo_1.u16_Alarm&0xFF00);
-        ui->BalStatus->setText("均衡告警:0x"+QString("%1").arg(err_status,4,16,QChar('0')));
-        if((pBmuData->A_BlcInfo_1.u16_Alarm&0XFF00))
+        err_status_wm = err_status_wm|(pBmuData->A_BlcInfo_1.u16_Alarm);
+        ui->BalStatus->setText("均衡告警:0x"+QString("%1").arg(err_status,4,16,QChar('0')).toUpper());
+        if((pBmuData->A_BlcInfo_1.u16_Alarm))
         {
             qInfo()<< tr("均衡告警信息")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,4,16,QChar('0'));
             pBmuData->A_BlcInfo_1.u16_Alarm = 0;
+            ui->BalStatus->setStyleSheet("color:red");
+        }
+        else
+        {
+            ui->BalStatus->setStyleSheet("color:black");
         }
 
 
@@ -2611,14 +2649,16 @@ void bmuDebug::pushButton_clicked() {
             uint16_t cmd = v.toInt(&ok);
             if (ok)
             {
-                if(m_bmu_data_WM.app_auto_dic.contains(current_bmu_id))
+                uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
+                if(m_bmu_data_WM.app_auto_dic.contains(bmu_id))
                 {
-                    uint16_t value[4] = {m_bmu_data_WM.app_auto_dic[current_bmu_id]->u16_MCU_ID, (uint16_t)(cmd << 8), 0,0};
+                    uint16_t value[4] = {m_bmu_data_WM.app_auto_dic[bmu_id]->u16_MCU_ID, (uint16_t)(cmd << 8), 0,0};
                     doCommandV2_0(value, 0xB7, 1,0xD0);
                 }
                 else
                 {
                     myHelper::ShowMessageBoxInfo(tr("当前还未接收到此板卡主动上传的MCU_ID"));
+                    qDebug()<<"bmu_id:"<<bmu_id;
                 }
             }
         }
