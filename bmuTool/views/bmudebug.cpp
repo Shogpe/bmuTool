@@ -2762,9 +2762,19 @@ void bmuDebug::writeBarCode_WM(QString v)
 
 void bmuDebug::on_pb_update_app_status_clicked()
 {
-    foreach (BMU_STATUS_T* var, app_status_dic.values())
+    if (this->can_proto_ver == PRO_ACTIVE_AND_PASSIVE)
     {
-        var->bl_initFlag = true;
+        foreach (BMU_STATUS_T* var, app_status_dic.values())
+        {
+            var->bl_initFlag = true;
+        }
+    }
+    else if(this->can_proto_ver == PRO_WATER_AND_MERGE)
+    {
+        foreach (APP_AutoUPLoad_WM* var, m_bmu_data_WM.app_auto_dic.values())
+        {
+            var->bl_initFlag = true;
+        }
     }
 }
 
@@ -2772,10 +2782,21 @@ void bmuDebug::on_pb_update_app_status_clicked()
 void bmuDebug::on_pb_update_boot_status_clicked()
 {
 
-    QMap<int,BMU_BOOT_T*>::Iterator ditem;
-    for (ditem = boot_status_dic.begin(); ditem != boot_status_dic.end(); ++ditem)
+    if (this->can_proto_ver == PRO_ACTIVE_AND_PASSIVE)
     {
-        ditem.value()->bl_initFlag = true;
+        QMap<int,BMU_BOOT_T*>::Iterator ditem;
+        for (ditem = boot_status_dic.begin(); ditem != boot_status_dic.end(); ++ditem)
+        {
+            ditem.value()->bl_initFlag = true;
+        }
+    }
+    else if(this->can_proto_ver == PRO_WATER_AND_MERGE)
+    {
+        QMap<int,BOOT_AutoUPLoad_WM*>::Iterator ditem;
+        for (ditem = m_bmu_data_WM.boot_auto_dic.begin(); ditem != m_bmu_data_WM.boot_auto_dic.end(); ++ditem)
+        {
+            ditem.value()->bl_initFlag = true;
+        }
     }
 }
 
