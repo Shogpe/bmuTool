@@ -1055,3 +1055,4 @@ ui_notes.h
 /build-bmuTool-Desktop_x86_windows_msvc2019_pe_64bit-Release
 /bmuTool/.qtc_clangd
 /bmuTool/release
+/build-bmuTool-Desktop_x86_windows_msvc2019_pe_64bit-Profile

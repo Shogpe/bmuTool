@@ -505,7 +505,8 @@ void bmuDebug::timer_bmu2_0() {
     if (!m_thread->isRunning()) {
         ui->status->setText(tr("接收错误，请重新打开！"));
         ui->status->setStyleSheet("color:red");
-    }
+    }  
+
     if (!ui->poll->isChecked()) return;
     this->m_timer->stop();
 
@@ -579,8 +580,14 @@ void bmuDebug::uiChange() {
             }
         }
 
+        if(ui->tb_BMUStatus->columnCount() == 6)
+        {
+            QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("MCU_ID(H)")};
+            ui->tb_BMUStatus->setColumnCount(5);
+            ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
+        }
+
         ui->errStatus->setStyleSheet("QLabel { color : red; }");
-        ui->tabWidget->setTabVisible(1,true);
 
     } else if (can_proto_ver == PRO_WATER_AND_MERGE) {
         //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -604,7 +611,12 @@ void bmuDebug::uiChange() {
             }
         }
 
-        ui->tabWidget->setTabVisible(1,false);
+        if(ui->tb_BMUStatus->columnCount() == 5)
+        {
+            QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
+            ui->tb_BMUStatus->setColumnCount(6);
+            ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
+        }
     }
 }
 void bmuDebug::timerUpdate() {
@@ -618,6 +630,11 @@ void bmuDebug::timerUpdate() {
     {
         UpDateBootStatusUI();
         UpDateBMUStatusUI();
+    }
+    else if (this->can_proto_ver == PRO_WATER_AND_MERGE)
+    {
+        UpDateBootStatusUI_WM();
+        UpDateBMUStatusUI_WM();
     }
 
     if (!ui->poll->isChecked()) return;
@@ -777,7 +794,7 @@ void bmuDebug::doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp, uint8_t pf
     //    m_mutex.unlock();
 }
 
-void bmuDebug::doCommandV2_0(uint16_t value[], int ptp, uint8_t pf)
+void bmuDebug::doCommandV2_0(uint16_t value[4], int ptp, uint8_t pf)
 {
     uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
     can_message_t msg;
@@ -1031,6 +1048,134 @@ void bmuDebug::ParseBarCode_WM(WM_BMU_DATA_T* pBmuData)
             .arg(QString::number(serial).rightJustified(5,'0'));
 }
 
+void bmuDebug::UpDateBootStatusUI_WM()
+{
+    int boot_dic_row = 0;
+    int currentRow = 0;
+    static int clearCnt = 0;
+
+    QMap<int,BOOT_AutoUPLoad_WM*>*bootDic = &(m_bmu_data_WM.boot_auto_dic);
+    QMap<int,BOOT_AutoUPLoad_WM*>::Iterator item;
+
+    foreach (BOOT_AutoUPLoad_WM *var, bootDic->values())
+    {
+        if(var->bl_initFlag == false)
+        {
+            boot_dic_row++;
+        }
+    }
+    clearCnt++;
+    if(clearCnt>1000)
+    {
+        ui->tb_BootStatus->clearContents();
+        clearCnt = 0;
+    }
+
+    ui->tb_BootStatus->setRowCount(boot_dic_row);
+    ui->tb_BootStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    if(boot_dic_row == 0)
+    {
+        return;
+    }
+
+    for (item = bootDic->begin(); item != bootDic->end(); item++)
+    {
+        if(item.value()->bl_initFlag == true)
+        {
+            continue;
+        }
+
+        //是否进入Boot
+        if(item.value()->u8_EnterBootCnt != 0)
+        {
+            ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("是")));
+        }
+        else
+        {
+            ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("否")));
+        }
+        ui->tb_BootStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        // 进入boot计数
+        ui->tb_BootStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(item.value()->u8_EnterBootCnt)));
+        ui->tb_BootStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        // boot版本
+        QString bigpv   = QString::number((item.value()->u16_PrjNum>>8), 10).rightJustified(2,'0');
+        QString smallpv = QString::number((uint8_t)item.value()->u16_PrjNum, 10).rightJustified(2,'0');
+        QString bigsv   = QString::number((item.value()->u16_BootVersion>>8), 10).rightJustified(2,'0');
+        QString smallsv = QString::number((uint8_t)item.value()->u16_BootVersion, 10).rightJustified(2,'0');
+        ui->tb_BootStatus->setItem(currentRow,2,new QTableWidgetItem("V"+bigpv+"."+smallpv +"." +bigsv+"." +smallsv));
+        ui->tb_BootStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        currentRow++;
+    }
+}
+
+void bmuDebug::UpDateBMUStatusUI_WM()
+{
+    int app_dic_row = 0;
+    int currentRow = 0;
+    static int clearCnt = 0;
+
+    QMap<int,APP_AutoUPLoad_WM*>*appDic = &(m_bmu_data_WM.app_auto_dic);
+    QMap<int,APP_AutoUPLoad_WM*>::Iterator item;
+
+    foreach (APP_AutoUPLoad_WM* var, appDic->values())
+    {
+        if(var->bl_initFlag == false)
+        {
+            app_dic_row++;
+        }
+    }
+
+    clearCnt++;
+    if(clearCnt>1000)
+    {
+        ui->tb_BMUStatus->clearContents();
+        clearCnt = 0;
+    }
+
+    ui->tb_BMUStatus->setRowCount(app_dic_row);
+
+    ui->tb_BMUStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    if(app_dic_row == 0)
+    {
+        return;
+    }
+
+    for (item = appDic->begin(); item != appDic->end(); ++item)
+    {
+        if(item.value()->bl_initFlag == true)
+        {
+            continue;
+        }
+
+        // ID 地址
+        ui->tb_BMUStatus->setItem(currentRow,0,new QTableWidgetItem(tr("%1").arg(item.key())));
+        ui->tb_BMUStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 拨码地址
+        ui->tb_BMUStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(item.value()->u8_BomaAddr)));
+        ui->tb_BMUStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 通信地址
+        ui->tb_BMUStatus->setItem(currentRow,2,new QTableWidgetItem(tr("%1").arg(item.value()->u8_ConnectAddr)));
+        ui->tb_BMUStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 状态信息
+        //ui->tb_BMUStatus->setItem(i,3,new QTableWidgetItem(tr("%1").arg(app_status_dic[i]->u16_StatusInfor,16,2,QChar('0')).insert(4,' ').insert(9,' ').insert(14,' ')));
+        ui->tb_BMUStatus->setItem(currentRow,3,new QTableWidgetItem(tr("0x%1").arg(item.value()->u16_StatusInfor,4,16,QChar('0')).toUpper()));
+        ui->tb_BMUStatus->item(currentRow,3)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 告警信息
+        ui->tb_BMUStatus->setItem(currentRow,4,new QTableWidgetItem(tr("0x%1").arg(item.value()->u16_AlarmInfor,4,16,QChar('0')).toUpper()));
+        ui->tb_BMUStatus->item(currentRow,4)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // MCU_ID
+        ui->tb_BMUStatus->setItem(currentRow,5,new QTableWidgetItem(tr("0x%1").arg(item.value()->u16_MCU_ID,4,16,QChar('0')).toUpper()));
+        ui->tb_BMUStatus->item(currentRow,5)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        currentRow++;
+    }
+}
+
 void bmuDebug::uiUpdate() {
 
     static uint16_t err_status = 0;
@@ -1121,7 +1266,7 @@ void bmuDebug::uiUpdate() {
             QString bigsv   = QString::number(pBmuData->BMUVersionInfor[4], 10).rightJustified(2,'0');
             QString smallsv = QString::number(pBmuData->BMUVersionInfor[5], 10).rightJustified(2,'0');
 
-            statusBarText = "HW:" + bighv + smallhv + " SW:V" + bigsv + "." + smallsv + "." + bigpv + "." + smallpv;
+            statusBarText = "HW:" + bighv + smallhv + " SW:V"  + bigpv + "." + smallpv+ "." + bigsv + "." + smallsv;
         }
         else if(statusBarMulChl == ch_BootVersion)
         {
@@ -1180,7 +1325,7 @@ void bmuDebug::uiUpdate() {
         ui->BalNdischg->setText(tr("放电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_DisChlN));
         ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
         ui->BalIa->setText(tr("均衡总电流: %1A").arg(pBmuData->A_BlcInfo_1.d_TotalCur));
-        ui->BalErr->setText(tr("均衡故障: 0x%1").arg(pBmuData->u64_ChlLockStatus,16,16,QChar('0')));
+        ui->BalErr->setText(tr("均衡故障: 0x%1").arg(pBmuData->u64_ChlLockStatus,0,16));
 
         err_status_wm = err_status_wm|(pBmuData->A_BlcInfo_1.u16_Alarm&0xFF00);
         ui->BalStatus->setText("均衡告警:0x"+QString("%1").arg(err_status,4,16,QChar('0')));

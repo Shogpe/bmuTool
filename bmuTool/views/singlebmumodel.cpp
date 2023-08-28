@@ -208,7 +208,7 @@ void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
             status << tr("均衡");
         }
         if ((bmu_data.u64_ChlLockStatus >> row) & 0x01) {
-            status << tr("均衡故障");
+            status << tr("均衡故障/闭锁");
         }
 //        if (bmu_data.BalanceN > 0) {
 //            int i = row / 8;
@@ -219,7 +219,7 @@ void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
 //        }
 
         // 显示均衡电流
-        if (row < bmu_data.u8_NcellU) {
+        if ((bmu_data.u64_BalanceStatus >> row) & 0x01) {
             status << tr("电流%1A").arg(bmu_data.d_BalanceCur[row]);
         }
         row_data << status.join(",");

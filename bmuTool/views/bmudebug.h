@@ -132,9 +132,7 @@ private:
     CanReadThread *m_thread;
     int can_proto_ver = PRO_ACTIVE_AND_PASSIVE;
     QTimer *m_timer;
-    frmBalanceBox *inputBalance;      // 主动与被动协议的主动均衡对象
-
-    frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
+    frmBalanceBox *inputBalance;      // 主动与被动协议的主动均衡对象 
     LocalIDSetForm localIDSetForm;
     frmSaveLog savelog;
     SingleBmuModel *bmuModel;
@@ -149,19 +147,22 @@ private:
 
     void uiChange();
     void writeBarCode(QString v);
-    void writeBarCode_WM(QString v);
     bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);
     void UpDateBootStatusUI();
     void UpDateBMUStatusUI();
 
-
     uint8_t current_bmu_id;
 
+private:
+    frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
+
+    void writeBarCode_WM(QString v);
     void ParseBootVer_WM(WM_BMU_DATA_T* pBmuData);
-
     void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
-
     void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
+    void UpDateBootStatusUI_WM();
+    void UpDateBMUStatusUI_WM();
+
 
 private slots:
     void btn_clicked();
