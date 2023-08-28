@@ -2666,11 +2666,23 @@ void bmuDebug::pushButton_clicked() {
     else if (btn->objectName() == "resetCal")
     {
         qDebug() << "clear max min diff ...";
-        for (int i = 0; i < SYS_MAX_BMU_CellNum; i++) {
-            m_bmu_data.UcellMax[i] = 0;
-            m_bmu_data.UcellMin[i] = 0;
-            m_bmu_data.UcellDiff[i] = 0;
+        if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
+        {
+            for (int i = 0; i < SYS_MAX_BMU_CellNum; i++) {
+                m_bmu_data.UcellMax[i] = 0;
+                m_bmu_data.UcellMin[i] = 0;
+                m_bmu_data.UcellDiff[i] = 0;
+            }
         }
+        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        {
+            for (int i = 0; i < SYS_MAX_BMU_CellNum; i++) {
+                m_bmu_data_WM.UcellMax[i] = 0;
+                m_bmu_data_WM.UcellMin[i] = 0;
+                m_bmu_data_WM.UcellDiff[i] = 0;
+            }
+        }
+
     }
     else if (btn->objectName() == "readBootVer")
     {
