@@ -191,7 +191,7 @@ void frmBalanceBox_WM::on_btnManually_clicked() {
         CHECK(ui->BmuID1->value(), 0, 60, tr("BMU序号"));
         CHECK(ui->CellID->value(), 0, 64, tr("包序号"));
         val[0] = ((((uint16_t)curMode)<<8)&0xFF00)               |             // Byte[0]:均衡模式
-                 (((uint16_t)(ui->BmuID1->value()-1))&0x00FF)    ;             // Byte[1]:bmu id
+                 (((uint16_t)(ui->BmuID1->value()))&0x00FF)    ;             // Byte[1]:bmu id
 
         val[1] = (((uint16_t)(ui->CellID->value()-1)<<8)&0xFF00) |             // Byte[2]:均衡通道
                  (((uint16_t)(ui->cbDirection->currentIndex() + 1)) & 0x00FF); // Byte[3]:均衡方向 0x01充电 0x02放电
@@ -216,7 +216,7 @@ void frmBalanceBox_WM::on_btnManually_clicked() {
 
         CHECK(ui->BmuID1->value(), 0, 60, tr("BMU序号"));
         val[0] = ((((uint16_t)curMode)<<8)&0xFF00)               |                   // Byte[0]:均衡模式
-                 (((uint16_t)(ui->BmuID1->value()-1))&0x00FF)    ;                   // Byte[1]:bmu id
+                 (((uint16_t)(ui->BmuID1->value()))&0x00FF)    ;                   // Byte[1]:bmu id
 
         val[1] = chl;                                                                // Byte[2][3]:均衡通道
 
@@ -264,7 +264,7 @@ void frmBalanceBox_WM::on_btnForce_clicked() {
     if(m_board == BalanceBoard::WaterCold)
     {
         val[0] = ((((uint16_t)curMode)<<8)&0xFF00)                    |               // Byte[0]:均衡模式
-                 (((uint16_t)(ui->sb_Force_ID_WM->value()-1))&0x00FF) ;               // Byte[1]:bmu id
+                 (((uint16_t)(ui->sb_Force_ID_WM->value()))&0x00FF) ;               // Byte[1]:bmu id
 
         val[1] = ((((uint16_t)ui->sb_Force_IValue_WM->value())<<8) & 0xFF00)|         // Byte[2]:均衡电流A
                  (((uint16_t)(ui->dsb_Force_TargetVolt_WM->value()*1000)>>8)&0x00FF); // Byte[3]:均衡目标电压mv高字节
@@ -277,7 +277,7 @@ void frmBalanceBox_WM::on_btnForce_clicked() {
     else if(m_board == BalanceBoard::MergeCharge)
     {
         val[0] = ((((uint16_t)curMode)<<8)&0xFF00)                    |               // Byte[0]:均衡模式
-                 (((uint16_t)(ui->sb_Force_ID_WM->value()-1))&0x00FF) ;               // Byte[1]:bmu id
+                 (((uint16_t)(ui->sb_Force_ID_WM->value()))&0x00FF) ;               // Byte[1]:bmu id
 
         val[1] = 0;                                                                   // Byte[2]:预留
                                                                                       // Byte[3]:预留
@@ -363,7 +363,7 @@ void frmBalanceBox_WM::on_btnAuto_clicked() {
 
         CHECK(ui->sb_Auto_ID_M->value(), 0, 60, tr("BMU序号"));
         val[0] = ((((uint16_t)curMode)<<8)&0xFF00)                     |                   // Byte[0]:均衡模式
-                 (((uint16_t)(ui->sb_Auto_ID_M->value()-1))&0x00FF)    ;                   // Byte[1]:bmu id
+                 (((uint16_t)(ui->sb_Auto_ID_M->value()))&0x00FF)    ;                   // Byte[1]:bmu id
 
         val[1] = chl;                                                                      // Byte[2][3]:均衡通道
 

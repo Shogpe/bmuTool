@@ -115,6 +115,7 @@ class frmAddrBox : public QDialog {
    public:
     explicit frmAddrBox(QWidget *parent = 0);
     ~frmAddrBox();
+    int ProtocolVersion = 0;
 
     void setMessage(const QString title);
    public slots:
@@ -134,7 +135,7 @@ class frmAddrBox : public QDialog {
     Ui::frmAddrBox *ui;
     addrModel *m_model;
     QHash<uint32_t, uint8_t> m_list;
-    void initStyle();  // 初始化无边框窗体
+    void initStyle();  // 初始化无边框窗体    
 };
 
 #endif  // FRMADDRBOX_H

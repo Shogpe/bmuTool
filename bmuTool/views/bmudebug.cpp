@@ -193,7 +193,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     connect(ui->canDstAddr, &QComboBox::currentTextChanged, this,
             [this](const QString& text) {
                         QSettings("config.ini", QSettings::IniFormat).setValue("bmu/dstaddr", text);
-                        currentBMUID = text.toInt();
+                        currentBMUID = text.toInt();                                              
     });
 
 
@@ -204,6 +204,24 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     void (QComboBox::*indexChange)(int) = &QComboBox::currentIndexChanged;
     connect(ui->cbProtoVer, indexChange, this, [this](int index) {
         QSettings("config.ini", QSettings::IniFormat).setValue("bmu/protover", index);
+
+        QString str = ui->canDstAddr->currentText();
+        ui->canDstAddr->clear();
+        if(index == 0)
+        {
+            for (int i = 0; i < 32; i++) {
+                ui->canDstAddr->addItem(QString::number(i), i);
+            }
+            ui->canDstAddr->setToolTip(tr("为设备CAN总线地址，从0开始"));
+        }
+        else if(index == 1)
+        {
+            for (int i = 1; i < 32; i++) {
+                ui->canDstAddr->addItem(QString::number(i), i);
+            }
+            ui->canDstAddr->setToolTip(tr("为设备CAN总线地址，从1开始"));
+        }
+        ui->canDstAddr->setCurrentText(str);
         uiChange();
     });
 
@@ -454,6 +472,7 @@ void bmuDebug::deal_msg(const QString& msg) {
         //        dlg->deleteLater();
     } else if (msg == "get_addr") {
         auto dlg = new frmAddrBox();
+        dlg->ProtocolVersion = ui->cbProtoVer->currentIndex();
         connect(
             dlg, &frmAddrBox::set_addr, this,
             [this](QString uid, int old_addr, int new_addr) {
@@ -1826,44 +1845,41 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                             break;
                     }
                 }
-                // 主动上传的数据不过滤ID
-                else
+
+                // APP主动上传的数据
+                if(value_type == 0xFE)
                 {
-                    // APP主动上传的数据
-                    if(value_type == 0xFE)
+                    if(!pBmuData->app_auto_dic.keys().contains(BmuAddr))
                     {
-                        if(!pBmuData->app_auto_dic.keys().contains(BmuAddr))
-                        {
-                            APP_AutoUPLoad_WM *status = new APP_AutoUPLoad_WM;
-                            pBmuData->app_auto_dic[BmuAddr] = status;
-                        }
-                        pBmuData->app_auto_dic[BmuAddr]->u8_BomaAddr = CanPacket.u8Data[0];
-                        pBmuData->app_auto_dic[BmuAddr]->u8_ConnectAddr = CanPacket.u8Data[1];
-                        pBmuData->app_auto_dic[BmuAddr]->u16_StatusInfor= pu8ToU16(&CanPacket.u8Data[2]);
-                        pBmuData->app_auto_dic[BmuAddr]->u16_AlarmInfor = pu8ToU16(&CanPacket.u8Data[4]);
-                        pBmuData->app_auto_dic[BmuAddr]->u16_MCU_ID     = pu8ToU16(&CanPacket.u8Data[6]);
-                        pBmuData->app_auto_dic[BmuAddr]->bl_initFlag    = false;
+                        APP_AutoUPLoad_WM *status = new APP_AutoUPLoad_WM;
+                        pBmuData->app_auto_dic[BmuAddr] = status;
                     }
-                    // Boot主动上传的数据
-                    else if(value_type == 0xC2)
+                    pBmuData->app_auto_dic[BmuAddr]->u8_BomaAddr = CanPacket.u8Data[0];
+                    pBmuData->app_auto_dic[BmuAddr]->u8_ConnectAddr = CanPacket.u8Data[1];
+                    pBmuData->app_auto_dic[BmuAddr]->u16_StatusInfor= pu8ToU16(&CanPacket.u8Data[2]);
+                    pBmuData->app_auto_dic[BmuAddr]->u16_AlarmInfor = pu8ToU16(&CanPacket.u8Data[4]);
+                    pBmuData->app_auto_dic[BmuAddr]->u16_MCU_ID     = pu8ToU16(&CanPacket.u8Data[6]);
+                    pBmuData->app_auto_dic[BmuAddr]->bl_initFlag    = false;
+                }
+                // Boot主动上传的数据
+                else if(value_type == 0xC2)
+                {
+                    if(!pBmuData->boot_auto_dic.keys().contains(BmuAddr))
                     {
-                        if(!pBmuData->boot_auto_dic.keys().contains(BmuAddr))
-                        {
-                            BOOT_AutoUPLoad_WM *status = new BOOT_AutoUPLoad_WM;
+                        BOOT_AutoUPLoad_WM *status = new BOOT_AutoUPLoad_WM;
 
-                            status->u8_EnterBootCnt = 0;
-                            pBmuData->boot_auto_dic[BmuAddr] = status;
-                        }
-
-                        pBmuData->boot_auto_dic[BmuAddr]->u8_EnterBootCnt++;
-                        if(pBmuData->boot_auto_dic[BmuAddr]->u8_EnterBootCnt == 0 )
-                        {
-                            pBmuData->boot_auto_dic[BmuAddr]->u8_EnterBootCnt = 1;
-                        }
-                        pBmuData->boot_auto_dic[BmuAddr]->u16_PrjNum = pu8ToU16(&msg.data[0]);
-                        pBmuData->boot_auto_dic[BmuAddr]->u16_BootVersion = pu8ToU16(&msg.data[2]);
-                        pBmuData->boot_auto_dic[BmuAddr]->bl_initFlag = false;
+                        status->u8_EnterBootCnt = 0;
+                        pBmuData->boot_auto_dic[BmuAddr] = status;
                     }
+
+                    pBmuData->boot_auto_dic[BmuAddr]->u8_EnterBootCnt++;
+                    if(pBmuData->boot_auto_dic[BmuAddr]->u8_EnterBootCnt == 0 )
+                    {
+                        pBmuData->boot_auto_dic[BmuAddr]->u8_EnterBootCnt = 1;
+                    }
+                    pBmuData->boot_auto_dic[BmuAddr]->u16_PrjNum = pu8ToU16(&msg.data[0]);
+                    pBmuData->boot_auto_dic[BmuAddr]->u16_BootVersion = pu8ToU16(&msg.data[2]);
+                    pBmuData->boot_auto_dic[BmuAddr]->bl_initFlag = false;
                 }
             }
         }

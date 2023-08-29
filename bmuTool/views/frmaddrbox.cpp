@@ -17,7 +17,19 @@ frmAddrBox::frmAddrBox(QWidget *parent) : QDialog(parent), ui(new Ui::frmAddrBox
         int old_addr = m_model->data(m_model->index(row, Column_Addr)).toInt();
         qDebug() << "click" << row << uid;
         bool ok;
-        QString v = myHelper::showInputBox(tr("请输入新地址[0,63]："), ok);
+        QString v;
+        if(ProtocolVersion == 0)
+        {
+            v = myHelper::showInputBox(tr("请输入新地址[0,31]："), ok);
+        }
+        else if(ProtocolVersion == 1)
+        {
+            v = myHelper::showInputBox(tr("请输入新地址[1,31]："), ok);
+        }
+        else
+        {
+            v = myHelper::showInputBox(tr("请输入新地址[0,31]："), ok);
+        }
         if (ok) {
             uint16_t new_addr = v.toUInt(&ok);
             if (ok && (new_addr >= 0 && new_addr <= 0x3F)) {
