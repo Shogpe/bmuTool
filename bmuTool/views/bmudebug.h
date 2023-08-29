@@ -146,6 +146,7 @@ private:
     bmuInfor_request_flag_t bmu_REQ_flag;// bmu请求相关信息使能标志
 
     bool PTPFlag;                  // 广播报文标志
+    int  currentBMUID;
 
     void uiChange();
     void writeBarCode(QString v);
