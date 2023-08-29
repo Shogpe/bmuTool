@@ -2166,7 +2166,7 @@ void bmuDebug::menuClicked() {
                 doCommandV2_0(value, 0xB5, PTPFlag,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
                 uint16_t value[4] = {0x230A, 0xAA55, 0, 0};
-                doCommand(value, 1);
+                doCommand(value, PTPFlag);
             }
         }
     }else if (act->text() == tr("重置运行参数")) {
@@ -2175,7 +2175,7 @@ void bmuDebug::menuClicked() {
             if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
 
                 uint16_t value[4] = {0x230B, 0xAA55, 0, 0};
-                doCommand(value, 1);
+                doCommand(value, PTPFlag);
 
             } else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
             {
