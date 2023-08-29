@@ -70,6 +70,19 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
     // 填充选择数据
     //    QString adapterName = QSettings().value("main/CanAdapter").toString();
+
+    // 加载保存的数据
+    PTPFlag = QSettings("config.ini", QSettings::IniFormat).value("bmu/ptpflag","1").toBool();
+    ui->cb_BroadEnable->setCheckState((PTPFlag)?(Qt::Unchecked):(Qt::Checked));
+
+    connect(ui->cb_BroadEnable,&QCheckBox::stateChanged,this,[this](int state){
+        PTPFlag = (state == 0)?(true):(false);
+        QSettings("config.ini", QSettings::IniFormat).setValue("bmu/ptpflag", PTPFlag);
+    });
+
+
+
+
     for (int i = 0; i < 32; i++) {
         ui->canDstAddr->addItem(QString::number(i), i);
     }
@@ -117,6 +130,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
         if (b.size() > 0) {
             memcpy(value, b.data(), sizeof(value));
         }
+        // 仅广播写
         doCommandV2_0(value,0,0xD1);
     });
 
@@ -2123,47 +2137,52 @@ void bmuDebug::menuClicked() {
     QAction* act = (QAction*)sender();
     qDebug() << act->objectName();
     if (act->text() == tr("重置配置参数")) {
-        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()+tr("(广播)")) == QDialog::Accepted) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()) == QDialog::Accepted)
+        {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
-                doCommandV2_0(value, 0xB4, 0,0xD0);
+                doCommandV2_0(value, 0xB4, PTPFlag,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
                 uint16_t value[4] = {0x2308, 0xAA55, 0, 0};
                 doCommand(value, 1);
             }
         }
     }else if (act->text() == tr("重置均衡参数")) {
-        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()+tr("(广播)")) == QDialog::Accepted) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()) == QDialog::Accepted)
+        {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
-                doCommandV2_0(value, 0xB6, 0,0xD0);
+                doCommandV2_0(value, 0xB6, PTPFlag,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
                 uint16_t value[4] = {0x2309, 0xAA55, 0, 0};
                 doCommand(value, 1);
             }
         }
+
     }else if (act->text() == tr("重置校准参数")) {
-        if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()+tr("(广播)")) == QDialog::Accepted) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()) == QDialog::Accepted) {
             if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
-                doCommandV2_0(value, 0xB5, 0,0xD0);
+                doCommandV2_0(value, 0xB5, PTPFlag,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
                 uint16_t value[4] = {0x230A, 0xAA55, 0, 0};
                 doCommand(value, 1);
             }
         }
     }else if (act->text() == tr("重置运行参数")) {
-        if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
-            if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted) {
+        if (myHelper::ShowMessageBoxQuesion(tr("是否") + act->text()) == QDialog::Accepted)
+        {
+            if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
+
                 uint16_t value[4] = {0x230B, 0xAA55, 0, 0};
                 doCommand(value, 1);
-            }
-        } else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
-        {
-            uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xC0, 1,0xD0);
-        }
 
+            } else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+            {
+                uint16_t value[4] = {0xAA55, 0, 0, 0};
+                doCommandV2_0(value, 0xC0, PTPFlag,0xD0);
+            }
+        }
     }else if (act->objectName() == "fan_on") {
         if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE){
             bool ok;
@@ -2212,14 +2231,14 @@ void bmuDebug::menuClicked() {
         }
     }else if (act->objectName() == "BalanceAuto") {
         uint16_t value[4] = {0, 0, 0, 0};
-        doCommandV2_0(value, 0xAA, 0, 0xD1);
+        doCommandV2_0(value, 0xAA, PTPFlag, 0xD1);
     }else if (act->objectName() == "BalanceStop") {
         uint16_t value[4] = {0, 0, 0, 0};
-        doCommandV2_0(value, 0x00, 0, 0xD1);
+        doCommandV2_0(value, 0x00, PTPFlag, 0xD1);
     } else if (act->objectName() == "BalanceForce") {
         uint64_t mode = this->bmuModel->getChecked();
         uint16_t value[4] = {(uint16_t)(mode >> 40 & 0xFFFF), (uint16_t)(mode >> 24 & 0xFFFF), (uint16_t)(mode >> 8 & 0xFFFF), (uint16_t)(mode & 0xFF)};
-        doCommandV2_0(value, 0x55, 1, 0xD1);
+        doCommandV2_0(value, 0x55, PTPFlag, 0xD1);
     }else if(act->objectName() == "sleep")
     {      
         if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
@@ -2228,6 +2247,7 @@ void bmuDebug::menuClicked() {
         }
         else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
+            //仅广播写
             doCommandV2_0(value, 0xA2, 0,0xD0);
         }
     }else if(act->objectName() == "wakeUp")
@@ -2240,6 +2260,7 @@ void bmuDebug::menuClicked() {
         else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0x55AA, 0, 0, 0};
+            // 仅广播写
             doCommandV2_0(value, 0xA2, 0,0xD0);
         }
     }else if(act->objectName() == "reboot")
@@ -2252,6 +2273,7 @@ void bmuDebug::menuClicked() {
         else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
+            // 仅广播写
             doCommandV2_0(value, 0xA3, 0,0xD0);
         }
     }else if(act->objectName() == "boma_locok")
@@ -2264,6 +2286,7 @@ void bmuDebug::menuClicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0xEEAA, 0, 0, 0};
+            // 仅广播写
             doCommandV2_0(value, 0xA6, 0,0xD0);
         }
     }else if(act->objectName() == "boma_unlocok")
@@ -2276,6 +2299,7 @@ void bmuDebug::menuClicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0xEE55, 0, 0, 0};
+            // 仅广播写
             doCommandV2_0(value, 0xA6, 0,0xD0);
         }
     }
@@ -2295,6 +2319,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {0xAA55, cmd, 0, 0};
+                    // 仅点对点
                     doCommandV2_0(value, 0xB2, 1,0xD0);
                 }
             }
@@ -2314,6 +2339,7 @@ void bmuDebug::menuClicked() {
                 uint16_t cmd = v.toDouble(&ok)*10 + 500;
                 if (ok) {
                     uint16_t value[4] = {0xAA55, cmd, 0, 0};
+                    // 仅点对点
                     doCommandV2_0(value, 0xB3, 1,0xD0);
                 }
             }
@@ -2345,6 +2371,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
+                    // 仅点对点
                     doCommandV2_0(value, 0xC2, 1,0xD0);
                 }
             }
@@ -2375,6 +2402,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
+                    // 仅点对点
                     doCommandV2_0(value, 0xC4, 1,0xD0);
                 }
             }
@@ -2403,6 +2431,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
+                    // 仅点对点
                     doCommandV2_0(value, 0xC5, 1,0xD0);
                 }
             }
@@ -2431,6 +2460,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
+                    // 仅点对点
                     doCommandV2_0(value, 0xC6, 1,0xD0);
                 }
             }
@@ -2462,6 +2492,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
+                    // 仅点对点
                     doCommandV2_0(value, 0xC3, 1,0xD0);
                 }
             }
@@ -2493,6 +2524,7 @@ void bmuDebug::menuClicked() {
                 if (ok)
                 {
                     uint16_t value[4] = {cmd,0, 0, 0};
+                    // 仅点对点
                     doCommandV2_0(value, 0xC7, 1,0xD0);
                 }
             }
@@ -2594,7 +2626,7 @@ void bmuDebug::pushButton_clicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
-            doCommandV2_0(value, 0xC1, 1,0xD0);
+            doCommandV2_0(value, 0xC1, PTPFlag,0xD0);
         }
     }
     else if (btn->objectName() == "setNUcell") {
@@ -2637,7 +2669,7 @@ void bmuDebug::pushButton_clicked() {
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
             uint16_t value[4] = {(uint16_t)(ui->dSetBanlanceU->value() * 1000), (uint16_t)(ui->dSetBanlanceUdiff->value()), (uint16_t)(ui->dSetBanlanceT->value()), 0};
-            doCommandV2_0(value, 0xB1, 0,0xD0);
+            doCommandV2_0(value, 0xB1, PTPFlag,0xD0);
         }
     }
     else if (btn->objectName() == "setAddr")
@@ -2804,6 +2836,7 @@ void bmuDebug::writeBarCode_WM(QString v)
         value[2] = (year<<12)|(mon<<8)|day;
 
         value[3] = serial;
+        // 仅点对点
         doCommandV2_0(value,1,0xD2);
     }
     else

@@ -145,6 +145,8 @@ private:
     fan_status fanStatus;                // 风扇控制相关信息
     bmuInfor_request_flag_t bmu_REQ_flag;// bmu请求相关信息使能标志
 
+    bool PTPFlag;                  // 广播报文标志
+
     void uiChange();
     void writeBarCode(QString v);
     bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);

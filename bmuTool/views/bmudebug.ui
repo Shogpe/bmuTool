@@ -41,7 +41,7 @@
         </sizepolicy>
        </property>
        <property name="toolTip">
-        <string>自动定时读取BMU数据</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;通过广播方式发送支持广播的指令&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="text">
         <string>广播</string>
