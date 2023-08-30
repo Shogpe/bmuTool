@@ -165,7 +165,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
                 {
                     myMenu.addAction(tr("液冷板卡均衡"), this, [=]() {
-                        int mode = this->m_bmu_data.BalanceMode;
+                        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
 
                         inputBalance_WM->setWindowTitle(tr("液冷板卡均衡"));
                         inputBalance_WM->m_board = BalanceBoard::WaterCold;
@@ -174,7 +174,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                         inputBalance_WM->activateWindow();
                     });
                     myMenu.addAction(tr("并充板卡均衡"), this, [=]() {
-                        int mode = this->m_bmu_data.BalanceMode;
+                        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
 
                         inputBalance_WM->setWindowTitle(tr("并充板卡均衡"));
                         inputBalance_WM->m_board = BalanceBoard::MergeCharge;
@@ -189,11 +189,11 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     ui->CANBaudrate->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/baudrate", "125K").toString());
     ui->canDstAddr->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/dstaddr", "1").toString());
 
-    currentBMUID = ui->canDstAddr->currentText().toInt();
+    currentBMUID = ui->canDstAddr->currentData().toInt();
     connect(ui->canDstAddr, &QComboBox::currentTextChanged, this,
             [this](const QString& text) {
                         QSettings("config.ini", QSettings::IniFormat).setValue("bmu/dstaddr", text);
-                        currentBMUID = text.toInt();                                              
+                        currentBMUID = ui->canDstAddr->currentData().toInt();
     });
 
 
@@ -204,24 +204,6 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     void (QComboBox::*indexChange)(int) = &QComboBox::currentIndexChanged;
     connect(ui->cbProtoVer, indexChange, this, [this](int index) {
         QSettings("config.ini", QSettings::IniFormat).setValue("bmu/protover", index);
-
-        QString str = ui->canDstAddr->currentText();
-        ui->canDstAddr->clear();
-        if(index == 0)
-        {
-            for (int i = 0; i < 32; i++) {
-                ui->canDstAddr->addItem(QString::number(i), i);
-            }
-            ui->canDstAddr->setToolTip(tr("为设备CAN总线地址，从0开始"));
-        }
-        else if(index == 1)
-        {
-            for (int i = 1; i < 32; i++) {
-                ui->canDstAddr->addItem(QString::number(i), i);
-            }
-            ui->canDstAddr->setToolTip(tr("为设备CAN总线地址，从1开始"));
-        }
-        ui->canDstAddr->setCurrentText(str);
         uiChange();
     });
 
@@ -472,7 +454,6 @@ void bmuDebug::deal_msg(const QString& msg) {
         //        dlg->deleteLater();
     } else if (msg == "get_addr") {
         auto dlg = new frmAddrBox();
-        dlg->ProtocolVersion = ui->cbProtoVer->currentIndex();
         connect(
             dlg, &frmAddrBox::set_addr, this,
             [this](QString uid, int old_addr, int new_addr) {
