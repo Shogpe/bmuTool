@@ -1650,6 +1650,9 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
     uint8_t BmuAddr;      // BMU偏移地址
     uint8_t PCAddr;       // pc偏移地址
     uint16_t value_type;  // 报文值类型
+    uint8_t EDP = 0;      // 报文EDP
+    uint8_t DP =  0;      // 报文DP
+
     WM_BMU_DATA_T *pBmuData =&m_bmu_data_WM;
 
     if (true == J1939_Unpack(&msg, &CanPacket)) {
@@ -1657,6 +1660,8 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
         PCAddr = CanPacket.id.SA;
         BmuAddr = CanPacket.id.PS;
         value_type = CanPacket.id.PF;
+        EDP = CanPacket.id.EDP;
+        DP = CanPacket.id.DP;
 
         if( PCAddr == 0xF1 || PCAddr == 0xFF)
         {
@@ -1856,8 +1861,8 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                     pBmuData->app_auto_dic[BmuAddr]->u16_MCU_ID     = pu8ToU16(&CanPacket.u8Data[6]);
                     pBmuData->app_auto_dic[BmuAddr]->bl_initFlag    = false;
                 }
-                // Boot主动上传的数据
-                else if(value_type == 0xC2)
+                // Boot主动上传的数据0x1BC2xxxx;APP协议里不能存在EDP=1,DP=1,value_type == 0xC2的情况，会造成上位机误解
+                else if(value_type == 0xC2 && EDP == 1 && DP == 1)
                 {
                     if(!pBmuData->boot_auto_dic.keys().contains(BmuAddr))
                     {
