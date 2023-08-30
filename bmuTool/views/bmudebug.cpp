@@ -915,109 +915,123 @@ void bmuDebug::ParseBootVer_WM(WM_BMU_DATA_T* pBmuData)
 {
 
 //测试用
-//            pBmuData->u8_BMU_BOOTVer[0] = 0x0D;
-//            pBmuData->u8_BMU_BOOTVer[1] = 0x03;
-//            pBmuData->u8_BMU_BOOTVer[2] = 0x02;
-//            pBmuData->u8_BMU_BOOTVer[3] = 0x01;
-//            pBmuData->u8_BMU_BOOTVer[4] = 0x02;
-//            pBmuData->u8_BMU_BOOTVer[5] = 0x02;
+//    pBmuData->u8_BMU_BOOTVer[0] = 0x0D;
+//    pBmuData->u8_BMU_BOOTVer[1] = 0x03;
+//    pBmuData->u8_BMU_BOOTVer[2] = 0x02;
+//    pBmuData->u8_BMU_BOOTVer[3] = 0x01;
+//    pBmuData->u8_BMU_BOOTVer[4] = 0x02;
+//    pBmuData->u8_BMU_BOOTVer[5] = 0x02;
 
-    QString bighv   = QString::number(pBmuData->u8_BMU_BOOTVer[0], 16).toUpper();
-    QString smallhv = QString::number(pBmuData->u8_BMU_BOOTVer[1], 10).rightJustified(2,'0');
-    QString bigpv ="";
-    switch (pBmuData->u8_BMU_BOOTVer[2]) {
-    case 2:
-        bigpv = tr("GD16串主动均衡Boot");
-        break;
-    default:
-        bigpv = tr("项目代号大版本无效");
-        break;
-    }
+//    QString bighv   = QString::number(pBmuData->u8_BMU_BOOTVer[0], 16).toUpper();
+//    QString smallhv = QString::number(pBmuData->u8_BMU_BOOTVer[1], 10).rightJustified(2,'0');
+//    QString bigpv ="";
+//    switch (pBmuData->u8_BMU_BOOTVer[2]) {
+//    case 2:
+//        bigpv = tr("GD16串主动均衡Boot");
+//        break;
+//    default:
+//        bigpv = tr("项目代号大版本无效");
+//        break;
+//    }
 
-    QString smallpv ="";
-    switch (pBmuData->u8_BMU_BOOTVer[3]) {
-    case 0:
-        smallpv = tr("KB16SA B00:00");
-        break;
-    case 1:
-        smallpv = tr("KB16SA C00:01");
-        break;
-    case 2:
-        smallpv = tr("KB16SA+ C00:02");
-        break;
-    default:
-        smallpv = tr("项目代号小版本无效");
-        break;
-    }
+//    QString smallpv ="";
+//    switch (pBmuData->u8_BMU_BOOTVer[3]) {
+//    case 0:
+//        smallpv = tr("KB16SA B00:00");
+//        break;
+//    case 1:
+//        smallpv = tr("KB16SA C00:01");
+//        break;
+//    case 2:
+//        smallpv = tr("KB16SA+ C00:02");
+//        break;
+//    default:
+//        smallpv = tr("项目代号小版本无效");
+//        break;
+//    }
 
+//    QString bigsv   = QString::number(pBmuData->u8_BMU_BOOTVer[4], 10).rightJustified(2,'0');
+//    QString smallsv = QString::number(pBmuData->u8_BMU_BOOTVer[5], 10).rightJustified(2,'0');
+
+
+
+//    statusBarText = "BootHW:" + bighv + smallhv + " SW:V" + bigsv + "." + smallsv + " PV:" + bigpv + "+" + smallpv;
+
+
+    QString bigpv   = QString::number(pBmuData->u8_BMU_BOOTVer[2], 10).rightJustified(2,'0');
+    QString smallpv = QString::number(pBmuData->u8_BMU_BOOTVer[3], 10).rightJustified(2,'0');
     QString bigsv   = QString::number(pBmuData->u8_BMU_BOOTVer[4], 10).rightJustified(2,'0');
     QString smallsv = QString::number(pBmuData->u8_BMU_BOOTVer[5], 10).rightJustified(2,'0');
 
-
-
-    statusBarText = "BootHW:" + bighv + smallhv + " SW:V" + bigsv + "." + smallsv + " PV:" + bigpv + "+" + smallpv;
+    statusBarText = tr("BOOT版本号：V") + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
 }
 
 void bmuDebug::ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData)
 {
 //测试用
-//            pBmuData->u8_BMUVerInfor[0] = 0x0D;
-//            pBmuData->u8_BMUVerInfor[1] = 0x03;
-//            pBmuData->u8_BMUVerInfor[2] = 0x03;
-//            pBmuData->u8_BMUVerInfor[3] = 0x01;
-//            pBmuData->u8_BMUVerInfor[4] = 0x03;
-//            pBmuData->u8_BMUVerInfor[5] = 0x02;
+//    pBmuData->u8_BMUVerInfor[0] = 0x0D;
+//    pBmuData->u8_BMUVerInfor[1] = 0x03;
+//    pBmuData->u8_BMUVerInfor[2] = 0x03;
+//    pBmuData->u8_BMUVerInfor[3] = 0x01;
+//    pBmuData->u8_BMUVerInfor[4] = 0x03;
+//    pBmuData->u8_BMUVerInfor[5] = 0x02;
+
+//    QString bighv   = QString::number(pBmuData->u8_BMUVerInfor[0], 16).toUpper();
+//    QString smallhv = QString::number(pBmuData->u8_BMUVerInfor[1], 10).rightJustified(2,'0');
+//    QString bigpv ="";
+//    switch (pBmuData->u8_BMUVerInfor[2]) {
+//    case 3:
+//        bigpv = tr("GD16串MOS矩阵主动均衡");
+//        break;
+//    case 4:
+//        bigpv = tr("GD16串并充主动均衡");
+//        break;
+//    case 8:
+//        bigpv = tr("GD液冷主动均衡");
+//        break;
+//    default:
+//        bigpv = tr("项目代号大版本无效");
+//        break;
+//    }
+//    QString smallpv ="";
+//    switch (pBmuData->u8_BMUVerInfor[3]) {
+//    case 0:
+//        smallpv = tr("普通风机");
+//        break;
+//    case 1:
+//        smallpv = tr("PWM调速风机");
+//        break;
+//    default:
+//        smallpv = tr("项目代号小版本无效");
+//        break;
+//    }
+
+//    QString bigsv   = QString::number(pBmuData->u8_BMUVerInfor[4], 10).rightJustified(2,'0');
+//    QString smallsv = QString::number(pBmuData->u8_BMUVerInfor[5], 10).rightJustified(2,'0');
+
+
 
     QString bighv   = QString::number(pBmuData->u8_BMUVerInfor[0], 16).toUpper();
     QString smallhv = QString::number(pBmuData->u8_BMUVerInfor[1], 10).rightJustified(2,'0');
-    QString bigpv ="";
-    switch (pBmuData->u8_BMUVerInfor[2]) {
-    case 3:
-        bigpv = tr("GD16串MOS矩阵主动均衡");
-        break;
-    case 4:
-        bigpv = tr("GD16串并充主动均衡");
-        break;
-    case 8:
-        bigpv = tr("GD液冷主动均衡");
-        break;
-    default:
-        bigpv = tr("项目代号大版本无效");
-        break;
-    }
-
-    QString smallpv ="";
-    switch (pBmuData->u8_BMUVerInfor[3]) {
-    case 0:
-        smallpv = tr("普通风机");
-        break;
-    case 1:
-        smallpv = tr("PWM调速风机");
-        break;
-    default:
-        smallpv = tr("项目代号小版本无效");
-        break;
-    }
-
+    QString bigpv   = QString::number(pBmuData->u8_BMUVerInfor[2], 10).rightJustified(2,'0');
+    QString smallpv = QString::number(pBmuData->u8_BMUVerInfor[3], 10).rightJustified(2,'0');
     QString bigsv   = QString::number(pBmuData->u8_BMUVerInfor[4], 10).rightJustified(2,'0');
     QString smallsv = QString::number(pBmuData->u8_BMUVerInfor[5], 10).rightJustified(2,'0');
 
-
-
-    statusBarText = "APPHW:" + bighv + smallhv + " SW:V" + bigsv + "." + smallsv + " PV:" + bigpv + "+" + smallpv;
+    statusBarText = "HW:" + bighv + smallhv + " SW:V"  + bigpv + "." + smallpv+ "." + bigsv + "." + smallsv;
 }
 
 void bmuDebug::ParseBarCode_WM(WM_BMU_DATA_T* pBmuData)
 {
-    //测试用
-    //            pBmuData->u8_BMU_BarCode[0] = 0xB0;
-    //            pBmuData->u8_BMU_BarCode[1] = 0x32;
-    //            pBmuData->u8_BMU_BarCode[2] = 0x00;
-    //            pBmuData->u8_BMU_BarCode[3] = 0x77;
-    //            pBmuData->u8_BMU_BarCode[4] = 0x28;
-    //            pBmuData->u8_BMU_BarCode[5] = 0x16;
-    //            pBmuData->u8_BMU_BarCode[6] = 0x00;
-    //            pBmuData->u8_BMU_BarCode[7] = 0x05;
+//测试用
+//    pBmuData->u8_BMU_BarCode[0] = 0xB0;
+//    pBmuData->u8_BMU_BarCode[1] = 0x32;
+//    pBmuData->u8_BMU_BarCode[2] = 0x00;
+//    pBmuData->u8_BMU_BarCode[3] = 0x77;
+//    pBmuData->u8_BMU_BarCode[4] = 0x28;
+//    pBmuData->u8_BMU_BarCode[5] = 0x16;
+//    pBmuData->u8_BMU_BarCode[6] = 0x00;
+//    pBmuData->u8_BMU_BarCode[7] = 0x05;
 
     QString bighv   = QString::number((pBmuData->u8_BMU_BarCode[0]>>4)&0x0F, 16).toUpper();
     QString smallhv = QString::number( ((pBmuData->u8_BMU_BarCode[0]<<4)&0xF0)|
