@@ -115,7 +115,6 @@ class frmAddrBox : public QDialog {
    public:
     explicit frmAddrBox(QWidget *parent = 0);
     ~frmAddrBox();
-    int ProtocolVersion = 0;
 
     void setMessage(const QString title);
    public slots:
