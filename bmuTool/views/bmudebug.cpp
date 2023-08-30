@@ -1597,7 +1597,7 @@ bool bmuDebug::parseData(can_message_t& msg) {
                             board_addr_t *temp = new board_addr_t;
                             pBmuData->boma = pu8ToU16(&CanPacket.u8Data[0]);
                             pBmuData->addr = pu8ToU16(&CanPacket.u8Data[2]);
-                            temp->boma = pBmuData->addr;
+                            temp->boma = pBmuData->boma;
                             temp->addr = pBmuData->addr;
                             addrDic[BmuOffsetAddr] = temp;
 
