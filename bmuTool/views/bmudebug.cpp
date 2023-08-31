@@ -181,6 +181,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
 
                 if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
                 {
+                    inputBalance->CurrentID = ui->canDstAddr->currentData().toInt();
                     myMenu.addAction(tr("修改"), this, [=]() {
                         int mode = this->m_bmu_data.BalanceMode;
 
