@@ -125,13 +125,40 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
 
     inputBalance_WM = new frmBalanceBox_WM();
     connect(inputBalance_WM, &frmBalanceBox_WM::valueChange, this, [this](QByteArray b) {
-        qDebug() << inputBalance_WM->getMode() << b.toHex();
-        uint16_t value[4] = {0, 0, 0, 0};
-        if (b.size() > 0) {
+
+        uint8_t value[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+        uint8_t mode = inputBalance_WM->getMode();
+
+        qDebug() << mode << b.toHex();
+
+        if (b.size() > 0)
+        {
             memcpy(value, b.data(), sizeof(value));
         }
-        // 仅广播写
-        doCommandV2_0(value,0,0xD1);
+
+        if(inputBalance_WM->m_board == BalanceBoard::WaterCold)
+        {
+            qDebug()<<tr("水冷板卡均衡未定义");
+        }
+        else if(inputBalance_WM->m_board == BalanceBoard::MergeCharge)
+        {
+            switch (mode)
+            {
+                case 0x00:// 停止均衡
+                    doCommandV2_0(value,0,0xD3);
+                    break;
+                case 0x55:// 强制均衡(并充板卡暂时没有强制均衡)
+                    break;
+                case 0x88:// 手动均衡
+                    doCommandV2_0(value,1,0xD3);
+                    break;
+                case 0xAA:// 自动均衡(该命令支持广播和点对点)
+                    doCommandV2_0(value,PTPFlag,0xD3);
+                    break;
+                default:
+                    break;
+            }
+        }
     });
 
     connect(&localIDSetForm, &LocalIDSetForm::valueChange, this, [this](QByteArray b) {
@@ -164,6 +191,8 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 }
                 else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
                 {
+                    inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
+
                     myMenu.addAction(tr("液冷板卡均衡"), this, [=]() {
                         int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
 
@@ -810,6 +839,39 @@ void bmuDebug::doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp, uint8_t pf
     //    m_mutex.unlock();
 }
 
+void bmuDebug::doCommandV2_0(uint8_t value[8],int ptp, uint8_t pf)
+{
+    uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
+    can_message_t msg;
+    if (ptp) {
+        msg.id = 0x18D0F100 | bmu_id | ((uint32_t)pf << 16);
+    } else {
+        msg.id = 0x18D0F1FF | ((uint32_t)pf << 16);
+    }
+    msg.dlc = 8;
+    msg.RTR = 0;
+    msg.IDE = 1;
+    memset(msg.data, 0, msg.dlc);
+
+    msg.data[0] = value[0];
+    msg.data[1] = value[1];
+
+    msg.data[2] = value[2];
+    msg.data[3] = value[3];
+
+    msg.data[4] = value[4];
+    msg.data[5] = value[5];
+
+    msg.data[6] = value[6];
+    msg.data[7] = value[7];
+
+    if (m_can->Write(msg) == STATUS_OK) {
+        ui->com->setStyleSheet(green_Style);
+    } else {
+        ui->com->setStyleSheet(red_Style);
+    }
+}
+
 void bmuDebug::doCommandV2_0(uint16_t value[4], int ptp, uint8_t pf)
 {
     uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
@@ -1375,8 +1437,7 @@ void bmuDebug::uiUpdate() {
         ui->FanStatus->setText(
             tr("风机:%1,干接点:%2").arg((pBmuData->u16_Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->u16_Status & 0b100) > 0 ? tr("开路") : tr("闭合")));
 
-
-        ui->BalSet->setText(GetBalanceValue(pBmuData->A_BlcInfo_1.u8_Mode, pBmuData->A_BlcInfo_1.d_TotalCur));
+        ui->BalSet->setText(GetBalanceValue(pBmuData->A_BlcInfo_1.u8_Mode, pBmuData->A_BlcInfo_1.d_TotalCur*10));
         ui->BalNchg->setText(tr("充电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_ChgChlN));
         ui->BalNdischg->setText(tr("放电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_DisChlN));
         ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
@@ -1706,7 +1767,7 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                             break;
                         case 0x08:  // 主动均衡概要信息1
                             pBmuData->A_BlcInfo_1.u8_Mode     = CanPacket.u8Data[0];                         //均衡模式
-                            pBmuData->A_BlcInfo_1.d_TotalCur       = (CanPacket.u8Data[1]-100) / 10.0;       //均衡电流A
+                            pBmuData->A_BlcInfo_1.d_TotalCur  = (CanPacket.u8Data[1]-100) / 10.0;            //均衡电流A
                             pBmuData->A_BlcInfo_1.d_Vol       = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;     //均衡电压V
                             pBmuData->A_BlcInfo_1.u8_DisChlN  = CanPacket.u8Data[4];                         //放电通道数
                             pBmuData->A_BlcInfo_1.u8_ChgChlN  = CanPacket.u8Data[5];                         //充电通道数
@@ -2871,7 +2932,7 @@ void bmuDebug::writeBarCode_WM(QString v)
 
         value[3] = serial;
         // 仅点对点
-        doCommandV2_0(value,1,0xD2);
+        doCommandV2_0(value,1,0xD8);
     }
     else
     {
