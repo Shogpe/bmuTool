@@ -92,16 +92,13 @@ void frmBalanceBox::initStyle() {
 void frmBalanceBox::saveValue() {
     QSettings *settings = new QSettings("config.ini", QSettings::IniFormat);
     settings->value("balance/BMUID", "1").toInt();
-    settings->setValue("balance/BMUID1", ui->BmuID1->value());
     settings->setValue("balance/cellId", ui->CellID->value());
     settings->setValue("balance/chg", ui->cbDirection->currentIndex());
     settings->setValue("balance/Icell", ui->doubleI->value());
     settings->setValue("balance/delay", ui->time->value());
 
-    settings->setValue("balance/BMUID2", ui->BMUID2->value());
     settings->setValue("balance/Ucell", ui->targetU->value());
 
-    settings->setValue("balance/BMU_ID_loop", ui->BmuID_Loop->value());
     settings->setValue("balance/BMU_loop_Interval", ui->le_loopInterval->text());
     settings->setValue("balance/BMU_loop_chls", loop_ch_List);
     settings->setValue("balance/BMU_loop_Charge", ui->cbDirection_loop->currentIndex());
@@ -114,16 +111,13 @@ void frmBalanceBox::saveValue() {
 }
 void frmBalanceBox::loadValue() {
     QSettings *settings = new QSettings("config.ini", QSettings::IniFormat);
-    ui->BmuID1->setValue(settings->value("balance/BMUID1", "0").toInt());
     ui->CellID->setValue(settings->value("balance/cellId", "0").toInt());
     ui->cbDirection->setCurrentIndex(settings->value("balance/chg", "1").toInt());
     ui->doubleI->setValue(settings->value("balance/Icell", "2").toDouble());
     ui->time->setValue(settings->value("balance/delay", "10").toInt());
 
-    ui->BMUID2->setValue(settings->value("balance/BMUID2", "0").toInt());
     ui->targetU->setValue(settings->value("balance/Ucell", "3.3").toDouble());
 
-    ui->BmuID_Loop->setValue(settings->value("balance/BMU_ID_loop","1").toInt());
     ui->le_loopInterval->setText(settings->value("balance/BMU_loop_Interval","100").toString());
     ui->cbDirection_loop->setCurrentIndex(settings->value("balance/BMU_loop_Charge","1").toInt());
     ui->cb_curLoop->setValue(settings->value("balance/BMU_loop_ISet","2").toInt());
@@ -147,9 +141,8 @@ void frmBalanceBox::loadValue() {
 void frmBalanceBox::on_btnManually_clicked() {
     uint16_t val[4] = {0};
     val[0] = 0x1200;
-    CHECK(ui->BmuID1->value(), 0, 60, tr("BMU序号"));
     CHECK(ui->CellID->value(), 0, 16, tr("包序号"));
-    val[1] = (0x88 << 8) | (((uint16_t)ui->BmuID1->value() - 1) & 0xFF);
+    val[1] = (0x88 << 8) | (((uint16_t)CurrentID) & 0xFF);
     val[2] = ((((uint16_t)ui->CellID->value() - 1) & 0xFF) << 8) | (((uint16_t)(ui->cbDirection->currentIndex() + 1) & 0xFF));
     val[3] = (((uint16_t)(ui->doubleI->value()) & 0xFF) << 8) | (((uint16_t)ui->time->value() & 0xFF));
     Value.clear();
@@ -184,8 +177,8 @@ bool frmBalanceBox::setMode(uint8_t mode) {
 void frmBalanceBox::on_btnForce_clicked() {
     uint16_t val[4] = {0};
     val[0] = 0x1200;
-    CHECK(ui->BMUID2->value(), 0, 60, tr("BMU序号"));
-    val[1] = (0x55 << 8) | (((uint16_t)ui->BMUID2->value() - 1) & 0xFF);
+
+    val[1] = (0x55 << 8) | (((uint16_t)CurrentID) & 0xFF);
     val[2] = ui->targetU->value() * 10000;
     val[3] = 0;
     Value.clear();
@@ -202,8 +195,6 @@ void frmBalanceBox::on_btnMode_clicked() {
     {
         m_timer->stop();
     }
-//    ui->btnManually_loop->setStyleSheet("background-color:rgb(255, 255, 255)");
-//    ui->btnManually_loop->setEnabled(true);
     ui->gManual_Loop->setEnabled(true);
     btn_AlternateLoop_clickFlag = false;
     emit valueChange(Value);
@@ -238,11 +229,24 @@ void frmBalanceBox::on_btnMode_clicked() {
         emit valueChange(Value);                                                                                                                              \
     }
 void frmBalanceBox::on_btnAuto_clicked() {
-    AUTO_CHK(1);
-    AUTO_CHK(2);
-    AUTO_CHK(3);
-    AUTO_CHK(4);
-    AUTO_CHK(5);
+    uint16_t val[4] = {0};
+
+    CHECK(ui->chgCID_1->value(), 0, 16, tr("Cell"));
+    CHECK(ui->dischgCID_1->value(), 0, 16, tr("Cell"));
+
+    if(ui->chgCID_1->value() == ui->dischgCID_1->value())
+    {
+        myHelper::ShowMessageBoxError(tr("充放电通道不能相同"));
+        return;
+    }
+
+    val[0] = 0x1200;
+    val[1] = (BALANCE_AUTO << 8) | (CurrentID & 0xFF);
+    val[2] = ((CurrentID & 0xFF) << 8) | ((((uint16_t)ui->chgCID_1->value() - 1) & 0xF) << 4) | ((((uint16_t)ui->dischgCID_1->value() - 1) & 0xF));
+    val[3] = (((uint16_t)(ui->setI_1->value()) & 0xFF) << 8) | (((uint16_t)ui->setTime_1->value() & 0xFF));
+    Value.clear();
+    Value.append(reinterpret_cast<char *>(&val), sizeof(val));
+    emit valueChange(Value);
 }
 
 void frmBalanceBox::on_btnManually_loop_clicked()
@@ -324,10 +328,8 @@ void frmBalanceBox::timerUpdate()
     uint16_t val[4] = {0};
     uint8_t clleID = loop_send_list.takeFirst();
 
-    CHECK(ui->BmuID_Loop->value(), 0, 60, tr("BMU序号"));
-
     val[0] = 0x1200;
-    val[1] = (0x88 << 8) | (((uint16_t)ui->BmuID_Loop->value() - 1) & 0xFF);
+    val[1] = (0x88 << 8) | (((uint16_t)CurrentID) & 0xFF);
     val[2] = ((((uint16_t)clleID - 1) & 0xFF) << 8) | (((uint16_t)(ui->cbDirection_loop->currentIndex() + 1) & 0xFF));
     val[3] = (((uint16_t)(ui->cb_curLoop->value()) & 0xFF) << 8) | (((uint16_t)ui->cbtime_loop->value() & 0xFF));
     Value.clear();

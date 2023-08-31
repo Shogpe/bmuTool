@@ -19,6 +19,7 @@ class frmBalanceBox : public QDialog {
     QByteArray getValue() const { return Value; }
     uint8_t getMode() const { return curMode; }
     bool setMode(uint8_t mode);
+    int CurrentID;
 
     private:
     QVariantList loop_ch_List;
