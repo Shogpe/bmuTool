@@ -244,20 +244,20 @@ bool frmBalanceBox_WM::setMode(uint8_t mode) {
     curMode = mode;
     switch (curMode) {
         case BALANCE_FORCE:
-            ui->cbMode->setCurrentIndex(1);
+            ui->cbMode->setCurrentText(tr("强制均衡"));
             ui->gForce->show();
             break;
         case BALANCE_AUTO:
-            ui->cbMode->setCurrentIndex(2);
+            ui->cbMode->setCurrentText(tr("自动均衡"));
             ui->gAuto->show();
             break;
         case BALANCE_MANUAL:
-            ui->cbMode->setCurrentIndex(3);
+            ui->cbMode->setCurrentText(tr("手动均衡"));
             ui->gManual->show();
             break;
         default:
             curMode = 0;
-            ui->cbMode->setCurrentIndex(0);
+            ui->cbMode->setCurrentText(tr("停止均衡"));
             break;
     }
     //ui->cbMode->blockSignals(false);
