@@ -111,14 +111,14 @@ class bmuDebug : public QWidget {
     void doCommand(uint16_t v[4], int ptp);
     bool parseData(can_message_t &msg);
 
-    WM_BMU_DATA_T m_bmu_data_WM = {0};
+    WM_BMU_DATA_T m_bmu_data_WM = {0};  
     void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp, uint8_t pf);
+    void doCommandV2_0(uint8_t value[8],int ptp, uint8_t pf);
     void doCommandV2_0(uint16_t value[4],int ptp, uint8_t pf);
     bool parseData_v2_0(can_message_t &msg);
 
 
     void uiUpdate();
-
     int get_all_addr();
     QString sendGetVersionAsk(uint8_t addr);
     bool sendBarCodeAsk(uint8_t addr);   

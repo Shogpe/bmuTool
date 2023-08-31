@@ -26,6 +26,8 @@ class frmBalanceBox_WM : public QDialog {
     uint8_t getMode() const { return curMode; }
     bool setMode(uint8_t mode);
     BalanceBoard m_board;
+    int CurrentID;
+
     private:
     QVariantList loop_ch_List;
     QList<int> loop_send_list;
