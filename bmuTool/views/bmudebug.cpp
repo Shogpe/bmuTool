@@ -127,23 +127,19 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     connect(inputBalance_WM, &frmBalanceBox_WM::valueChange, this, [this](QByteArray b) {
 
         uint8_t value[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-        uint8_t mode = inputBalance_WM->getMode();
+        uint8_t mode = b[0];
 
         qDebug() << mode << b.toHex();
 
-        if (b.size() > 0)
-        {
+        if (b.size() > 0){
             memcpy(value, b.data(), sizeof(value));
         }
 
-        if(inputBalance_WM->m_board == BalanceBoard::WaterCold)
-        {
+        if(inputBalance_WM->m_board == BalanceBoard::WaterCold){
             qDebug()<<tr("水冷板卡均衡未定义");
         }
-        else if(inputBalance_WM->m_board == BalanceBoard::MergeCharge)
-        {
-            switch (mode)
-            {
+        else if(inputBalance_WM->m_board == BalanceBoard::MergeCharge){
+            switch (mode){
                 case 0x00:// 停止均衡
                     doCommandV2_0(value,0,0xD3);
                     break;
