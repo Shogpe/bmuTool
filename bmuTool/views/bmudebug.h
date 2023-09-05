@@ -154,6 +154,8 @@ private:
     void UpDateBootStatusUI();
     void UpDateBMUStatusUI();
 
+    uint16_t err_status = 0;
+
 private:
     frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
 
@@ -163,6 +165,8 @@ private:
     void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
     void UpDateBootStatusUI_WM();
     void UpDateBMUStatusUI_WM();
+
+    uint16_t err_status_wm = 0;
 
 
 private slots:

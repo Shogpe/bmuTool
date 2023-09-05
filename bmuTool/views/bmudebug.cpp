@@ -1265,10 +1265,7 @@ void bmuDebug::UpDateBMUStatusUI_WM()
     }
 }
 
-void bmuDebug::uiUpdate() {
-
-    static uint16_t err_status = 0;
-    static uint16_t err_status_wm = 0;
+void bmuDebug::uiUpdate() {   
 
     if (this->can_proto_ver == PRO_ACTIVE_AND_PASSIVE) {
 
@@ -1450,7 +1447,7 @@ void bmuDebug::uiUpdate() {
         }
 
         err_status_wm = err_status_wm|(pBmuData->A_BlcInfo_1.u16_Alarm);
-        ui->BalStatus->setText("均衡告警:0x"+QString("%1").arg(err_status,4,16,QChar('0')).toUpper());
+        ui->BalStatus->setText("均衡告警:0x"+QString("%1").arg(err_status_wm,4,16,QChar('0')).toUpper());
         if((pBmuData->A_BlcInfo_1.u16_Alarm))
         {
             qInfo()<< tr("均衡告警信息")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,4,16,QChar('0'));
@@ -2806,7 +2803,9 @@ void bmuDebug::pushButton_clicked() {
                 m_bmu_data_WM.UcellDiff[i] = 0;
             }
         }
-
+        qDebug() << "clear balance alarm ...";
+        err_status = 0;
+        err_status_wm = 0;
     }
     else if (btn->objectName() == "readBootVer")
     {
