@@ -121,7 +121,9 @@ class bmuDebug : public QWidget {
     void uiUpdate();
     int get_all_addr();
     QString sendGetVersionAsk(uint8_t addr);
-    bool sendBarCodeAsk(uint8_t addr);   
+    bool sendBarCodeAsk(uint8_t addr);
+
+    void SetCurrentBoardID(QString id);
 
 private:
     Ui::bmuDebug *ui;

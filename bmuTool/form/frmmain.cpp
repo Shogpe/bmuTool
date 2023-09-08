@@ -3,7 +3,6 @@
 #include "myhelper.h"
 #include "titlebar.h"
 #include "ui_frmmain.h"
-#include "views/bmudebug.h"
 #include <views/mainform.h>
 
 QUICreator::QUICreator(QWidget* parent) : QMainWindow(parent), ui(new Ui::QUICreator) {

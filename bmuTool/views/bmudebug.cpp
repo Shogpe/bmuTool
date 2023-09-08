@@ -2035,6 +2035,11 @@ QString bmuDebug::sendGetVersionAsk(uint8_t addr) {
     return version;
 }
 
+void bmuDebug::SetCurrentBoardID(QString id)
+{
+    ui->canDstAddr->setCurrentText(id);
+}
+
 /**
  * @brief 发送按字节读操作命令
  * @param addr:目标地址 ValueType：值类型 ptp:是否点对点，默认1点对点
