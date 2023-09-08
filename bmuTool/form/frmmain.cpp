@@ -4,6 +4,7 @@
 #include "titlebar.h"
 #include "ui_frmmain.h"
 #include "views/bmudebug.h"
+#include <views/mainform.h>
 
 QUICreator::QUICreator(QWidget* parent) : QMainWindow(parent), ui(new Ui::QUICreator) {
     ui->setupUi(this);
@@ -17,7 +18,8 @@ void QUICreator::initForm() {
     int fontId = QFontDatabase::addApplicationFont(":/image/fontawesome-webfont.ttf");
     QString fontName = QFontDatabase::applicationFontFamilies(fontId).at(0);
     iconFont = QFont(fontName);
-    bmuDebug *w = new bmuDebug();
+    //bmuDebug *w = new bmuDebug();
+    MainForm *w = new MainForm();
     this->centralWidget()->deleteLater();
     this->setCentralWidget(w);
     this->centralWidget()->adjustSize();

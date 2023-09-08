@@ -48,8 +48,16 @@
      <string/>
     </property>
    </widget>
+   <widget class="QMenu" name="menu_2">
+    <property name="title">
+     <string>添加设备</string>
+    </property>
+    <addaction name="Act_AddDev"/>
+    <addaction name="Act_RemoveDev"/>
+   </widget>
    <addaction name="menuUpgrade"/>
    <addaction name="menu"/>
+   <addaction name="menu_2"/>
   </widget>
   <action name="action">
    <property name="text">
@@ -115,6 +123,22 @@
    </property>
    <property name="toolTip">
     <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;日志重定向&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+  </action>
+  <action name="Act_AddDev">
+   <property name="text">
+    <string>添加</string>
+   </property>
+   <property name="toolTip">
+    <string>添加一个设备</string>
+   </property>
+  </action>
+  <action name="Act_RemoveDev">
+   <property name="text">
+    <string>移除</string>
+   </property>
+   <property name="toolTip">
+    <string>移除一个设备</string>
    </property>
   </action>
  </widget>

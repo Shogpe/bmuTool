@@ -45,13 +45,15 @@ include(views/views.pri)
 include(drivers/drivers.pri)
 QMAKE_CFLAGS += "-rpath,\'\$$PWD\\lib\'"
 SOURCES += appinit.cpp \
-    form/notes.cpp
+    form/notes.cpp \
+    iconhelper.cpp
 SOURCES += main.cpp    \
             form/frmmain.cpp \
             form/titlebar.cpp
 
 HEADERS += appinit.h \
-    form/notes.h
+    form/notes.h \
+    iconhelper.h
 HEADERS +=  \
             form/frmmain.h \
             form/titlebar.h
