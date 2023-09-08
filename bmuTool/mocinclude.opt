@@ -1,0 +1,41 @@
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/mkspecs/win32-msvc
+-ID:/whm/APP/bmuTool/bmuTool/bmuTool
+-ID:/whm/APP/bmuTool/bmuTool/3rdParty
+-ID:/whm/APP/bmuTool/bmuTool/3rdParty/FramelessHelper
+-ID:/whm/APP/bmuTool/bmuTool/3rdParty/qBreakpad/handler
+-ID:/whm/APP/bmuTool/bmuTool/3rdParty/CuteLogger/include
+-ID:/whm/APP/bmuTool/bmuTool/3rdParty/CuteLogger
+-ID:/whm/APP/bmuTool/bmuTool/3rdParty/iconHelper
+-ID:/whm/APP/bmuTool/bmuTool/models
+-ID:/whm/APP/bmuTool/bmuTool/models/Toast
+-ID:/whm/APP/bmuTool/bmuTool/models/frmmessagebox
+-ID:/whm/APP/bmuTool/bmuTool/models/frminputbox
+-ID:/whm/APP/bmuTool/bmuTool/models/QtWaitingSpinner
+-ID:/whm/APP/bmuTool/bmuTool/models/QRoundProgressBar
+-ID:/whm/APP/bmuTool/bmuTool/models/ledindicator
+-ID:/whm/APP/bmuTool/bmuTool/models/MyDoubleSpinBox
+-ID:/whm/APP/bmuTool/bmuTool/models/maskwidget
+-ID:/whm/APP/bmuTool/bmuTool/models/SerialPortComboBox
+-ID:/whm/APP/bmuTool/bmuTool/models/ListView
+-ID:/whm/APP/bmuTool/bmuTool/utils
+-ID:/whm/APP/bmuTool/bmuTool/bmuTool/views/frmbalancebox
+-ID:/whm/APP/bmuTool/bmuTool/bmuTool/views/frmbalancebox_WM
+-ID:/whm/APP/bmuTool/bmuTool/bmuTool/views/SaveLog
+-ID:/whm/APP/bmuTool/bmuTool/bmuTool/drivers
+-ID:/whm/APP/bmuTool/bmuTool/bmuTool/drivers/ECan
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtWidgets
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtWinExtras
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtGui
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtANGLE
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtNetwork
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtSerialPort
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtCore
+-ID:\soft\VS2019\IDE\VC\Tools\MSVC\14.29.30133\ATLMFC\include
+-ID:\soft\VS2019\IDE\VC\Tools\MSVC\14.29.30133\include
+-IC:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+-ID:\Windows Kits\10\include\10.0.19041.0\ucrt
+-ID:\Windows Kits\10\include\10.0.19041.0\shared
+-ID:\Windows Kits\10\include\10.0.19041.0\um
+-ID:\Windows Kits\10\include\10.0.19041.0\winrt
+-ID:\Windows Kits\10\include\10.0.19041.0\cppwinrt
