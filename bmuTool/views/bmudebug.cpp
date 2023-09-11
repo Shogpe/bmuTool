@@ -1718,7 +1718,7 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
         EDP = CanPacket.id.EDP;
         DP = CanPacket.id.DP;
 
-        if( PCAddr == 0xF1 || PCAddr == 0xFF)
+        if( PCAddr == 0xF1 || PCAddr == 0xF0 || PCAddr == 0xFF)
         {
             if (BmuAddr < SYS_MAX_BmuNum)
             {
