@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>592</width>
+    <width>579</width>
     <height>180</height>
    </rect>
   </property>
@@ -59,6 +59,27 @@
           </property>
           <property name="text">
            <string>广播</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="label_DstAddr">
+          <property name="text">
+           <string>目标地址(0-31):</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="le_DstAddr">
+          <property name="maxLength">
+           <number>2</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="com">
+          <property name="text">
+           <string/>
           </property>
          </widget>
         </item>

@@ -7,7 +7,7 @@
 #include <QTimer>
 #include <QWidget>
 #include <frmBalanceBox_WM.h>
-#include <frmsavelog.h>
+
 #include "frmbalancebox/frmbalancebox.h"
 #include "localidsetform.h"
 #include "singlebmumodel.h"
@@ -16,8 +16,6 @@
 namespace Ui {
 class bmuDebug;
 }
-
-
 
 class bmuDebug : public QWidget {
     Q_OBJECT
@@ -73,19 +71,23 @@ class bmuDebug : public QWidget {
     QString sendGetVersionAsk(uint8_t addr);
     bool sendBarCodeAsk(uint8_t addr);
 
+    // 由主界面调用
     void SetCurrentBoardID(QString id);
+    void SetSendByTimer(bool arg);
 
 private:
     Ui::bmuDebug *ui;
     QMutex m_mutex;
     QMutex m_upDatetex;
+    uint32_t m_rx_count;
+    uint32_t m_tx_count;
 
 
     int can_proto_ver = PRO_ACTIVE_AND_PASSIVE;
     QTimer *m_timer;
     frmBalanceBox *inputBalance;      // 主动与被动协议的主动均衡对象 
     LocalIDSetForm localIDSetForm;
-    frmSaveLog savelog;
+
     SingleBmuModel *bmuModel;
     QMap<uint,board_addr_t*>addrDic;
     QMap<int,BMU_STATUS_T*>app_status_dic;

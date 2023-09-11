@@ -104,8 +104,7 @@ class ECanClass {
 
     TPCANStatus Write(can_message_t& msg);
 
-    uint32_t m_rx_count;
-    uint32_t m_tx_count;
+
     /// <summary>
     /// Configures the reception filter.
     /// </summary>

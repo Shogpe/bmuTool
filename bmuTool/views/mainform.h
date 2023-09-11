@@ -2,6 +2,7 @@
 #define MAINFORM_H
 
 #include <QWidget>
+#include <frmSaveLog.h>
 #include "drivers/ECan/ECanClass.h"
 #include "ListView.h"
 #include "iconhelper.h"
@@ -48,7 +49,6 @@ public:
             } else {
                 emit receive_data(msg);
             }
-
         } while (true);
     }
     void stopImmediately() {
@@ -124,8 +124,6 @@ public:
 
 public slots:
     void deal_msg(const QString &msg);
-private slots:
-    void recvieCANData(can_message_t &msg);
 
 private slots:
     void listMenuClick(const QPoint &pos);
@@ -133,15 +131,17 @@ private slots:
 
 private:
     Ui::MainForm *ui;
-    //QList<int> m_pageList;
-    QMap<int,bmuDebug*>bmuMap;
 
+    frmSaveLog savelog;
+
+    QMap<int,bmuDebug*>bmuMap;
     CanReadThread *m_thread;
     ECanClass *m_can;
     bool _canOpenIsOk;
 
     void add_device(int deviceid);
     void remove_device(int device_id);
+    void recvieCANData(can_message_t &msg);
 };
 
 #endif // MAINFORM_H

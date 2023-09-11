@@ -22,15 +22,17 @@ class UpdateDialog : public QDialog {
    public:
     explicit UpdateDialog(QWidget* parent = nullptr);
     ~UpdateDialog();
-    void setType(int id, int type) {
-        m_bmu_id = id;
+    void setType(int type) {
         m_bmu_type = type;
     }
+    void ShowWriteStatus(const QString& styleSheet);
+
    private slots:
     void on_transmitBrowse_clicked();
     void on_transmitButton_clicked();
     void transmitProgress(int progress);
     void timerUpdate();
+    void isBoadcastChanged(int arg);
 
    signals:
     /**

@@ -7,7 +7,7 @@
 #include "frmaddrbox.h"
 #include "myhelper.h"
 #include "ui_bmudebug.h"
-#include "views/UpdateDialog/UpdateDialog.h"
+
 #ifndef MIN
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 #endif
@@ -97,21 +97,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     m_bmu_data.NcellU = val;
     val = myHelper::GetAppValue("num_of_temp", 6).toUInt();
     m_bmu_data.NcellT = val;
-    m_can = new ECanClass();
-    m_thread = new CanReadThread;
-    m_thread->setCan(m_can);
-    connect(m_thread, &CanReadThread::receive_data, this, [this](can_message_t msg) {
-        ui->statusCount->setText(QString("TX: %1,RX: %2").arg(m_can->m_tx_count).arg(m_can->m_rx_count));
-        ui->com->setStyleSheet(green_Style);
-        switch (can_proto_ver) {            
-            case PRO_WATER_AND_MERGE:
-                parseData_v2_0(msg);
-                break;
-            default:
-                parseData(msg);
-                break;
-        }
-    });
+
     m_timer = new QTimer();
     inputBalance = new frmBalanceBox();
     connect(inputBalance, &frmBalanceBox::valueChange, this, [this](QByteArray b) {
@@ -369,8 +355,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
 }
 
 bmuDebug::~bmuDebug() {  
-    if (m_timer) m_timer->stop();
-    if (m_can) delete m_can;
+    if (m_timer) m_timer->stop();   
     delete ui;
 }
 
@@ -381,6 +366,9 @@ bool bmuDebug::ReciveCANData(can_message_t &msg)
         switch (can_proto_ver) {
             case PRO_WATER_AND_MERGE:
                 parseData_v2_0(msg);
+                m_rx_count++;
+                ui->statusCount->setText(QString("TX: %1,RX: %2").arg(m_tx_count).arg(m_rx_count));
+                ui->com->setStyleSheet(green_Style);
                 break;
             default:
                 parseData(msg);
@@ -402,9 +390,7 @@ void bmuDebug::btn_clicked() {
         if (btn->text() == tr("打开")) {
             if(CANOpenIsoK == TRUE){
                 m_timer->start();
-                if (!m_thread->isRunning()) {
-                    m_thread->start();
-                }
+
                 ui->gCommand->setDisabled(false);
                 btn->setText(tr("关闭"));
             }
@@ -412,9 +398,7 @@ void bmuDebug::btn_clicked() {
                 ui->gCommand->setDisabled(true);
             }
         }else{
-            if (m_thread->isRunning()) {
-                m_thread->stopImmediately();
-            }
+
             btn->setText(tr("打开"));
         }
     } else if (btn->objectName() == "btnOpenListen") {
@@ -440,10 +424,10 @@ void bmuDebug::btn_clicked() {
         }
         QSettings("config.ini", QSettings::IniFormat).setValue("bmu/baudrate", ui->CANBaudrate->currentText());
     } else if (btn->objectName() == "btnClose") {
-        m_can->Uninitialize();
-        m_thread->stopImmediately();
-        ui->status->setStyleSheet("color:black");
-        ui->status->setText(tr("连接关闭"));
+//        m_can->Uninitialize();
+//        m_thread->stopImmediately();
+//        ui->status->setStyleSheet("color:black");
+//        ui->status->setText(tr("连接关闭"));
     }
 }
 void bmuDebug::deal_msg(const QString& msg) {
@@ -2004,6 +1988,11 @@ QString bmuDebug::sendGetVersionAsk(uint8_t addr) {
 void bmuDebug::SetCurrentBoardID(QString id)
 {
     ui->canDstAddr->setCurrentText(id);
+}
+
+void bmuDebug::SetSendByTimer(bool arg)
+{
+    ui->poll->setChecked(arg);
 }
 
 /**

@@ -6,6 +6,7 @@
 #include "crc32.h"
 #include "myhelper.h"
 #include "ui_UpdateDialog.h"
+
 static uint32_t gen_id(uint32_t proto_no = 0x60, uint8_t saddr = 0xF0, uint8_t daddr = 0, uint8_t err_type = 0x0, bool cnt = 0x0, bool ptp = 0x1) {
     daddr = ptp == 0 ? 0xFF : daddr;
     return (((proto_no & 0xFF) << 21) | ((err_type & 0x07) << 18) | ((ptp & 0x01) << 17) | ((cnt & 0x01) << 16) | ((saddr & 0xFF) << 8) | (daddr & 0xFF));
@@ -20,10 +21,25 @@ UpdateDialog::UpdateDialog(QWidget *parent) : QDialog(parent), ui(new Ui::Update
     timer = new QTimer();
     timer->setInterval(500);
     connect(timer, &QTimer::timeout, this, &UpdateDialog::timerUpdate);
+    connect(ui->isBoadcast,&QCheckBox::stateChanged,this,&UpdateDialog::isBoadcastChanged);
+
+    if(ui->isBoadcast->checkState() == Qt::Checked){
+        ui->label_DstAddr->hide();
+        ui->le_DstAddr->hide();
+    }else{
+        ui->label_DstAddr->show();
+        ui->le_DstAddr->show();
+        ui->le_DstAddr->setText("0");
+    }
 }
 UpdateDialog::~UpdateDialog() {
     delete ui;
     delete timer;
+}
+
+void UpdateDialog::ShowWriteStatus(const QString& styleSheet)
+{
+    ui->com->setStyleSheet(styleSheet);
 }
 //
 
@@ -73,7 +89,18 @@ void UpdateDialog::on_transmitButton_clicked() {
         state = M_BOOTLOADR;
         is_ptp = !ui->isBoadcast->isChecked();  // 取反
         loop_time = 1000;
-        timer->start(loop_time);
+
+        bool ok;
+        m_bmu_id = ui->le_DstAddr->text().toInt(&ok);
+        if(ok){
+            if(0<=m_bmu_id && m_bmu_id<=31){
+                timer->start(loop_time);
+            }else{
+                myHelper::ShowMessageBoxError(tr("目标地址设置错误"),tr("目标地址范围为(0-31)"));
+            }
+        }else{
+            myHelper::ShowMessageBoxError(tr("目标地址设置错误"),tr("目标地址范围为解析失败"));
+        }
     } else {
         transmitButtonStatus = false;
         ui->transmitProgress->setValue(0);
@@ -177,4 +204,15 @@ void UpdateDialog::timerUpdate() {
     if (transmitButtonStatus) timer->start(loop_time);
     qint64 t = timecost.elapsed();
     ui->info_2->setText(tr("耗时：%1分%2秒").arg(t / (60 * 1000)).arg(t / 1000));
+}
+
+void UpdateDialog::isBoadcastChanged(int arg)
+{
+    if(arg == Qt::Checked){
+        ui->label_DstAddr->hide();
+        ui->le_DstAddr->hide();
+    }else{
+        ui->label_DstAddr->show();
+        ui->le_DstAddr->show();
+    }
 }

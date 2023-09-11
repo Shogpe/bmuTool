@@ -11,6 +11,7 @@
 
 #include <QtCore/QVariant>
 #include <QtWidgets/QApplication>
+#include <QtWidgets/QComboBox>
 #include <QtWidgets/QGroupBox>
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QHeaderView>
@@ -29,7 +30,7 @@ QT_BEGIN_NAMESPACE
 class Ui_MainForm
 {
 public:
-    QHBoxLayout *horizontalLayout;
+    QHBoxLayout *horizontalLayout_2;
     QSplitter *splitter;
     QWidget *verticalLayoutWidget;
     QVBoxLayout *verticalLayout;
@@ -45,21 +46,24 @@ public:
     QVBoxLayout *verticalLayout_2;
     QLabel *label_2;
     QGroupBox *gSet;
-    QHBoxLayout *horizontalLayout_2;
-    QPushButton *enable_all;
-    QPushButton *disable_all;
-    QSpacerItem *horizontalSpacer;
-    QPushButton *setCutOffVoltage;
-    QPushButton *setMaxI;
+    QHBoxLayout *horizontalLayout;
+    QComboBox *canAdapterComboBox;
+    QSpacerItem *horizontalSpacer_2;
+    QLabel *label_3;
+    QComboBox *cbProtoVer;
+    QLabel *status;
+    QComboBox *CANBaudrate;
+    QPushButton *btnOpenPoll;
+    QPushButton *btnOpenListen;
     QTableView *tableView;
 
     void setupUi(QWidget *MainForm)
     {
         if (MainForm->objectName().isEmpty())
             MainForm->setObjectName(QString::fromUtf8("MainForm"));
-        MainForm->resize(1139, 693);
-        horizontalLayout = new QHBoxLayout(MainForm);
-        horizontalLayout->setObjectName(QString::fromUtf8("horizontalLayout"));
+        MainForm->resize(876, 647);
+        horizontalLayout_2 = new QHBoxLayout(MainForm);
+        horizontalLayout_2->setObjectName(QString::fromUtf8("horizontalLayout_2"));
         splitter = new QSplitter(MainForm);
         splitter->setObjectName(QString::fromUtf8("splitter"));
         splitter->setOrientation(Qt::Horizontal);
@@ -160,36 +164,62 @@ public:
 
         gSet = new QGroupBox(home);
         gSet->setObjectName(QString::fromUtf8("gSet"));
-        horizontalLayout_2 = new QHBoxLayout(gSet);
-        horizontalLayout_2->setObjectName(QString::fromUtf8("horizontalLayout_2"));
-        horizontalLayout_2->setContentsMargins(-1, 9, -1, 5);
-        enable_all = new QPushButton(gSet);
-        enable_all->setObjectName(QString::fromUtf8("enable_all"));
-        enable_all->setFocusPolicy(Qt::NoFocus);
+        horizontalLayout = new QHBoxLayout(gSet);
+        horizontalLayout->setObjectName(QString::fromUtf8("horizontalLayout"));
+        canAdapterComboBox = new QComboBox(gSet);
+        canAdapterComboBox->setObjectName(QString::fromUtf8("canAdapterComboBox"));
+        QSizePolicy sizePolicy2(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        sizePolicy2.setHorizontalStretch(0);
+        sizePolicy2.setVerticalStretch(0);
+        sizePolicy2.setHeightForWidth(canAdapterComboBox->sizePolicy().hasHeightForWidth());
+        canAdapterComboBox->setSizePolicy(sizePolicy2);
 
-        horizontalLayout_2->addWidget(enable_all);
+        horizontalLayout->addWidget(canAdapterComboBox);
 
-        disable_all = new QPushButton(gSet);
-        disable_all->setObjectName(QString::fromUtf8("disable_all"));
-        disable_all->setFocusPolicy(Qt::NoFocus);
+        horizontalSpacer_2 = new QSpacerItem(0, 13, QSizePolicy::Expanding, QSizePolicy::Minimum);
 
-        horizontalLayout_2->addWidget(disable_all);
+        horizontalLayout->addItem(horizontalSpacer_2);
 
-        horizontalSpacer = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
+        label_3 = new QLabel(gSet);
+        label_3->setObjectName(QString::fromUtf8("label_3"));
 
-        horizontalLayout_2->addItem(horizontalSpacer);
+        horizontalLayout->addWidget(label_3);
 
-        setCutOffVoltage = new QPushButton(gSet);
-        setCutOffVoltage->setObjectName(QString::fromUtf8("setCutOffVoltage"));
-        setCutOffVoltage->setFocusPolicy(Qt::NoFocus);
+        cbProtoVer = new QComboBox(gSet);
+        cbProtoVer->addItem(QString());
+        cbProtoVer->addItem(QString());
+        cbProtoVer->setObjectName(QString::fromUtf8("cbProtoVer"));
+        cbProtoVer->setMinimumSize(QSize(140, 0));
+        cbProtoVer->setEditable(false);
 
-        horizontalLayout_2->addWidget(setCutOffVoltage);
+        horizontalLayout->addWidget(cbProtoVer);
 
-        setMaxI = new QPushButton(gSet);
-        setMaxI->setObjectName(QString::fromUtf8("setMaxI"));
-        setMaxI->setFocusPolicy(Qt::NoFocus);
+        status = new QLabel(gSet);
+        status->setObjectName(QString::fromUtf8("status"));
 
-        horizontalLayout_2->addWidget(setMaxI);
+        horizontalLayout->addWidget(status);
+
+        CANBaudrate = new QComboBox(gSet);
+        CANBaudrate->addItem(QString());
+        CANBaudrate->addItem(QString());
+        CANBaudrate->addItem(QString());
+        CANBaudrate->setObjectName(QString::fromUtf8("CANBaudrate"));
+
+        horizontalLayout->addWidget(CANBaudrate);
+
+        btnOpenPoll = new QPushButton(gSet);
+        btnOpenPoll->setObjectName(QString::fromUtf8("btnOpenPoll"));
+        sizePolicy2.setHeightForWidth(btnOpenPoll->sizePolicy().hasHeightForWidth());
+        btnOpenPoll->setSizePolicy(sizePolicy2);
+
+        horizontalLayout->addWidget(btnOpenPoll);
+
+        btnOpenListen = new QPushButton(gSet);
+        btnOpenListen->setObjectName(QString::fromUtf8("btnOpenListen"));
+        sizePolicy2.setHeightForWidth(btnOpenListen->sizePolicy().hasHeightForWidth());
+        btnOpenListen->setSizePolicy(sizePolicy2);
+
+        horizontalLayout->addWidget(btnOpenListen);
 
 
         verticalLayout_2->addWidget(gSet);
@@ -206,7 +236,7 @@ public:
         stackedWidget->addWidget(home);
         splitter->addWidget(stackedWidget);
 
-        horizontalLayout->addWidget(splitter);
+        horizontalLayout_2->addWidget(splitter);
 
 
         retranslateUi(MainForm);
@@ -228,10 +258,21 @@ public:
         btnAdd->setText(QCoreApplication::translate("MainForm", "Add Device", nullptr));
         label_2->setText(QCoreApplication::translate("MainForm", "Devices Summary", nullptr));
         gSet->setTitle(QCoreApplication::translate("MainForm", "All Channel Setting", nullptr));
-        enable_all->setText(QCoreApplication::translate("MainForm", "Enable Charge", nullptr));
-        disable_all->setText(QCoreApplication::translate("MainForm", "Disable Charge", nullptr));
-        setCutOffVoltage->setText(QCoreApplication::translate("MainForm", "Cut-off Voltage", nullptr));
-        setMaxI->setText(QCoreApplication::translate("MainForm", "Max Charge Current", nullptr));
+        label_3->setText(QCoreApplication::translate("MainForm", "\345\215\217\350\256\256\357\274\232", nullptr));
+        cbProtoVer->setItemText(0, QCoreApplication::translate("MainForm", "BMU\344\270\273\345\212\250&\350\242\253\345\212\250\345\235\207\350\241\241", nullptr));
+        cbProtoVer->setItemText(1, QCoreApplication::translate("MainForm", "BMU\346\266\262\345\206\267&\345\271\266\345\205\205", nullptr));
+
+        cbProtoVer->setCurrentText(QCoreApplication::translate("MainForm", "BMU\344\270\273\345\212\250&\350\242\253\345\212\250\345\235\207\350\241\241", nullptr));
+        status->setText(QCoreApplication::translate("MainForm", "\346\234\252\350\277\236\346\216\245", nullptr));
+        CANBaudrate->setItemText(0, QCoreApplication::translate("MainForm", "125K", nullptr));
+        CANBaudrate->setItemText(1, QCoreApplication::translate("MainForm", "250K", nullptr));
+        CANBaudrate->setItemText(2, QCoreApplication::translate("MainForm", "500K", nullptr));
+
+#if QT_CONFIG(tooltip)
+        btnOpenPoll->setToolTip(QCoreApplication::translate("MainForm", "\346\211\223\345\274\200CAN\346\216\245\345\217\243", nullptr));
+#endif // QT_CONFIG(tooltip)
+        btnOpenPoll->setText(QCoreApplication::translate("MainForm", "CAN\350\277\236\347\272\277", nullptr));
+        btnOpenListen->setText(QCoreApplication::translate("MainForm", "\346\211\223\345\274\200\344\276\246\345\220\254", nullptr));
     } // retranslateUi
 
 };

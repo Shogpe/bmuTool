@@ -1,8 +1,13 @@
 #include "mainform.h"
 #include "ui_mainform.h"
 #include "views/bmudebug.h"
+#include "views/UpdateDialog/UpdateDialog.h"
 
 #include <myHelper.h>
+
+#define red_Style   "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:red"
+#define green_Style "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:green"
+
 
 MainForm::MainForm(QWidget *parent) :
     QWidget(parent),
@@ -13,8 +18,6 @@ MainForm::MainForm(QWidget *parent) :
     QList<int> sizes;
     sizes << 10000 << 50000;
     ui->splitter->setSizes(sizes);
-//    connect(ui->listView, &pageListView::page_change, this,
-//            [this](int index) { ui->stackedWidget->setCurrentIndex(index); });
     connect(ui->listView, &pageListView::signalDoubleClicked, this,
             [this](QModelIndex iIndex) { ui->stackedWidget->setCurrentIndex(iIndex.row()+1); });
 
@@ -22,7 +25,6 @@ MainForm::MainForm(QWidget *parent) :
     connect(ui->listView, &pageListView::customContextMenuRequested, this, &MainForm::listMenuClick);
     connect(ui->stackedWidget, &QStackedWidget::widgetRemoved, ui->listView, &pageListView::remove_device);
     connect(ui->stackedWidget, &QStackedWidget::currentChanged, ui->listView, &pageListView::change_device);
-
     connect(ui->btnHome, &QPushButton::clicked, this, &MainForm::btnClick);
     connect(ui->btnAdd, &QPushButton::clicked, this, &MainForm::btnClick);
     connect(ui->btnAdd100, &QPushButton::clicked, this, &MainForm::btnClick);
@@ -38,10 +40,17 @@ MainForm::MainForm(QWidget *parent) :
     ui->btnAddxxx->setToolTip(tr("Add the device whose AP is not CUBCHG100"));
 
     m_can = new ECanClass();
+    m_thread = new CanReadThread;
+    m_thread->setCan(m_can);
+
+    connect(m_thread, &CanReadThread::receive_data, this, [this](can_message_t msg) {
+        recvieCANData(msg);
+    });
 }
 
 MainForm::~MainForm()
 {
+    if (m_can) delete m_can;
     delete ui;
 }
 
@@ -55,14 +64,14 @@ void MainForm::deal_msg(const QString& msg) {
             myHelper::ShowMessageBoxError(tr("不支持该类型BMU远程升级！"));
             return;
         }
-        if (ui->poll->isChecked()) {
-            ui->poll->setChecked(false);
+        foreach (auto var, bmuMap.values()) {
+            var->SetSendByTimer(false);//关闭每个设备的定时发送
         }
         //
         auto dlg = new UpdateDialog();
         auto id = connect(
             dlg, &UpdateDialog::msg_send, this,
-            [this](uint32_t id, QByteArray b) {
+            [&dlg,this](uint32_t id, QByteArray b) {
                 can_message_t msg;
                 msg.id = id;
                 msg.dlc = 8;
@@ -71,13 +80,13 @@ void MainForm::deal_msg(const QString& msg) {
                 memset(msg.data, 0, msg.dlc);
                 memcpy(msg.data, b.data(), 8);
                 if (m_can->Write(msg) == STATUS_OK) {
-                    ui->com->setStyleSheet(green_Style);
+                    dlg->ShowWriteStatus(green_Style);
                 } else {
-                    ui->com->setStyleSheet(red_Style);
+                    dlg->ShowWriteStatus(red_Style);
                 }
             },
             Qt::UniqueConnection);
-        dlg->setType(ui->canDstAddr->currentData().toUInt(), can_proto_ver);
+        dlg->setType(ui->cbProtoVer->currentIndex());
         dlg->exec();
         disconnect(id);
         m_can->ClearBuf();
@@ -91,7 +100,7 @@ void MainForm::deal_msg(const QString& msg) {
 void MainForm::recvieCANData(can_message_t &msg)
 {
     foreach (auto var, bmuMap.values()) {
-        if(var->ReciveCANData(msg)){
+        if(var->ReciveCANData(msg)){            
             break;
         }
     }
@@ -114,19 +123,22 @@ void MainForm::btnClick() {
             m_can->canSetMode(VCI_MODE_NORMAL);
             _canOpenIsOk = m_can->Initialize(USBCAN2, 0, 0);
 
-            if (_canOpenIsOk == STATUS_OK) {
-
+            if (_canOpenIsOk == STATUS_OK) {               
+                if (!m_thread->isRunning()) {
+                    m_thread->start();
+                }
                 ui->status->setStyleSheet("color:green");
                 ui->status->setText(tr("已连接"));
                 btn->setText(tr("CAN断线"));
-
             } else {
                 ui->status->setStyleSheet("color:red");
                 ui->status->setText(tr("连接失败"));
-
             }
             QSettings("config.ini", QSettings::IniFormat).setValue("bmu/baudrate", ui->CANBaudrate->currentText());
         } else {
+            if (m_thread->isRunning()) {
+                m_thread->stopImmediately();
+            }
             btn->setText(tr("CAN连线"));
             m_can->Uninitialize();
             _canOpenIsOk = FALSE;
