@@ -8,7 +8,6 @@
 #include <QWidget>
 #include <frmBalanceBox_WM.h>
 #include <frmsavelog.h>
-#include "drivers/ECan/ECanClass.h"
 #include "frmbalancebox/frmbalancebox.h"
 #include "localidsetform.h"
 #include "singlebmumodel.h"
@@ -18,59 +17,7 @@ namespace Ui {
 class bmuDebug;
 }
 
-class CanReadThread : public QThread {
-    Q_OBJECT
-   private:
-    ECanClass *can;
-    QMutex m_lock;
-    bool m_isCanRun = true;
 
-   public:
-    void run() {
-        qDebug() << "run";
-        m_isCanRun = true;
-        do {
-            {
-                if (!m_isCanRun)  //在每次循环判断是否可以运行，如果不行就退出循环
-                {
-                    QMutexLocker locker(&m_lock);
-                    qDebug() << this->currentThreadId() << "exit by user.";
-                    m_isCanRun = true;
-                    return;
-                }
-            }
-            if (!can) {
-                qDebug() << this->currentThreadId() << "exit by can.";
-                m_isCanRun = true;
-                return;
-            }
-            can_message_t msg;
-            if (can->Read(msg, 2000) != 1) {
-                ERR_INFO err_info;
-                can->GetErrorText(&err_info);
-                if (err_info.ErrCode == 0) continue;
-                qDebug() << err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
-                qDebug() << this->currentThreadId() << "exit on err.";
-                break;
-            } else {
-                emit receive_data(msg);
-            }
-
-        } while (true);
-    }
-    void stopImmediately() {
-        QMutexLocker locker(&m_lock);
-        qDebug() << "stopImmediately";
-        can->Uninitialize();
-        m_isCanRun = false;
-    }
-    void setCan(ECanClass *port) {
-        QMutexLocker locker(&m_lock);
-        this->can = port;
-    }
-   signals:
-    void receive_data(can_message_t msg);  //接收数据
-};
 
 class bmuDebug : public QWidget {
     Q_OBJECT
@@ -107,6 +54,9 @@ class bmuDebug : public QWidget {
     explicit bmuDebug(QWidget *parent = nullptr);
     ~bmuDebug();
 
+    bool ReciveCANData(can_message_t &msg);
+
+
     BMU_DATA_T m_bmu_data = {0};
     void doCommand(uint16_t v[4], int ptp);
     bool parseData(can_message_t &msg);
@@ -117,7 +67,7 @@ class bmuDebug : public QWidget {
     void doCommandV2_0(uint16_t value[4],int ptp, uint8_t pf);
     bool parseData_v2_0(can_message_t &msg);
 
-
+    bool CANOpenIsoK = false;
     void uiUpdate();
     int get_all_addr();
     QString sendGetVersionAsk(uint8_t addr);
@@ -130,8 +80,7 @@ private:
     QMutex m_mutex;
     QMutex m_upDatetex;
 
-    ECanClass *m_can;
-    CanReadThread *m_thread;
+
     int can_proto_ver = PRO_ACTIVE_AND_PASSIVE;
     QTimer *m_timer;
     frmBalanceBox *inputBalance;      // 主动与被动协议的主动均衡对象 

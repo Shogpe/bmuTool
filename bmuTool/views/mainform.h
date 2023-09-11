@@ -2,13 +2,70 @@
 #define MAINFORM_H
 
 #include <QWidget>
+#include "drivers/ECan/ECanClass.h"
 #include "ListView.h"
 #include "iconhelper.h"
+#include "views/bmudebug.h"
 
 namespace Ui {
 class MainForm;
 }
 
+class CanReadThread : public QThread {
+    Q_OBJECT
+private:
+    ECanClass *can;
+    QMutex m_lock;
+    bool m_isCanRun = true;
+
+public:
+    void run() {
+        qDebug() << "run";
+        m_isCanRun = true;
+        do {
+            {
+                if (!m_isCanRun)  //在每次循环判断是否可以运行，如果不行就退出循环
+                {
+                    QMutexLocker locker(&m_lock);
+                    qDebug() << this->currentThreadId() << "exit by user.";
+                    m_isCanRun = true;
+                    return;
+                }
+            }
+            if (!can) {
+                qDebug() << this->currentThreadId() << "exit by can.";
+                m_isCanRun = true;
+                return;
+            }
+            can_message_t msg;
+            if (can->Read(msg, 2000) != 1) {
+                ERR_INFO err_info;
+                can->GetErrorText(&err_info);
+                if (err_info.ErrCode == 0) continue;
+                qDebug() << err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
+                qDebug() << this->currentThreadId() << "exit on err.";
+                break;
+            } else {
+                emit receive_data(msg);
+            }
+
+        } while (true);
+    }
+    void stopImmediately() {
+        QMutexLocker locker(&m_lock);
+        qDebug() << "stopImmediately";
+        can->Uninitialize();
+        m_isCanRun = false;
+    }
+    void setCan(ECanClass *port) {
+        QMutexLocker locker(&m_lock);
+        this->can = port;
+    }
+   signals:
+    void receive_data(can_message_t msg);  //接收数据
+};
+
+// 页面管理类
 class pageListView : public ListView {
     Q_OBJECT
 
@@ -54,6 +111,7 @@ class pageListView : public ListView {
 
    private:
     QStandardItemModel m_model;
+
 };
 
 class MainForm : public QWidget
@@ -66,6 +124,8 @@ public:
 
 public slots:
     void deal_msg(const QString &msg);
+private slots:
+    void recvieCANData(can_message_t &msg);
 
 private slots:
     void listMenuClick(const QPoint &pos);
@@ -73,7 +133,13 @@ private slots:
 
 private:
     Ui::MainForm *ui;
-    QList<int> m_pageList;
+    //QList<int> m_pageList;
+    QMap<int,bmuDebug*>bmuMap;
+
+    CanReadThread *m_thread;
+    ECanClass *m_can;
+    bool _canOpenIsOk;
+
     void add_device(int deviceid);
     void remove_device(int device_id);
 };

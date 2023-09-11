@@ -365,7 +365,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     //            this->bmuModel->setData(index, state, Qt::CheckStateRole);
     //            qDebug() << index.row() << index.column() << "new" << state;
     //        }
-    //    });
+    //    });      
 }
 
 bmuDebug::~bmuDebug() {  
@@ -373,44 +373,49 @@ bmuDebug::~bmuDebug() {
     if (m_can) delete m_can;
     delete ui;
 }
+
+bool bmuDebug::ReciveCANData(can_message_t &msg)
+{
+    bool result = false;
+    if((msg.id&0x000000FF) == currentBMUID){
+        switch (can_proto_ver) {
+            case PRO_WATER_AND_MERGE:
+                parseData_v2_0(msg);
+                break;
+            default:
+                parseData(msg);
+                break;
+        }
+        result = true;
+    }else{
+        result = false;
+    }
+    return result;
+}
 void bmuDebug::btn_clicked() {
     QPushButton* btn = (QPushButton*)sender();
     qDebug() << btn->objectName();
     m_timer->stop();
     ui->gCommand->setDisabled(true);
+
     if (btn->objectName() == "btnOpenPoll") {
-        if (btn->text() == tr("CAN连线")) {
-            if (ui->CANBaudrate->currentText() == "500K") {
-                m_can->canSetBaudRate(CAN_500K);
-            } else if (ui->CANBaudrate->currentText() == "250K") {
-                m_can->canSetBaudRate(CAN_250K);
-            } else {
-                m_can->canSetBaudRate(CAN_125K);
-            }
-            m_can->canSetMode(VCI_MODE_NORMAL);
-            int status = m_can->Initialize(USBCAN2, 0, 0);
-            //status = STATUS_OK;//调试使用
-            if (status == STATUS_OK) {
+        if (btn->text() == tr("打开")) {
+            if(CANOpenIsoK == TRUE){
                 m_timer->start();
                 if (!m_thread->isRunning()) {
                     m_thread->start();
                 }
-                ui->status->setStyleSheet("color:green");
-                ui->status->setText(tr("已连接"));
-                btn->setText(tr("CAN断线"));
                 ui->gCommand->setDisabled(false);
-            } else {
-                ui->status->setStyleSheet("color:red");
-                ui->status->setText(tr("连接失败"));
+                btn->setText(tr("关闭"));
+            }
+            else{
                 ui->gCommand->setDisabled(true);
             }
-            QSettings("config.ini", QSettings::IniFormat).setValue("bmu/baudrate", ui->CANBaudrate->currentText());
-        } else {
-            btn->setText(tr("CAN连线"));
-            m_can->Uninitialize();
-            m_thread->stopImmediately();
-            ui->status->setStyleSheet("color:black");
-            ui->status->setText(tr("连接关闭"));
+        }else{
+            if (m_thread->isRunning()) {
+                m_thread->stopImmediately();
+            }
+            btn->setText(tr("打开"));
         }
     } else if (btn->objectName() == "btnOpenListen") {
         if (ui->CANBaudrate->currentText() == "500K") {
@@ -442,43 +447,7 @@ void bmuDebug::btn_clicked() {
     }
 }
 void bmuDebug::deal_msg(const QString& msg) {
-    if (msg == "actUpgrade") {
-        if (!ui->status->text().contains(tr("已连接"))) {
-            myHelper::ShowMessageBoxError(tr("请打开接口!"));
-            return;
-        }
-        if ((ui->cbProtoVer->currentIndex() != PRO_ACTIVE_AND_PASSIVE) && (ui->cbProtoVer->currentIndex() != PRO_WATER_AND_MERGE)) {
-            myHelper::ShowMessageBoxError(tr("不支持该类型BMU远程升级！"));
-            return;
-        }
-        if (ui->poll->isChecked()) {
-            ui->poll->setChecked(false);
-        }
-        //
-        auto dlg = new UpdateDialog();
-        auto id = connect(
-            dlg, &UpdateDialog::msg_send, this,
-            [this](uint32_t id, QByteArray b) {
-                can_message_t msg;
-                msg.id = id;
-                msg.dlc = 8;
-                msg.RTR = 0;
-                msg.IDE = 1;
-                memset(msg.data, 0, msg.dlc);
-                memcpy(msg.data, b.data(), 8);
-                if (m_can->Write(msg) == STATUS_OK) {
-                    ui->com->setStyleSheet(green_Style);
-                } else {
-                    ui->com->setStyleSheet(red_Style);
-                }
-            },
-            Qt::UniqueConnection);
-        dlg->setType(ui->canDstAddr->currentData().toUInt(), can_proto_ver);
-        dlg->exec();
-        disconnect(id);
-        m_can->ClearBuf();
-        //        dlg->deleteLater();
-    } else if (msg == "get_addr") {
+    if (msg == "get_addr") {
         auto dlg = new frmAddrBox();
         connect(
             dlg, &frmAddrBox::set_addr, this,
@@ -537,9 +506,6 @@ void bmuDebug::deal_msg(const QString& msg) {
         disconnect(dlg);
         dlg = nullptr;
         //        dlg->deleteLater();
-    }else if(msg == "action_LogView")
-    {
-        savelog.show();
     }
 }
 void bmuDebug::timer_bmu2_0() {

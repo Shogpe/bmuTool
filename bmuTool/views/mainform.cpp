@@ -23,11 +23,6 @@ MainForm::MainForm(QWidget *parent) :
     connect(ui->stackedWidget, &QStackedWidget::widgetRemoved, ui->listView, &pageListView::remove_device);
     connect(ui->stackedWidget, &QStackedWidget::currentChanged, ui->listView, &pageListView::change_device);
 
-    //
-    connect(ui->enable_all, &QPushButton::released, this, &MainForm::btnClick);
-    connect(ui->disable_all, &QPushButton::released, this, &MainForm::btnClick);
-    connect(ui->setCutOffVoltage, &QPushButton::released, this, &MainForm::btnClick);
-    connect(ui->setMaxI, &QPushButton::released, this, &MainForm::btnClick);
     connect(ui->btnHome, &QPushButton::clicked, this, &MainForm::btnClick);
     connect(ui->btnAdd, &QPushButton::clicked, this, &MainForm::btnClick);
     connect(ui->btnAdd100, &QPushButton::clicked, this, &MainForm::btnClick);
@@ -41,6 +36,8 @@ MainForm::MainForm(QWidget *parent) :
     ui->btnAdd->setIcon(QIcon(IconHelper::Instance()->getPixmap("black", fa::plus, 30, 32, 32)));
     ui->btnAdd100->setToolTip(tr("Add the device whose AP is CUBCHG100"));
     ui->btnAddxxx->setToolTip(tr("Add the device whose AP is not CUBCHG100"));
+
+    m_can = new ECanClass();
 }
 
 MainForm::~MainForm()
@@ -49,8 +46,55 @@ MainForm::~MainForm()
 }
 
 void MainForm::deal_msg(const QString& msg) {
+    if (msg == "actUpgrade") {
+        if (!ui->status->text().contains(tr("已连接"))) {
+            myHelper::ShowMessageBoxError(tr("请打开接口!"));
+            return;
+        }
+        if ((ui->cbProtoVer->currentIndex() != PRO_ACTIVE_AND_PASSIVE) && (ui->cbProtoVer->currentIndex() != PRO_WATER_AND_MERGE)) {
+            myHelper::ShowMessageBoxError(tr("不支持该类型BMU远程升级！"));
+            return;
+        }
+        if (ui->poll->isChecked()) {
+            ui->poll->setChecked(false);
+        }
+        //
+        auto dlg = new UpdateDialog();
+        auto id = connect(
+            dlg, &UpdateDialog::msg_send, this,
+            [this](uint32_t id, QByteArray b) {
+                can_message_t msg;
+                msg.id = id;
+                msg.dlc = 8;
+                msg.RTR = 0;
+                msg.IDE = 1;
+                memset(msg.data, 0, msg.dlc);
+                memcpy(msg.data, b.data(), 8);
+                if (m_can->Write(msg) == STATUS_OK) {
+                    ui->com->setStyleSheet(green_Style);
+                } else {
+                    ui->com->setStyleSheet(red_Style);
+                }
+            },
+            Qt::UniqueConnection);
+        dlg->setType(ui->canDstAddr->currentData().toUInt(), can_proto_ver);
+        dlg->exec();
+        disconnect(id);
+        m_can->ClearBuf();
+        //        dlg->deleteLater();
+    }else if(msg == "action_LogView")
+    {
+        savelog.show();
+    }
+}
 
-
+void MainForm::recvieCANData(can_message_t &msg)
+{
+    foreach (auto var, bmuMap.values()) {
+        if(var->ReciveCANData(msg)){
+            break;
+        }
+    }
 }
 
 void MainForm::btnClick() {
@@ -58,8 +102,37 @@ void MainForm::btnClick() {
     if (!btn) return;
     qDebug() << btn->objectName();
 
-    if (btn->objectName() == "enable_all" || btn->objectName() == "disable_all") {
+    if (btn->objectName() == "btnOpenPoll") {
+        if (btn->text() == tr("CAN连线")) {
+            if (ui->CANBaudrate->currentText() == "500K") {
+                m_can->canSetBaudRate(CAN_500K);
+            } else if (ui->CANBaudrate->currentText() == "250K") {
+                m_can->canSetBaudRate(CAN_250K);
+            } else {
+                m_can->canSetBaudRate(CAN_125K);
+            }
+            m_can->canSetMode(VCI_MODE_NORMAL);
+            _canOpenIsOk = m_can->Initialize(USBCAN2, 0, 0);
 
+            if (_canOpenIsOk == STATUS_OK) {
+
+                ui->status->setStyleSheet("color:green");
+                ui->status->setText(tr("已连接"));
+                btn->setText(tr("CAN断线"));
+
+            } else {
+                ui->status->setStyleSheet("color:red");
+                ui->status->setText(tr("连接失败"));
+
+            }
+            QSettings("config.ini", QSettings::IniFormat).setValue("bmu/baudrate", ui->CANBaudrate->currentText());
+        } else {
+            btn->setText(tr("CAN连线"));
+            m_can->Uninitialize();
+            _canOpenIsOk = FALSE;
+            ui->status->setStyleSheet("color:black");
+            ui->status->setText(tr("连接关闭"));
+        }
     } else if (btn->objectName() == "setCutOffVoltage") {
 
     } else if (btn->objectName() == "setMaxI") {
@@ -106,24 +179,26 @@ void MainForm::listMenuClick(const QPoint &pos) {  // Handle global position
     myMenu->setAttribute(Qt::WA_DeleteOnClose);
 }
 
-void MainForm::add_device(int device) {
-    if (this->m_pageList.contains(device)) {
+void MainForm::add_device(int addr) {
+
+    if ((addr < 1) || (addr > 31)) return;
+
+    if (bmuMap.keys().contains(addr)) {
         myHelper::ShowMessageBoxError(tr("Device already exists."));
         return;
-    }
+    }    
+    qDebug() << "add dev " << addr;
 
-    if ((device < 1) || (device > 31)) return;
-    qDebug() << "add page " << device;
     bmuDebug *page = new bmuDebug(this);
-    page->SetCurrentBoardID(QString("%1").arg(device));
+    page->SetCurrentBoardID(QString("%1").arg(addr));
+    page->CANOpenIsoK = _canOpenIsOk;
     if (!page) return;
 
     int index = ui->stackedWidget->addWidget(page);
-    m_pageList.append(device);
-    //myHelper::SetAppValue("devices", m_pageList);
-    QString device_name = QString("%1").arg(device, 3, 10, QChar('0'));
+    bmuMap[addr] = page;
+    QString device_name = QString("bmu_")+QString("%1").arg(addr, 3, 10, QChar('0'));
 
-    ui->listView->add_device(device);
+    ui->listView->add_device(addr);
 
     ui->stackedWidget->setCurrentIndex(index);
 }
@@ -133,7 +208,6 @@ void MainForm::remove_device(int page_id) {
     if (page) {
         ui->stackedWidget->removeWidget(page);
         m_pageList.removeAt(page_id);
-        //myHelper::SetAppValue("devices", m_pageList);
         page->deleteLater();
     }
 }
