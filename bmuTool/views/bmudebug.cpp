@@ -613,7 +613,7 @@ void bmuDebug::uiChange() {
 
         QList<QWidget*> hideList;
         hideList << ui->setBalanceMode<< ui->dSetBanlanceU << ui->dSetBanlanceUdiff
-                 << ui->dSetBanlanceT << ui->setBalance << ui->setAddr;
+                 << ui->dSetBanlanceT << ui->setBalance << ui->setAddr<<ui->PCBBalT1<<ui->PCBBalT2;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -1436,7 +1436,9 @@ void bmuDebug::uiUpdate() {
         ui->BalNdischg->setText(tr("放电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_DisChlN));
         ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
         ui->BalIa->setText(tr("均衡总电流: %1A").arg(pBmuData->A_BlcInfo_1.d_TotalCur));        
-        ui->BalErr->setText(tr("均衡断线: 0x%1").arg(pBmuData->u64_OpenLineCH,0,16).toUpper());
+        ui->BalErr->setText(tr("均衡断线: 0x%1").arg(pBmuData->u64_OpenLineCH,0,16).toUpper());           
+        ui->PCBBalT1->setText(tr("PCB均衡温度1: %1℃").arg(pBmuData->d_PCBT1));
+        ui->PCBBalT2->setText(tr("PCB均衡温度2: %1℃").arg(pBmuData->d_PCBT2));
         if(pBmuData->u64_OpenLineCH)
         {
             ui->BalErr->setStyleSheet("color:red");
@@ -1734,8 +1736,10 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                             pBmuData->d_TpoleMax = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;   // 最高极柱温度，单位℃
                             break;
                         case 0x01: // 状态信息
-                            pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[0]);         // 状态信息
-                            pBmuData->u16_Alarm = pu8ToU16(&CanPacket.u8Data[2]);          // 告警信息
+                            pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[0]);          // 状态信息
+                            pBmuData->u16_Alarm = pu8ToU16(&CanPacket.u8Data[2]);           // 告警信息
+                            pBmuData->d_PCBT1 = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;// PCB均衡温度1，单位℃
+                            pBmuData->d_PCBT2 = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;// PCB均衡温度2，单位℃
                             break;
                         case 0x02:  // 单体概要信息
                             pBmuData->u8_UMaxId = CanPacket.u8Data[0];                   //最高单体编号
