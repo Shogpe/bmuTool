@@ -34,7 +34,9 @@ class UpdateDialog : public QDialog {
     void timerUpdate();
     void isBoadcastChanged(int arg);
 
-   signals:
+    void on_cb_UpTypte_currentIndexChanged(int index);
+
+signals:
     /**
      * @brief msg_send 消息发送
      * @param proto 协议号

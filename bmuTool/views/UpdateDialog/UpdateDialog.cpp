@@ -7,6 +7,11 @@
 #include "myhelper.h"
 #include "ui_UpdateDialog.h"
 
+#define UP_ACTIVE_APP  0 // 升级主动均衡板卡APP
+#define UP_WATER_APP   1 // 升级液冷并充板卡APP
+#define UP_ACTIVE_BOOT 2 // 升级主动均衡板卡BOOT
+#define UP_WATER_BOOT  3 // 升级液冷并从板卡BOOT
+
 static uint32_t gen_id(uint32_t proto_no = 0x60, uint8_t saddr = 0xF0, uint8_t daddr = 0, uint8_t err_type = 0x0, bool cnt = 0x0, bool ptp = 0x1) {
     daddr = ptp == 0 ? 0xFF : daddr;
     return (((proto_no & 0xFF) << 21) | ((err_type & 0x07) << 18) | ((ptp & 0x01) << 17) | ((cnt & 0x01) << 16) | ((saddr & 0xFF) << 8) | (daddr & 0xFF));
@@ -15,6 +20,15 @@ UpdateDialog::UpdateDialog(QWidget *parent) : QDialog(parent), ui(new Ui::Update
     transmitButtonStatus = false;
     state = 0;
     ui->setupUi(this);
+
+    ui->cb_UpTypte->addItem(tr("主动均衡APP"),0);
+    ui->cb_UpTypte->addItem(tr("并充液冷APP"),1);
+    ui->cb_UpTypte->addItem(tr("主动均衡Boot"),2);
+    ui->cb_UpTypte->addItem(tr("并充液冷Boot"),3);
+    ui->cb_UpTypte->setCurrentIndex(0);
+    m_bmu_type = ui->cb_UpTypte->currentData().toInt();
+
+
     QWidget::setAttribute(Qt::WA_DeleteOnClose);
     // remove question mark from the title bar
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
@@ -138,38 +152,83 @@ void UpdateDialog::timerUpdate() {
     switch (state) {
         case M_BOOTLOADR:  //进入BOOT
             timecost.start();
-            if (m_bmu_type == 0) {
-                data = QByteArray::fromHex("2FDDAA55FFDD55AA");
-                emit msg_send(gen_id(0x60, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
-            } else {
-                data = QByteArray::fromHex("A4AA55FFDD55AA00");
-                emit msg_send(0x18D0F100 | (is_ptp ? m_bmu_id : 0xFF), data);
-            }
             loop_time = 2000;
             state = M_TRIGER;
             m_fileoffset = 0;
+
+            if (m_bmu_type == UP_ACTIVE_APP) {
+                data = QByteArray::fromHex("2FDDAA55FFDD55AA");
+                emit msg_send(gen_id(0x60, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
+            } else if (m_bmu_type == UP_WATER_APP){
+                data = QByteArray::fromHex("A4AA55FFDD55AA00");
+                emit msg_send(0x18D0F100 | (is_ptp ? m_bmu_id : 0xFF), data);
+            }else if (m_bmu_type == UP_ACTIVE_BOOT){
+                loop_time = 100;
+            }else if (m_bmu_type == UP_WATER_BOOT){
+                loop_time = 100;
+            }else{
+                state = M_EXIT;
+            }
+
             break;
         case M_TRIGER:  //协议触发升级
-            data = QByteArray::fromHex("AA55AA5555AA55AA");
-            emit msg_send(gen_id(0xDA, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
             loop_time = 2000;
             state = M_INFO1;
+
+            if(m_bmu_type == UP_ACTIVE_APP || m_bmu_type == UP_WATER_APP){
+                data = QByteArray::fromHex("AA55AA5555AA55AA");
+                emit msg_send(gen_id(0xDA, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
+            }else if(m_bmu_type == UP_ACTIVE_BOOT){
+                data = QByteArray::fromHex("A55AA55AA55AA55A");
+                emit msg_send(gen_id(0x65, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
+            }else if(m_bmu_type == UP_WATER_BOOT){
+                state = M_EXIT;
+            }else{
+                state = M_EXIT;
+            }
+
             break;
         case M_INFO1:  //首帧
-            data = QByteArray::fromRawData("BMU", 3);
-            data.append(QByteArray::fromHex("FF"));
-            data.append(u32ToByte(m_version));
-            emit msg_send(gen_id(0xD8, 0xF0, m_bmu_id, 0, 1, is_ptp), data);
             loop_time = 10;
             state = M_INFO2;
+
+            if(m_bmu_type == UP_ACTIVE_APP || m_bmu_type == UP_WATER_APP){
+                data = QByteArray::fromRawData("BMU", 3);
+                data.append(QByteArray::fromHex("FF"));
+                data.append(u32ToByte(m_version));
+                emit msg_send(gen_id(0xD8, 0xF0, m_bmu_id, 0, 1, is_ptp), data);
+            }else if(m_bmu_type == UP_ACTIVE_BOOT){
+                data = QByteArray::fromRawData("BTB", 3);
+                data.append(QByteArray::fromHex("FF"));
+                data.append(u32ToByte(m_version));
+                emit msg_send(gen_id(0x63, 0xF0, m_bmu_id, 0, 1, is_ptp), data);
+            }else if(m_bmu_type == UP_WATER_BOOT){
+                state = M_EXIT;
+            }else{
+                state = M_EXIT;
+            }
+
             break;
         case M_INFO2:  //信息2帧
-            data.clear();
-            data.append(u32ToByte(m_filelen));
-            data.append(u32ToByte(m_crc32_send));
-            emit msg_send(gen_id(0xD8, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
             loop_time = 6000;
             state = M_DATA;
+
+            if(m_bmu_type == UP_ACTIVE_APP || m_bmu_type == UP_WATER_APP){
+                data.clear();
+                data.append(u32ToByte(m_filelen));
+                data.append(u32ToByte(m_crc32_send));
+                emit msg_send(gen_id(0xD8, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
+            }else if(m_bmu_type == UP_ACTIVE_BOOT){
+                data.clear();
+                data.append(u32ToByte(m_filelen));
+                data.append(u32ToByte(m_crc32_send));
+                emit msg_send(gen_id(0x63, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
+            }else if(m_bmu_type == UP_WATER_BOOT){
+                state = M_EXIT;
+            }else{
+                state = M_EXIT;
+            }
+
             break;
         case M_DATA: {  //数据帧，发1024k之后需要暂停500ms
             loop_time = 10;
@@ -189,13 +248,30 @@ void UpdateDialog::timerUpdate() {
                 cnt = 0;
                 state = M_EXIT;
             }
-            emit msg_send(gen_id(0xD9, 0xF0, m_bmu_id, 0, cnt, is_ptp), data);
 
+            if(m_bmu_type == UP_ACTIVE_APP || m_bmu_type == UP_WATER_APP){
+                emit msg_send(gen_id(0xD9, 0xF0, m_bmu_id, 0, cnt, is_ptp), data);
+            }else if(m_bmu_type == UP_ACTIVE_BOOT){
+                emit msg_send(gen_id(0x64, 0xF0, m_bmu_id, 0, cnt, is_ptp), data);
+            }else if(m_bmu_type == UP_WATER_BOOT){
+                state = M_EXIT;
+            }else{
+                state = M_EXIT;
+            }
         } break;
         case M_EXIT:
-        default:
-            data = QByteArray::fromHex("AA55AA5555AA55AA");
-            emit msg_send(gen_id(0xDD, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
+        default:           
+            if(m_bmu_type == UP_ACTIVE_APP || m_bmu_type == UP_WATER_APP){
+                data = QByteArray::fromHex("AA55AA5555AA55AA");
+                emit msg_send(gen_id(0xDD, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
+            }else if(m_bmu_type == UP_ACTIVE_BOOT){
+                data = QByteArray::fromHex("A55AA55AA55AA55A");
+                emit msg_send(gen_id(0x68, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
+            }else if(m_bmu_type == UP_WATER_BOOT){
+                ;
+            }else{
+                ;
+            }
             transmitButtonStatus = false;
             ui->transmitButton->setText(u8"开始");
             ui->transmitBrowse->setDisabled(false);
@@ -206,7 +282,11 @@ void UpdateDialog::timerUpdate() {
     ui->info_2->setText(tr("耗时：%1分%2秒").arg(t / (60 * 1000)).arg(t / 1000));
 }
 
-void UpdateDialog::isBoadcastChanged(int arg)
+void UpdateDialog::on_cb_UpTypte_currentIndexChanged(int index)
+{
+    m_bmu_type = ui->cb_UpTypte->currentData().toInt();
+    qDebug()<<m_bmu_type;
+}void UpdateDialog::isBoadcastChanged(int arg)
 {
     if(arg == Qt::Checked){
         ui->label_DstAddr->hide();

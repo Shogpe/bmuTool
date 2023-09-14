@@ -298,6 +298,8 @@ typedef struct
 
     uint16_t u16_Status;                          // 均衡状态
     uint16_t u16_Alarm;                           // 均衡告警
+    double   d_PCBT1;                             // PCB均衡温度1
+    double   d_PCBT2;                             // PCB均衡温度2
 
     uint8_t  u8_UMaxId;                           // 单体最高位置
     double   d_UMax;                              // 单体最高值
