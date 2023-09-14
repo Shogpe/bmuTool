@@ -63,6 +63,9 @@
          </widget>
         </item>
         <item>
+         <widget class="QComboBox" name="cb_UpTypte"/>
+        </item>
+        <item>
          <widget class="QPushButton" name="transmitButton">
           <property name="enabled">
            <bool>false</bool>

@@ -473,7 +473,7 @@ void bmuDebug::deal_msg(const QString& msg) {
                 }
             },
             Qt::UniqueConnection);
-        dlg->setType(ui->canDstAddr->currentData().toUInt(), can_proto_ver);
+        //dlg->setType(ui->canDstAddr->currentData().toUInt(), can_proto_ver);
         dlg->exec();
         disconnect(id);
         m_can->ClearBuf();

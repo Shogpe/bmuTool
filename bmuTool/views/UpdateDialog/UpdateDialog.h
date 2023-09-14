@@ -32,7 +32,9 @@ class UpdateDialog : public QDialog {
     void transmitProgress(int progress);
     void timerUpdate();
 
-   signals:
+    void on_cb_UpTypte_currentIndexChanged(int index);
+
+signals:
     /**
      * @brief msg_send 消息发送
      * @param proto 协议号
