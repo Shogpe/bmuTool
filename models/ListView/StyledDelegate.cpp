@@ -11,7 +11,9 @@ StyledDelegate::~StyledDelegate()
 
 void StyledDelegate::paint(QPainter *painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
-
+    Q_UNUSED(painter);
+    Q_UNUSED(option);
+    Q_UNUSED(index);
 }
 
 StyledDelegate::OperateActions StyledDelegate::getOperateActions(const QStyleOptionViewItem &option, const QModelIndex &index) const
@@ -28,6 +30,9 @@ StyledDelegate::OperateActions StyledDelegate::getOperateActions(const QStyleOpt
 
 int StyledDelegate::getMouseEventRole(const QPoint& pos, const QStyleOptionViewItem& option, const QModelIndex &index) const
 {
+    Q_UNUSED(pos);
+    Q_UNUSED(option);
+    Q_UNUSED(index);
     return -1;
 }
 

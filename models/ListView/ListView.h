@@ -11,7 +11,7 @@ class StringListModel : public QAbstractListModel {
    public:
     StringListModel(QObject *parent = {}) : QAbstractListModel(parent) {}
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const { return stringList.count(); }
+    int rowCount(const QModelIndex &parent = QModelIndex()) const { Q_UNUSED(parent); return stringList.count(); }
 
     QVariant data(const QModelIndex &index, int role) const {
         if (!index.isValid()) return QVariant();
@@ -58,6 +58,7 @@ class StringListModel : public QAbstractListModel {
     bool insertRows(int position, int rows, const QModelIndex &parent=QModelIndex())
 
     {
+        Q_UNUSED(parent);
         beginInsertRows(QModelIndex(), position, position + rows - 1);
 
         for (int row = 0; row < rows; ++row) {
@@ -71,6 +72,7 @@ class StringListModel : public QAbstractListModel {
     bool removeRows(int position, int rows, const QModelIndex &parent)
 
     {
+        Q_UNUSED(parent);
         beginRemoveRows(QModelIndex(), position, position + rows - 1);
 
         for (int row = 0; row < rows; ++row) {

@@ -7,6 +7,8 @@
 #include "frmaddrbox.h"
 #include "myhelper.h"
 #include "ui_bmudebug.h"
+#include "views/mainform.h"
+
 
 #ifndef MIN
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
@@ -86,7 +88,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     for (int i = 0; i < 32; i++) {
         ui->canDstAddr->addItem(QString::number(i), i);
     }
-    ui->canAdapterComboBox->addItem("USBCAN-II");
+
     //    ui->canAdapterComboBox->setCurrentText(adapterName);
     connect(ui->btnOpenPoll, &QPushButton::clicked, this, &bmuDebug::btn_clicked);
     connect(ui->btnOpenListen, &QPushButton::clicked, this, &bmuDebug::btn_clicked);
@@ -198,7 +200,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 // Show context menu at handling position
                 myMenu.exec(globalPos);
             });
-    ui->CANBaudrate->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/baudrate", "125K").toString());
+
     ui->canDstAddr->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/dstaddr", "1").toString());
 
     currentBMUID = ui->canDstAddr->currentData().toInt();
@@ -214,8 +216,8 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     fanStatus.pwmValue = 0x00;
 
     void (QComboBox::*indexChange)(int) = &QComboBox::currentIndexChanged;
-    connect(ui->cbProtoVer, indexChange, this, [this](int index) {
-        QSettings("config.ini", QSettings::IniFormat).setValue("bmu/protover", index);
+    connect(ui->cbProtoVer, indexChange, this, [this](int index) {              
+        Q_UNUSED(index)
         uiChange();
     });
 
@@ -362,7 +364,8 @@ bmuDebug::~bmuDebug() {
 bool bmuDebug::ReciveCANData(can_message_t &msg)
 {
     bool result = false;
-    if((msg.id&0x000000FF) == currentBMUID){
+    int id = (msg.id&0x0000FF00)>>8;
+    if( id == currentBMUID){
         switch (can_proto_ver) {
             case PRO_WATER_AND_MERGE:
                 parseData_v2_0(msg);
@@ -376,9 +379,15 @@ bool bmuDebug::ReciveCANData(can_message_t &msg)
         }
         result = true;
     }else{
+        qDebug()<<tr("当前收到的ID，但上位机设备列表没有设备接收的ID:%1").arg(msg.id);
         result = false;
     }
     return result;
+}
+
+void bmuDebug::ChangeUI(int index)
+{
+    ui->cbProtoVer->setCurrentIndex(index);
 }
 void bmuDebug::btn_clicked() {
     QPushButton* btn = (QPushButton*)sender();
@@ -402,27 +411,7 @@ void bmuDebug::btn_clicked() {
             btn->setText(tr("打开"));
         }
     } else if (btn->objectName() == "btnOpenListen") {
-        if (ui->CANBaudrate->currentText() == "500K") {
-            m_can->canSetBaudRate(CAN_500K);
-        } else if (ui->CANBaudrate->currentText() == "250K") {
-            m_can->canSetBaudRate(CAN_250K);
-        } else {
-            m_can->canSetBaudRate(CAN_125K);
-        }
-        m_can->canSetMode(VCI_MODE_LISTEN);
-        int status = m_can->Initialize(USBCAN2, 0, 0);
-        if (status == STATUS_OK) {
-            //            timer->start();
-            if (!m_thread->isRunning()) {
-                m_thread->start();
-            }
-            ui->status->setStyleSheet("color:green");
-            ui->status->setText(tr("已连接"));
-        } else {
-            ui->status->setStyleSheet("color:red");
-            ui->status->setText(tr("连接失败"));
-        }
-        QSettings("config.ini", QSettings::IniFormat).setValue("bmu/baudrate", ui->CANBaudrate->currentText());
+        // 此按钮功能在主界面实现
     } else if (btn->objectName() == "btnClose") {
 //        m_can->Uninitialize();
 //        m_thread->stopImmediately();
@@ -494,10 +483,10 @@ void bmuDebug::deal_msg(const QString& msg) {
 }
 void bmuDebug::timer_bmu2_0() {
     static int index = 0;
-    if (!m_thread->isRunning()) {
-        ui->status->setText(tr("接收错误，请重新打开！"));
-        ui->status->setStyleSheet("color:red");
-    }  
+//    if (!m_thread->isRunning()) {
+//        ui->status->setText(tr("接收错误，请重新打开！"));
+//        ui->status->setStyleSheet("color:red");
+//    }
 
     if (!ui->poll->isChecked()) return;
     this->m_timer->stop();
@@ -570,8 +559,7 @@ void bmuDebug::uiChange() {
             else {
                 w->show();
             }
-        }
-
+        }       
         if(ui->tb_BMUStatus->columnCount() == 6)
         {
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("MCU_ID(H)")};
@@ -613,10 +601,10 @@ void bmuDebug::uiChange() {
 }
 void bmuDebug::timerUpdate() {
     static int index = 0;
-    if (!m_thread->isRunning()) {
-        ui->status->setText(tr("接收错误，请重新打开！"));
-        ui->status->setStyleSheet("color:red");
-    }
+//    if (!m_thread->isRunning()) {
+//        ui->status->setText(tr("接收错误，请重新打开！"));
+//        ui->status->setStyleSheet("color:red");
+//    }
 
     if (this->can_proto_ver == PRO_ACTIVE_AND_PASSIVE)
     {
@@ -1456,6 +1444,37 @@ void bmuDebug::uiUpdate() {
     }
 }
 
+void bmuDebug::Start()
+{
+
+    if(ui->btnOpenPoll->text() == tr("打开"))
+    {
+        ui->btnOpenPoll->click();
+    }
+
+    if(ui->btnOpenPoll->text() == tr("关闭"))
+    {
+        if(CANOpenIsoK && ui->poll->checkState() == Qt::Unchecked){
+            //ui->poll->setChecked(true);
+        }
+    }
+
+
+
+}
+
+void bmuDebug::Stop()
+{
+    if(CANOpenIsoK && ui->poll->checkState() == Qt::Checked){
+        ui->poll->setChecked(false);
+    }
+
+    if(ui->btnOpenPoll->text() == tr("关闭"))
+    {
+        ui->btnOpenPoll->click();
+    }
+}
+
 // 解析报文函数
 // 无下一帧报文时返回false
 bool bmuDebug::parseData(can_message_t& msg) {
@@ -1953,48 +1972,48 @@ int bmuDebug::get_all_addr() {
  * @param addr
  * @return
  */
-QString bmuDebug::sendGetVersionAsk(uint8_t addr) {
-    QString version;
-    uint16_t command = (BMSP_MSGTYPE_BYTE_READ << 12) | BMSP_VALUE_BMU_VERSION;
-    can_message_t msg;
-    msg.id = gen_request(addr, 1);
-    msg.dlc = 8;
-    msg.RTR = 0;
-    msg.IDE = 1;
-    memset(msg.data, 0, msg.dlc);
-    msg.data[0] = (command >> 8) & 0xFF;
-    msg.data[1] = command & 0xFF;
+//QString bmuDebug::sendGetVersionAsk(uint8_t addr) {
+//    QString version;
+//    uint16_t command = (BMSP_MSGTYPE_BYTE_READ << 12) | BMSP_VALUE_BMU_VERSION;
+//    can_message_t msg;
+//    msg.id = gen_request(addr, 1);
+//    msg.dlc = 8;
+//    msg.RTR = 0;
+//    msg.IDE = 1;
+//    memset(msg.data, 0, msg.dlc);
+//    msg.data[0] = (command >> 8) & 0xFF;
+//    msg.data[1] = command & 0xFF;
 
-    m_mutex.lock();
-    if (m_can->Write(msg) == STATUS_OK) {
-#if 0
-        do {
-            // 读数据，直到失败才返回
-            if (m_can->Read(msg, 500) == 1) {
-                Packet_Typedef CanPacket;
-                dv_BMSProtocol.packet_unpack(&msg, &CanPacket);
-                if (CanPacket.u16ValueType == BMSP_VALUE_BMU_VERSION) {
-                    uint32_t ver = pu8ToU32(&CanPacket.u8Data[2]);
+//    m_mutex.lock();
+//    if (m_can->Write(msg) == STATUS_OK) {
+//#if 0
+//        do {
+//            // 读数据，直到失败才返回
+//            if (m_can->Read(msg, 500) == 1) {
+//                Packet_Typedef CanPacket;
+//                dv_BMSProtocol.packet_unpack(&msg, &CanPacket);
+//                if (CanPacket.u16ValueType == BMSP_VALUE_BMU_VERSION) {
+//                    uint32_t ver = pu8ToU32(&CanPacket.u8Data[2]);
 
-                    version =
-                        QString("%1,%2").arg(QString::number(pu8ToU16(&CanPacket.u8Data[0]), 16).toUpper()).arg(myHelper::IntegerToHexString(ver).toUpper());
-                }
-            }
-            if (m_can->GetBufferLen() > 0) continue;
-            break;  // 处理完毕退出循环
-        } while (1);
-#endif
-    }
-    m_mutex.unlock();
-    return version;
-}
+//                    version =
+//                        QString("%1,%2").arg(QString::number(pu8ToU16(&CanPacket.u8Data[0]), 16).toUpper()).arg(myHelper::IntegerToHexString(ver).toUpper());
+//                }
+//            }
+//            if (m_can->GetBufferLen() > 0) continue;
+//            break;  // 处理完毕退出循环
+//        } while (1);
+//#endif
+//    }
+//    m_mutex.unlock();
+//    return version;
+//}
 
 void bmuDebug::SetCurrentBoardID(QString id)
 {
     ui->canDstAddr->setCurrentText(id);
 }
 
-void bmuDebug::SetSendByTimer(bool arg)
+void bmuDebug::EnableAutoSend(bool arg)
 {
     ui->poll->setChecked(arg);
 }
@@ -2915,7 +2934,7 @@ void bmuDebug::on_pb_update_app_status_clicked()
     }
     else if(this->can_proto_ver == PRO_WATER_AND_MERGE)
     {
-        foreach (APP_AutoUPLoad_WM* var, m_bmu_data_WM.app_auto_dic.values())
+        foreach (APP_AutoUPLoad_WM* var, m_bmu_data_WM.app_auto_dic)
         {
             var->bl_initFlag = true;
         }

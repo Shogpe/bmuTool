@@ -123,8 +123,6 @@ void* ECanClass::GetFunction(const char* strName) {
 }
 
 TPCANStatus ECanClass::Initialize(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd) {
-    m_rx_count = 0;
-    m_tx_count = 0;
     if (!m_bWasLoaded) return STATUS_ERR;
     config.AccCode = 0;
     config.AccMask = 0xffffff;
@@ -180,8 +178,7 @@ TPCANStatus ECanClass::Read(can_message_t& msg, INT WaitTime) {
     CAN_OBJ obj;
     TPCANStatus rc = (TPCANStatus)pReceive(m_deviceType, m_deviceInd, m_channel, &obj, 1, WaitTime);
     if (rc == STATUS_OK) {
-        canobj2msg(&obj, msg);
-        m_rx_count++;
+        canobj2msg(&obj, msg);        
         qDebug() << "<< " << generateDataString(&msg);
     }
     return rc;
@@ -198,8 +195,7 @@ TPCANStatus ECanClass::Write(can_message_t& msg) {
     if (!m_bWasLoaded) return STATUS_ERR;
     CAN_OBJ obj;
     msg2canobj(msg, &obj);
-    if ((TPCANStatus)pTransmit(m_deviceType, m_deviceInd, m_channel, &obj, 1) == 1) {
-        m_tx_count++;
+    if ((TPCANStatus)pTransmit(m_deviceType, m_deviceInd, m_channel, &obj, 1) == 1) {       
         qDebug() << ">> " << generateDataString(&msg);
         return 1;
     }

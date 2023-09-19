@@ -284,6 +284,7 @@ void UpdateDialog::timerUpdate() {
 
 void UpdateDialog::on_cb_UpTypte_currentIndexChanged(int index)
 {
+    Q_UNUSED(index);
     m_bmu_type = ui->cb_UpTypte->currentData().toInt();
     qDebug()<<m_bmu_type;
 }void UpdateDialog::isBoadcastChanged(int arg)

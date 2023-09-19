@@ -38,7 +38,7 @@ public:
     QLabel *label;
     pageListView *listView;
     QHBoxLayout *horizontalLayout_3;
-    QPushButton *btnAdd100;
+    QPushButton *pb_RefreshDev;
     QPushButton *btnAddxxx;
     QPushButton *btnAdd;
     QStackedWidget *stackedWidget;
@@ -115,14 +115,14 @@ public:
         horizontalLayout_3 = new QHBoxLayout();
         horizontalLayout_3->setObjectName(QString::fromUtf8("horizontalLayout_3"));
         horizontalLayout_3->setSizeConstraint(QLayout::SetDefaultConstraint);
-        btnAdd100 = new QPushButton(verticalLayoutWidget);
-        btnAdd100->setObjectName(QString::fromUtf8("btnAdd100"));
-        sizePolicy.setHeightForWidth(btnAdd100->sizePolicy().hasHeightForWidth());
-        btnAdd100->setSizePolicy(sizePolicy);
-        btnAdd100->setFocusPolicy(Qt::NoFocus);
-        btnAdd100->setContextMenuPolicy(Qt::NoContextMenu);
+        pb_RefreshDev = new QPushButton(verticalLayoutWidget);
+        pb_RefreshDev->setObjectName(QString::fromUtf8("pb_RefreshDev"));
+        sizePolicy.setHeightForWidth(pb_RefreshDev->sizePolicy().hasHeightForWidth());
+        pb_RefreshDev->setSizePolicy(sizePolicy);
+        pb_RefreshDev->setFocusPolicy(Qt::NoFocus);
+        pb_RefreshDev->setContextMenuPolicy(Qt::NoContextMenu);
 
-        horizontalLayout_3->addWidget(btnAdd100);
+        horizontalLayout_3->addWidget(pb_RefreshDev);
 
         btnAddxxx = new QPushButton(verticalLayoutWidget);
         btnAddxxx->setObjectName(QString::fromUtf8("btnAddxxx"));
@@ -168,6 +168,7 @@ public:
         horizontalLayout->setObjectName(QString::fromUtf8("horizontalLayout"));
         canAdapterComboBox = new QComboBox(gSet);
         canAdapterComboBox->setObjectName(QString::fromUtf8("canAdapterComboBox"));
+        canAdapterComboBox->setEnabled(false);
         QSizePolicy sizePolicy2(QSizePolicy::Expanding, QSizePolicy::Fixed);
         sizePolicy2.setHorizontalStretch(0);
         sizePolicy2.setVerticalStretch(0);
@@ -251,13 +252,13 @@ public:
     void retranslateUi(QWidget *MainForm)
     {
         MainForm->setWindowTitle(QCoreApplication::translate("MainForm", "Form", nullptr));
-        btnHome->setText(QCoreApplication::translate("MainForm", "Home", nullptr));
-        label->setText(QCoreApplication::translate("MainForm", "Device List", nullptr));
-        btnAdd100->setText(QCoreApplication::translate("MainForm", "Add CUBCHG100", nullptr));
+        btnHome->setText(QCoreApplication::translate("MainForm", "\344\270\273\351\241\265\351\235\242", nullptr));
+        label->setText(QCoreApplication::translate("MainForm", "\350\256\276\345\244\207\345\210\227\350\241\250", nullptr));
+        pb_RefreshDev->setText(QCoreApplication::translate("MainForm", "\346\220\234\345\257\273\350\256\276\345\244\207", nullptr));
         btnAddxxx->setText(QCoreApplication::translate("MainForm", "Add CUBCHGxxx", nullptr));
-        btnAdd->setText(QCoreApplication::translate("MainForm", "Add Device", nullptr));
-        label_2->setText(QCoreApplication::translate("MainForm", "Devices Summary", nullptr));
-        gSet->setTitle(QCoreApplication::translate("MainForm", "All Channel Setting", nullptr));
+        btnAdd->setText(QCoreApplication::translate("MainForm", "\346\267\273\345\212\240\350\256\276\345\244\207", nullptr));
+        label_2->setText(QCoreApplication::translate("MainForm", "\350\256\276\345\244\207\346\246\202\350\277\260", nullptr));
+        gSet->setTitle(QCoreApplication::translate("MainForm", "\350\256\276\347\275\256", nullptr));
         label_3->setText(QCoreApplication::translate("MainForm", "\345\215\217\350\256\256\357\274\232", nullptr));
         cbProtoVer->setItemText(0, QCoreApplication::translate("MainForm", "BMU\344\270\273\345\212\250&\350\242\253\345\212\250\345\235\207\350\241\241", nullptr));
         cbProtoVer->setItemText(1, QCoreApplication::translate("MainForm", "BMU\346\266\262\345\206\267&\345\271\266\345\205\205", nullptr));

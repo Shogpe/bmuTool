@@ -6,11 +6,13 @@
 #include "drivers/ECan/ECanClass.h"
 #include "ListView.h"
 #include "iconhelper.h"
-#include "views/bmudebug.h"
+
 
 namespace Ui {
 class MainForm;
 }
+
+class bmuDebug;
 
 class CanReadThread : public QThread {
     Q_OBJECT
@@ -21,7 +23,7 @@ private:
 
 public:
     void run() {
-        qDebug() << "run";
+        qDebug() << "Recive THread is run";
         m_isCanRun = true;
         do {
             {
@@ -43,15 +45,16 @@ public:
                 ERR_INFO err_info;
                 can->GetErrorText(&err_info);
                 if (err_info.ErrCode == 0) continue;
-                qDebug() << err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
-                qDebug() << this->currentThreadId() << "exit on err.";
-                break;
+                //qDebug() << err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
+                 qWarning() << tr("请重新进行CAN连接")<<err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
+                //qDebug() << this->currentThreadId() << "exit on err.";
+                //break;
             } else {
                 emit receive_data(msg);
             }
         } while (true);
     }
-    void stopImmediately() {
+    void stopImmediately() {     
         QMutexLocker locker(&m_lock);
         qDebug() << "stopImmediately";
         can->Uninitialize();
@@ -65,6 +68,7 @@ public:
     void receive_data(can_message_t msg);  //接收数据
 };
 
+
 // 页面管理类
 class pageListView : public ListView {
     Q_OBJECT
@@ -73,7 +77,7 @@ class pageListView : public ListView {
     pageListView(QWidget *parent = Q_NULLPTR) : ListView(parent) { initUi(); }
     ~pageListView() {}
 
-   public slots:
+   public slots:   
     void remove_device(int index) {
         index -= 1;
         m_model.removeRow(index);
@@ -121,27 +125,37 @@ class MainForm : public QWidget
 public:
     explicit MainForm(QWidget *parent = nullptr);
     ~MainForm();
+    ECanClass *m_can;
+    CanReadThread *m_thread;
+    void SendMesGetALLAddr(int proVersion);
 
 public slots:
     void deal_msg(const QString &msg);
 
+signals:
+    void RxThreadIsRunChanged();
+
 private slots:
     void listMenuClick(const QPoint &pos);
     void btnClick();
+    void RefreshAddrTimerOut(void);
+
+
+    void on_cbProtoVer_currentIndexChanged(int index);
 
 private:
     Ui::MainForm *ui;
-
     frmSaveLog savelog;
-
     QMap<int,bmuDebug*>bmuMap;
-    CanReadThread *m_thread;
-    ECanClass *m_can;
+    QList<int>bmuIDList;
+    QTimer timerForReadAddr;
+
     bool _canOpenIsOk;
 
     void add_device(int deviceid);
     void remove_device(int device_id);
     void recvieCANData(can_message_t &msg);
+    void RefreshDevList(void);
 };
 
 #endif // MAINFORM_H

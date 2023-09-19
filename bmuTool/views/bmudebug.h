@@ -8,14 +8,18 @@
 #include <QWidget>
 #include <frmBalanceBox_WM.h>
 
+#include "ECANClass.h"
 #include "frmbalancebox/frmbalancebox.h"
 #include "localidsetform.h"
 #include "singlebmumodel.h"
 #include "can_protocol.h"
 
+
 namespace Ui {
 class bmuDebug;
 }
+
+class CanReadThread;
 
 class bmuDebug : public QWidget {
     Q_OBJECT
@@ -48,32 +52,42 @@ class bmuDebug : public QWidget {
 #define PRO_WATER_AND_MERGE    1 // 液冷与并充
 
 
-   public:
+public:
     explicit bmuDebug(QWidget *parent = nullptr);
     ~bmuDebug();
 
+    // 公共资源-由主界面调用或赋值
+    void SetCurrentBoardID(QString id);
+    void EnableAutoSend(bool arg);
     bool ReciveCANData(can_message_t &msg);
+    void ChangeUI(int index);
+    void uiUpdate();
+    ECanClass *m_can;
+    CanReadThread *m_thread;
+    bool CANOpenIsoK = false;
+    void Start(void);
+    void Stop(void);
+    int  FormIndexInListView;
 
 
+
+private:
+    // 主动均衡相关
     BMU_DATA_T m_bmu_data = {0};
     void doCommand(uint16_t v[4], int ptp);
     bool parseData(can_message_t &msg);
+    int get_all_addr();
 
+private:
+    // 并充与液冷相关
     WM_BMU_DATA_T m_bmu_data_WM = {0};  
     void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp, uint8_t pf);
     void doCommandV2_0(uint8_t value[8],int ptp, uint8_t pf);
     void doCommandV2_0(uint16_t value[4],int ptp, uint8_t pf);
     bool parseData_v2_0(can_message_t &msg);
 
-    bool CANOpenIsoK = false;
-    void uiUpdate();
-    int get_all_addr();
-    QString sendGetVersionAsk(uint8_t addr);
-    bool sendBarCodeAsk(uint8_t addr);
-
-    // 由主界面调用
-    void SetCurrentBoardID(QString id);
-    void SetSendByTimer(bool arg);
+    //QString sendGetVersionAsk(uint8_t addr);
+    //bool sendBarCodeAsk(uint8_t addr);
 
 private:
     Ui::bmuDebug *ui;
@@ -81,7 +95,6 @@ private:
     QMutex m_upDatetex;
     uint32_t m_rx_count;
     uint32_t m_tx_count;
-
 
     int can_proto_ver = PRO_ACTIVE_AND_PASSIVE;
     QTimer *m_timer;
@@ -139,25 +152,5 @@ private slots:
 public slots:
     void deal_msg(const QString &msg);   
 };
-// class CanWorker : public QObject {
-//     Q_OBJECT
-//    public:
-//     explicit CanWorker(QObject *parent = nullptr);
-//     ~CanWorker();
-//    signals:
-//     void recvDataSignal(const QByteArray &);
-//     void sendedSignal(const QString &);  //发送成功
-//     void getAString(QString str);
-//    private slots:
-//     void initSlot();
-//     void requestSlot();
-//     void sendSlot(const QByteArray &);
-//     void closeSlot();
-
-//   private:
-//    ECanClass *can;
-
-//   private:
-//};
 
 #endif  // BMUDEBUG_H
