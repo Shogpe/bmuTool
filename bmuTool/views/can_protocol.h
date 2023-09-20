@@ -254,9 +254,6 @@ typedef struct {
     uint16_t NcellU;
     uint16_t NcellT;
 
-    uint16_t boma;
-    uint16_t addr;
-
     uint16_t Sleep;
 
     // 非协议全局数据
@@ -355,10 +352,6 @@ typedef struct
     double u16_ChgCcell[SYS_MAX_BMU_CellNum]; // 单体充电容量
 
     double u16_DisCcell[SYS_MAX_BMU_CellNum]; // 单体放电容量
-
-    QMap<int,APP_AutoUPLoad_WM*>app_auto_dic; // 接收所有板卡主动上传的app报文
-
-    QMap<int,BOOT_AutoUPLoad_WM*>boot_auto_dic;     // 接收所有板卡主动上传的boot报文
 
     // 非协议全局数据
     double UcellMax[SYS_MAX_BMU_CellNum];

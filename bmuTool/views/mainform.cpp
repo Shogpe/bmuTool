@@ -8,6 +8,12 @@
 #define red_Style   "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:red"
 #define green_Style "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:green"
 
+static uint16_t pu8ToU16(uint8_t* u8data) {
+    uint16_t v = 0;
+    if (!u8data) return 0;
+    v = ((uint16_t)u8data[1] | (uint16_t)u8data[0] << 8);
+    return v;
+}
 
 MainForm::MainForm(QWidget *parent) :
     QWidget(parent),
@@ -18,17 +24,22 @@ MainForm::MainForm(QWidget *parent) :
     // 相关UI显示初始化
     ui->btnOpenListen->hide();
     ui->canAdapterComboBox->addItem("USBCAN-II");
+    ui->tb_BMUStatus->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tb_BootStatus->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    QList<int> sizes;
+    sizes << 10000 << 50000;
+    ui->splitter->setSizes(sizes);
+    ui->listView->setContextMenuPolicy(Qt::CustomContextMenu);
+
+    ui->tb_BMUStatus->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->tb_BootStatus->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
     // 加载一些本地保存的参数
     ui->CANBaudrate->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/baudrate", "125K").toString());
 
-    QList<int> sizes;
-    sizes << 10000 << 50000;
-    ui->splitter->setSizes(sizes);
-    connect(ui->listView, &pageListView::signalDoubleClicked, this,
-            [this](QModelIndex iIndex) { ui->stackedWidget->setCurrentIndex(iIndex.row()+1); });
 
-    ui->listView->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(ui->listView, &pageListView::signalDoubleClicked, this,
+            [this](QModelIndex iIndex) { ui->stackedWidget->setCurrentIndex(iIndex.row()+1); });   
     connect(ui->listView, &pageListView::customContextMenuRequested, this, &MainForm::listMenuClick);
     connect(ui->stackedWidget, &QStackedWidget::widgetRemoved, ui->listView, &pageListView::remove_device);
     connect(ui->stackedWidget, &QStackedWidget::currentChanged, ui->listView, &pageListView::change_device);
@@ -36,10 +47,10 @@ MainForm::MainForm(QWidget *parent) :
     connect(ui->btnAdd, &QPushButton::clicked, this, &MainForm::btnClick);
     connect(ui->pb_RefreshDev, &QPushButton::clicked, this, &MainForm::btnClick);
     connect(ui->btnAddxxx, &QPushButton::clicked, this, &MainForm::btnClick);
-    connect(ui->tableView, &QTableView::doubleClicked, this, [this](const QModelIndex &index) {
-        ui->stackedWidget->setCurrentIndex(index.row() + 1);
-        qDebug() << index.row() << index.column();
-    });
+//    connect(ui->tableView, &QTableView::doubleClicked, this, [this](const QModelIndex &index) {
+//        ui->stackedWidget->setCurrentIndex(index.row() + 1);
+//        qDebug() << index.row() << index.column();
+//    });
     ui->stackedWidget->setCurrentIndex(0);
     ui->btnHome->setIcon(QIcon(IconHelper::Instance()->getPixmap("black", fa::home, 30, 32, 32)));
     ui->btnAdd->setIcon(QIcon(IconHelper::Instance()->getPixmap("black", fa::plus, 30, 32, 32)));
@@ -61,10 +72,23 @@ MainForm::MainForm(QWidget *parent) :
     timerForReadAddr.setInterval(1000);
     connect(&timerForReadAddr,&QTimer::timeout,this,&MainForm::RefreshAddrTimerOut);
 
+    timerForUI.setInterval(500);
+    connect(&timerForUI,&QTimer::timeout,this,&MainForm::RefreshUITimerOut);
+
     ui->cbProtoVer->setCurrentIndex(QSettings("config.ini", QSettings::IniFormat).value("bmu/protover", "0").toInt());
+    proVersion = ui->cbProtoVer->currentIndex();
+    uiChange();
+
+    Init_dv_BMSProtocol();
 }
 MainForm::~MainForm()
 {
+    if(timerForReadAddr.isActive()){
+        timerForReadAddr.stop();
+    }
+    if(timerForUI.isActive()){
+        timerForUI.stop();
+    }
     if(ui->btnOpenPoll->text() == tr("CAN断线")){
         ui->btnOpenPoll->click();
     }
@@ -143,17 +167,147 @@ void MainForm::deal_msg(const QString& msg) {
 
 void MainForm::recvieCANData(can_message_t &msg)
 {
-    int temp = 0;
+    bool goOn = false;
+    int addr = 0;
 
-    foreach (bmuDebug *var, bmuMap) {
-        if(var->ReciveCANData(msg)){            
-            break;
+    if(proVersion == PRO_ACTIVE_AND_PASSIVE){
+        Packet_Typedef CanPacket;
+        if (true == dv_BMSProtocol.packet_unpack(&msg, &CanPacket)){
+
+            addr = CanPacket.id.SrcAddr;
+            uint16_t value_type = CanPacket.u16ValueType;
+
+            if (CanPacket.id.ErrType != BMSP_ERR_OK){
+            }else if (CanPacket.id.SrcAddr >= SYS_MAX_BmuNum){
+            }else if(CanPacket.id.ProtoNo == BMSP_PROTNO){
+                if (CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_GET_REPLY && CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_SET_REPLY &&
+                    CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_READ_REPLY&& CanPacket.u8MsgType != BMSP_MSGTYPE_AUTO_LOAD) {
+                }else{
+                    if(CanPacket.u8MsgType == BMSP_MSGTYPE_AUTO_LOAD){
+                        // 主动均衡版本APP主动上传报文
+                        if(!app_auto_dic.keys().contains(addr))
+                        {
+                            BMU_STATUS_T *app_status = new BMU_STATUS_T;
+                            app_auto_dic[addr] = app_status;
+                        }
+
+                        app_auto_dic[addr]->u8_CurrentBomaAddr = CanPacket.u8Data[0];
+                        app_auto_dic[addr]->u8_CurrentConnectAddr = CanPacket.u8Data[1];
+                        app_auto_dic[addr]->u16_StatusInfor = pu8ToU16(&CanPacket.u8Data[2]);
+                        app_auto_dic[addr]->u16_MCU_ID = pu8ToU16(&CanPacket.u8Data[4]);
+                        app_auto_dic[addr]->bl_initFlag = false;
+                    }else{
+                        if(value_type == BMSP_VALUE_READ_ADDR_TRIGGER){
+                            if(!addrDic.keys().contains(addr)){
+                                board_addr_t *temp = new board_addr_t;
+                                addrDic[addr] = temp;
+                            }
+                            addrDic[addr]->boma = pu8ToU16(&CanPacket.u8Data[0]);
+                            addrDic[addr]->addr = pu8ToU16(&CanPacket.u8Data[2]);
+                        }
+
+                        // 设备上线记录,不取主动上传的值，而是读取bmu回应的帧
+                        if(!bmuIDList.contains(addr)){
+                            bmuIDList.append(addr);
+                        }
+
+                        goOn = true;
+                    }
+                }
+            }else if (CanPacket.id.ProtoNo == ATUP_PROTNO){
+                // 主动均衡版本BOOT主动上传报文
+                if(!boot_auto_dic.keys().contains(addr))
+                {
+                    BMU_BOOT_T *boot_status = new BMU_BOOT_T;
+
+                    boot_status->EnterBootCnt = 0;
+                    boot_auto_dic[addr] = boot_status;
+                }
+
+                boot_auto_dic[addr]->EnterBootCnt++;
+                if(boot_auto_dic[addr]->EnterBootCnt == 0)
+                {
+                    boot_auto_dic[addr]->EnterBootCnt = 1;
+                }
+                boot_auto_dic[addr]->PrjNum = pu8ToU16(&msg.data[0]);
+                boot_auto_dic[addr]->BootVersion = pu8ToU16(&msg.data[2]);
+                boot_auto_dic[addr]->bl_initFlag = false;
+            }
+        }
+    }else if(proVersion == PRO_WATER_AND_MERGE){
+        J1939_Packet_Typedef CanPacket;
+
+        uint8_t BmuAddr;      // BMU偏移地址
+        uint8_t PCAddr;       // pc偏移地址
+        uint16_t value_type;  // 报文值类型
+        uint8_t EDP = 0;      // 报文EDP
+        uint8_t DP =  0;      // 报文DP
+        if (true == J1939_Unpack(&msg, &CanPacket)) {
+            PCAddr = CanPacket.id.SA;
+            BmuAddr = CanPacket.id.PS;
+            addr = BmuAddr;
+            value_type = CanPacket.id.PF;
+            EDP = CanPacket.id.EDP;
+            DP = CanPacket.id.DP;
+            if( PCAddr == 0xF1 || PCAddr == 0xF0 || PCAddr == 0xFF){
+                if (BmuAddr < SYS_MAX_BmuNum){
+                    if(value_type == 0xFE){
+                        // 并充APP主动上传报文
+                        if(!app_auto_dic_wm.contains(BmuAddr))
+                        {
+                            APP_AutoUPLoad_WM *status = new APP_AutoUPLoad_WM;
+                            app_auto_dic_wm[BmuAddr] = status;
+                        }
+                        app_auto_dic_wm[BmuAddr]->u8_BomaAddr = CanPacket.u8Data[0];
+                        app_auto_dic_wm[BmuAddr]->u8_ConnectAddr = CanPacket.u8Data[1];
+                        app_auto_dic_wm[BmuAddr]->u16_StatusInfor= pu8ToU16(&CanPacket.u8Data[2]);
+                        app_auto_dic_wm[BmuAddr]->u16_AlarmInfor = pu8ToU16(&CanPacket.u8Data[4]);
+                        app_auto_dic_wm[BmuAddr]->u16_MCU_ID     = pu8ToU16(&CanPacket.u8Data[6]);
+                        app_auto_dic_wm[BmuAddr]->bl_initFlag    = false;
+
+                        // 并充设备上线记录,地址信息主动上传和下发指令应答都存在，这里就去主动上传的信息
+                        if(!bmuIDList.contains(addr)){
+                            bmuIDList.append(addr);
+                        }
+
+                    }else if(value_type == 0xC2 && EDP == 1 && DP == 1){
+                        // Boot主动上传的数据0x1BC2xxxx;APP协议里不能存在EDP=1,DP=1,value_type == 0xC2的情况，会造成上位机误解
+                        if(!boot_auto_dic_wm.contains(BmuAddr))
+                        {
+                            BOOT_AutoUPLoad_WM *status = new BOOT_AutoUPLoad_WM;
+
+                            status->u8_EnterBootCnt = 0;
+                            boot_auto_dic_wm[BmuAddr] = status;
+                        }
+
+                        boot_auto_dic_wm[BmuAddr]->u8_EnterBootCnt++;
+                        if(boot_auto_dic_wm[BmuAddr]->u8_EnterBootCnt == 0 )
+                        {
+                            boot_auto_dic_wm[BmuAddr]->u8_EnterBootCnt = 1;
+                        }
+                        boot_auto_dic_wm[BmuAddr]->u16_PrjNum = pu8ToU16(&msg.data[0]);
+                        boot_auto_dic_wm[BmuAddr]->u16_BootVersion = pu8ToU16(&msg.data[2]);
+                        boot_auto_dic_wm[BmuAddr]->bl_initFlag = false;
+                    }else{
+                        goOn = true;
+                    }
+                }
+            }
         }
     }
 
-    temp = (msg.id&0x0000FF00)>>8;
-    if(!bmuIDList.contains(temp)){
-        bmuIDList.append(temp);
+
+
+    if(!goOn)return;
+
+
+
+
+    // 转发接收报文到子对象
+    foreach (bmuDebug *var, bmuMap) {
+        if(var->ReciveCANData(addr,msg)){            
+            break;
+        }
     }
 }
 
@@ -181,7 +335,7 @@ void MainForm::RefreshAddrTimerOut()
     if(Cnt<=10)
     {
         foreach (int var, bmuIDList) {
-            if(bmuMap.keys().contains(var)){
+            if(bmuMap.contains(var)){
                 // 保持
             }else{
                 // 添加
@@ -212,6 +366,363 @@ void MainForm::RefreshAddrTimerOut()
 
 }
 
+void MainForm::UpDateBootStatusUI()
+{
+    int boot_dic_row = 0;
+    int currentRow = 0;
+    static int clearCnt = 0;
+
+    foreach (BMU_BOOT_T* var, boot_auto_dic.values())
+    {
+        if(var->bl_initFlag == false)
+        {
+            boot_dic_row++;
+        }
+    }
+    clearCnt++;
+    if(clearCnt>1000)
+    {
+        ui->tb_BootStatus->clearContents();
+        clearCnt = 0;
+    }
+
+    ui->tb_BootStatus->setRowCount(boot_dic_row);
+    ui->tb_BootStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    if(boot_dic_row == 0)
+    {
+        return;
+    }
+
+    QMap<int,BMU_BOOT_T*>::Iterator item;
+    for (item = boot_auto_dic.begin(); item != boot_auto_dic.end(); item++)
+    {
+        if(item.value()->bl_initFlag == true)
+        {
+            continue;
+        }
+        BMU_BOOT_T * data = item.value();
+        //是否进入Boot
+        if(data->EnterBootCnt != 0)
+        {
+            ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("是")));
+        }
+        else
+        {
+            ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("否")));
+        }
+        ui->tb_BootStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        // 进入boot计数
+        ui->tb_BootStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(data->EnterBootCnt)));
+        ui->tb_BootStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        // boot版本
+        QString bigpv   = QString::number((data->PrjNum>>8), 10).rightJustified(2,'0');
+        QString smallpv = QString::number((uint8_t)data->PrjNum, 10).rightJustified(2,'0');
+        QString bigsv   = QString::number((data->BootVersion>>8), 10).rightJustified(2,'0');
+        QString smallsv = QString::number((uint8_t)data->BootVersion, 10).rightJustified(2,'0');
+        ui->tb_BootStatus->setItem(currentRow,2,new QTableWidgetItem("V"+bigpv+"."+smallpv +"." +bigsv+"." +smallsv));
+        ui->tb_BootStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        currentRow++;
+    }
+    //ui->tb_BootStatus->resizeColumnsToContents();
+}
+
+void MainForm::UpDateBMUStatusUI()
+{
+    int app_dic_row = 0;
+    int currentRow = 0;
+    static int clearCnt = 0;
+
+    foreach (BMU_STATUS_T* var, app_auto_dic.values())
+    {
+        if(var->bl_initFlag == false)
+        {
+            app_dic_row++;
+        }
+    }
+
+    clearCnt++;
+    if(clearCnt>1000)
+    {
+        ui->tb_BMUStatus->clearContents();
+        clearCnt = 0;
+    }
+
+    ui->tb_BMUStatus->setRowCount(app_dic_row);
+
+    ui->tb_BMUStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    if(app_dic_row == 0)
+    {
+        return;
+    }
+
+    QMap<int,BMU_STATUS_T*>::Iterator item;
+    for (item = app_auto_dic.begin(); item != app_auto_dic.end(); ++item)
+    {
+        if(item.value()->bl_initFlag == true)
+        {
+            continue;
+        }
+        BMU_STATUS_T* data = item.value();
+
+        // ID 地址
+        ui->tb_BMUStatus->setItem(currentRow,0,new QTableWidgetItem(tr("%1").arg(item.key())));
+        ui->tb_BMUStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 拨码地址
+        ui->tb_BMUStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(data->u8_CurrentBomaAddr)));
+        ui->tb_BMUStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 通信地址
+        ui->tb_BMUStatus->setItem(currentRow,2,new QTableWidgetItem(tr("%1").arg(data->u8_CurrentConnectAddr)));
+        ui->tb_BMUStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 状态信息
+        //ui->tb_BMUStatus->setItem(i,3,new QTableWidgetItem(tr("%1").arg(app_status_dic[i]->u16_StatusInfor,16,2,QChar('0')).insert(4,' ').insert(9,' ').insert(14,' ')));
+        ui->tb_BMUStatus->setItem(currentRow,3,new QTableWidgetItem(tr("0x%1").arg(data->u16_StatusInfor,4,16,QChar('0'))));
+        ui->tb_BMUStatus->item(currentRow,3)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // MCU_ID
+        ui->tb_BMUStatus->setItem(currentRow,4,new QTableWidgetItem(tr("0x%1").arg(data->u16_MCU_ID,4,16,QChar('0'))));
+        ui->tb_BMUStatus->item(currentRow,4)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        currentRow++;
+    }
+
+    //ui->tb_BMUStatus->resizeColumnsToContents();
+}
+
+void MainForm::UpDateBootStatusUI_WM()
+{
+    int boot_dic_row = 0;
+    int currentRow = 0;
+    static int clearCnt = 0;
+
+    QMap<int,BOOT_AutoUPLoad_WM*>*bootDic = &(boot_auto_dic_wm);
+    QMap<int,BOOT_AutoUPLoad_WM*>::Iterator item;
+
+    foreach (BOOT_AutoUPLoad_WM *var, bootDic->values())
+    {
+        if(var->bl_initFlag == false)
+        {
+            boot_dic_row++;
+        }
+    }
+    clearCnt++;
+    if(clearCnt>1000)
+    {
+        ui->tb_BootStatus->clearContents();
+        clearCnt = 0;
+    }
+
+    ui->tb_BootStatus->setRowCount(boot_dic_row);
+    ui->tb_BootStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    if(boot_dic_row == 0)
+    {
+        return;
+    }
+
+    for (item = bootDic->begin(); item != bootDic->end(); item++)
+    {
+        if(item.value()->bl_initFlag == true)
+        {
+            continue;
+        }
+
+        //是否进入Boot
+        if(item.value()->u8_EnterBootCnt != 0)
+        {
+            ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("是")));
+        }
+        else
+        {
+            ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("否")));
+        }
+        ui->tb_BootStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        // 进入boot计数
+        ui->tb_BootStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(item.value()->u8_EnterBootCnt)));
+        ui->tb_BootStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        // boot版本
+        QString bigpv   = QString::number((item.value()->u16_PrjNum>>8), 10).rightJustified(2,'0');
+        QString smallpv = QString::number((uint8_t)item.value()->u16_PrjNum, 10).rightJustified(2,'0');
+        QString bigsv   = QString::number((item.value()->u16_BootVersion>>8), 10).rightJustified(2,'0');
+        QString smallsv = QString::number((uint8_t)item.value()->u16_BootVersion, 10).rightJustified(2,'0');
+        ui->tb_BootStatus->setItem(currentRow,2,new QTableWidgetItem("V"+bigpv+"."+smallpv +"." +bigsv+"." +smallsv));
+        ui->tb_BootStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        currentRow++;
+    }
+}
+
+void MainForm::UpDateBMUStatusUI_WM()
+{
+    int app_dic_row = 0;
+    int currentRow = 0;
+    static int clearCnt = 0;
+
+    QMap<int,APP_AutoUPLoad_WM*>*appDic = &(app_auto_dic_wm);
+    QMap<int,APP_AutoUPLoad_WM*>::Iterator item;
+
+    foreach (APP_AutoUPLoad_WM* var, appDic->values())
+    {
+        if(var->bl_initFlag == false)
+        {
+            app_dic_row++;
+        }
+    }
+
+    clearCnt++;
+    if(clearCnt>1000)
+    {
+        ui->tb_BMUStatus->clearContents();
+        clearCnt = 0;
+    }
+
+    ui->tb_BMUStatus->setRowCount(app_dic_row);
+
+    ui->tb_BMUStatus->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    if(app_dic_row == 0)
+    {
+        return;
+    }
+
+    for (item = appDic->begin(); item != appDic->end(); ++item)
+    {
+        if(item.value()->bl_initFlag == true)
+        {
+            continue;
+        }
+
+        // ID 地址
+        ui->tb_BMUStatus->setItem(currentRow,0,new QTableWidgetItem(tr("%1").arg(item.key())));
+        ui->tb_BMUStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 拨码地址
+        ui->tb_BMUStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(item.value()->u8_BomaAddr)));
+        ui->tb_BMUStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 通信地址
+        ui->tb_BMUStatus->setItem(currentRow,2,new QTableWidgetItem(tr("%1").arg(item.value()->u8_ConnectAddr)));
+        ui->tb_BMUStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 状态信息
+        //ui->tb_BMUStatus->setItem(i,3,new QTableWidgetItem(tr("%1").arg(app_status_dic[i]->u16_StatusInfor,16,2,QChar('0')).insert(4,' ').insert(9,' ').insert(14,' ')));
+        ui->tb_BMUStatus->setItem(currentRow,3,new QTableWidgetItem(tr("0x%1").arg(item.value()->u16_StatusInfor,4,16,QChar('0')).toUpper()));
+        ui->tb_BMUStatus->item(currentRow,3)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // 告警信息
+        ui->tb_BMUStatus->setItem(currentRow,4,new QTableWidgetItem(tr("0x%1").arg(item.value()->u16_AlarmInfor,4,16,QChar('0')).toUpper()));
+        ui->tb_BMUStatus->item(currentRow,4)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        // MCU_ID
+        ui->tb_BMUStatus->setItem(currentRow,5,new QTableWidgetItem(tr("0x%1").arg(item.value()->u16_MCU_ID,4,16,QChar('0')).toUpper()));
+        ui->tb_BMUStatus->item(currentRow,5)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+        currentRow++;
+    }
+}
+
+void MainForm::on_pb_update_app_status_clicked()
+{
+    if (this->proVersion == PRO_ACTIVE_AND_PASSIVE)
+    {
+        foreach (BMU_STATUS_T* var, app_auto_dic.values())
+        {
+            var->bl_initFlag = true;
+        }
+    }
+    else if(this->proVersion == PRO_WATER_AND_MERGE)
+    {
+        foreach (APP_AutoUPLoad_WM* var, app_auto_dic_wm)
+        {
+            var->bl_initFlag = true;
+        }
+    }
+}
+
+void MainForm::on_pb_update_boot_status_clicked()
+{
+
+    if (this->proVersion == PRO_ACTIVE_AND_PASSIVE)
+    {
+        QMap<int,BMU_BOOT_T*>::Iterator ditem;
+        for (ditem = boot_auto_dic.begin(); ditem != boot_auto_dic.end(); ++ditem)
+        {
+            ditem.value()->bl_initFlag = true;
+        }
+    }
+    else if(this->proVersion == PRO_WATER_AND_MERGE)
+    {
+        QMap<int,BOOT_AutoUPLoad_WM*>::Iterator ditem;
+        for (ditem = boot_auto_dic_wm.begin(); ditem != boot_auto_dic_wm.end(); ++ditem)
+        {
+            ditem.value()->bl_initFlag = true;
+        }
+    }
+}
+
+void MainForm::uiChange()
+{
+    proVersion = ui->cbProtoVer->currentIndex();
+    ui->statusBar->setText("");
+
+    if (proVersion == PRO_ACTIVE_AND_PASSIVE) {
+        if(ui->tb_BMUStatus->columnCount() == 6){
+            QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("MCU_ID(H)")};
+            ui->tb_BMUStatus->setColumnCount(5);
+            ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
+        }
+    }else if (proVersion == PRO_WATER_AND_MERGE){
+        if(ui->tb_BMUStatus->columnCount() == 5){
+            QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
+            ui->tb_BMUStatus->setColumnCount(6);
+            ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
+        }
+    }
+}
+
+void MainForm::RefreshUITimerOut()
+{
+    // 定时刷新捕捉到的对象触发标志
+    static uint8_t getCMD = 0;
+    foreach (bmuDebug*bmu, bmuMap) {
+        if(bmu->BmuInfor.GetALLAddrFlag){            
+            getCMD = 0x01;
+            bmu->BmuInfor.GetALLAddrFlag = false;
+        }
+    }
+
+    QStringList res;
+    QMap<uint,board_addr_t*>::Iterator item;
+    for (item = addrDic.begin(); item != addrDic.end();item++)
+    {
+        res << tr("地址%1,拨码:%2").arg(item.value()->addr).arg(item.value()->boma);
+    }
+
+    switch (getCMD) {
+    case 0x01:
+        ui->statusBar->setText(res.join(";"));
+        break;
+    default:
+        ui->statusBar->setText("");
+        break;
+    }
+
+    // 定时刷新主动上传到的信息
+    if (this->proVersion == PRO_ACTIVE_AND_PASSIVE){
+        UpDateBootStatusUI();
+        UpDateBMUStatusUI();
+    }
+    else if (this->proVersion == PRO_WATER_AND_MERGE){
+        UpDateBootStatusUI_WM();
+        UpDateBMUStatusUI_WM();
+    }
+
+    if (m_thread->reciveStatus) {
+        ui->com->setStyleSheet(green_Style);
+    } else {
+        ui->com->setStyleSheet(red_Style);
+    }
+}
+
 void MainForm::btnClick() {
     auto btn = qobject_cast<QPushButton *>(sender());
     if (!btn) return;
@@ -236,6 +747,7 @@ void MainForm::btnClick() {
             if (_canOpenIsOk == STATUS_OK) {               
                 if (!m_thread->isRunning()) {
                     m_thread->start();
+                    timerForUI.start();
                 }
                 ui->status->setStyleSheet("color:green");
                 ui->status->setText(tr("已连接"));
@@ -349,7 +861,9 @@ void MainForm::add_device(int addr) {
     }    
     qDebug() << "add dev " << addr;
 
-    bmuDebug *page = new bmuDebug(this);
+    bmuDebug *page = new bmuDebug();
+    connect(page,&bmuDebug::AskMCUID,this,&MainForm::GetMCUID);
+    connect(page,&bmuDebug::AskClearAddrMap,this,&MainForm::ClearAddrMap);
     page->SetCurrentBoardID(QString("%1").arg(addr));
     page->CANOpenIsoK = _canOpenIsOk;
     page->m_can = this->m_can;
@@ -379,23 +893,25 @@ void MainForm::remove_device(int page_id) {
     auto page = ui->stackedWidget->widget(page_id + 1);
 
     if (page) {
-
         // 移除bmumap中的成员
         QMap<int, bmuDebug*>::const_iterator iter;
         for(iter = bmuMap.constBegin();iter != bmuMap.constEnd();iter++){
-            if(iter.value()->FormIndexInListView == page_id){
+            if(iter.value()->FormIndexInListView == page_id){         
                 break;
             }
         }
         if(iter != NULL){
+
             bmuMap.remove(iter.key());
 
-            // 根据listview删除成员后，其他成员索引变化规则刷新bmumap中剩余成员的索引
+
+            //根据listview删除成员后，其他成员索引变化规则刷新bmumap中剩余成员的索引
             foreach (bmuDebug*var, bmuMap) {
                 if(var->FormIndexInListView>=page_id){
                     var->FormIndexInListView -=1 ;
                 }
             }
+
             ui->stackedWidget->removeWidget(page);
             page->deleteLater();
         }
@@ -406,8 +922,30 @@ void MainForm::on_cbProtoVer_currentIndexChanged(int index)
 {
     qDebug()<<"index:"<<index;
     QSettings("config.ini", QSettings::IniFormat).setValue("bmu/protover", index);
-    foreach (auto var, bmuMap.values()) {
+    uiChange();
+    foreach (auto var, bmuMap) {
         var->ChangeUI(index);
     }
+}
+
+void MainForm::GetMCUID(int id, uint16_t &mcu_id)
+{
+    if(app_auto_dic_wm.contains(id))
+    {
+        mcu_id = app_auto_dic_wm[id]->u16_MCU_ID;
+    }
+    else
+    {
+        mcu_id = 0;
+    }
+}
+
+void MainForm::ClearAddrMap()
+{
+    for (int i = 0; i < MainForm::addrDic.size(); ++i)
+    {
+        delete MainForm::addrDic[i];
+    }
+    MainForm::addrDic.clear();
 }
 

@@ -12,8 +12,11 @@
 #include "frmbalancebox/frmbalancebox.h"
 #include "localidsetform.h"
 #include "singlebmumodel.h"
-#include "can_protocol.h"
 
+struct BMUInfor
+{
+    bool GetALLAddrFlag;
+};
 
 namespace Ui {
 class bmuDebug;
@@ -23,10 +26,7 @@ class CanReadThread;
 
 class bmuDebug : public QWidget {
     Q_OBJECT
-    struct board_addr_t {
-        uint16_t boma;
-        uint16_t addr;
-    };
+
     enum status_bar_chl_em
     {
         ch_BMUVersion = 1,
@@ -59,17 +59,16 @@ public:
     // 公共资源-由主界面调用或赋值
     void SetCurrentBoardID(QString id);
     void EnableAutoSend(bool arg);
-    bool ReciveCANData(can_message_t &msg);
+    bool ReciveCANData(int addr,can_message_t &msg);
     void ChangeUI(int index);
     void uiUpdate();
     ECanClass *m_can;
     CanReadThread *m_thread;
+    BMUInfor BmuInfor;
+    int  FormIndexInListView;
     bool CANOpenIsoK = false;
     void Start(void);
     void Stop(void);
-    int  FormIndexInListView;
-
-
 
 private:
     // 主动均衡相关
@@ -77,6 +76,12 @@ private:
     void doCommand(uint16_t v[4], int ptp);
     bool parseData(can_message_t &msg);
     int get_all_addr();
+    uint16_t err_status = 0;
+    frmBalanceBox *inputBalance;      // 主动与被动协议的主动均衡对象
+    LocalIDSetForm localIDSetForm;
+    SingleBmuModel *bmuModel;
+    void writeBarCode(QString v);
+    bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);
 
 private:
     // 并充与液冷相关
@@ -86,27 +91,22 @@ private:
     void doCommandV2_0(uint16_t value[4],int ptp, uint8_t pf);
     bool parseData_v2_0(can_message_t &msg);
 
-    //QString sendGetVersionAsk(uint8_t addr);
-    //bool sendBarCodeAsk(uint8_t addr);
+    frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
+    void writeBarCode_WM(QString v);
+    void ParseBootVer_WM(WM_BMU_DATA_T* pBmuData);
+    void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
+    void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
+    uint16_t err_status_wm = 0;
 
 private:
     Ui::bmuDebug *ui;
     QMutex m_mutex;
     QMutex m_upDatetex;
-    uint32_t m_rx_count;
-    uint32_t m_tx_count;
-
+    uint32_t m_rx_count = 0;
+    uint32_t m_tx_count = 0;
     int can_proto_ver = PRO_ACTIVE_AND_PASSIVE;
-    QTimer *m_timer;
-    frmBalanceBox *inputBalance;      // 主动与被动协议的主动均衡对象 
-    LocalIDSetForm localIDSetForm;
-
-    SingleBmuModel *bmuModel;
-    QMap<uint,board_addr_t*>addrDic;
-    QMap<int,BMU_STATUS_T*>app_status_dic;
-    QMap<int,BMU_BOOT_T*>boot_status_dic;
+    QTimer *m_timer; 
     QString statusBarText;
-
     status_bar_chl_em statusBarMulChl;   // 状态栏复用通道
     fan_status fanStatus;                // 风扇控制相关信息
     bmuInfor_request_flag_t bmu_REQ_flag;// bmu请求相关信息使能标志
@@ -115,25 +115,11 @@ private:
     int  currentBMUID;
 
     void uiChange();
-    void writeBarCode(QString v);
-    bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);
-    void UpDateBootStatusUI();
-    void UpDateBMUStatusUI();
+    bool WriteCANMes(can_message_t& msg);
 
-    uint16_t err_status = 0;
-
-private:
-    frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
-
-    void writeBarCode_WM(QString v);
-    void ParseBootVer_WM(WM_BMU_DATA_T* pBmuData);
-    void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
-    void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
-    void UpDateBootStatusUI_WM();
-    void UpDateBMUStatusUI_WM();
-
-    uint16_t err_status_wm = 0;
-
+signals:
+    void AskMCUID(int id, uint16_t &mcu_id);
+    void AskClearAddrMap();
 
 private slots:
     void btn_clicked();
@@ -143,11 +129,6 @@ private slots:
     // 2.0版本定时请求
     void timer_bmu2_0();
     void ParseBarCode(uint16_t arg[],uint16_t len);
-
-    void on_pb_update_app_status_clicked();
-
-    void on_pb_update_boot_status_clicked();
-
 
 public slots:
     void deal_msg(const QString &msg);   

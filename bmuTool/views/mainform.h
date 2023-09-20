@@ -6,7 +6,7 @@
 #include "drivers/ECan/ECanClass.h"
 #include "ListView.h"
 #include "iconhelper.h"
-
+#include "can_protocol.h"
 
 namespace Ui {
 class MainForm;
@@ -16,12 +16,15 @@ class bmuDebug;
 
 class CanReadThread : public QThread {
     Q_OBJECT
+
 private:
     ECanClass *can;
     QMutex m_lock;
     bool m_isCanRun = true;
 
 public:
+    bool reciveStatus = true;
+
     void run() {
         qDebug() << "Recive THread is run";
         m_isCanRun = true;
@@ -41,15 +44,17 @@ public:
                 return;
             }
             can_message_t msg;
-            if (can->Read(msg, 2000) != 1) {
+            if (can->Read(msg, 2000) != 1) {                
                 ERR_INFO err_info;
                 can->GetErrorText(&err_info);
                 if (err_info.ErrCode == 0) continue;
                 //qDebug() << err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
-                 qWarning() << tr("请重新进行CAN连接")<<err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
+                reciveStatus = false;
+                qWarning() << tr("若此告警信息一直存在请重新进行CAN连接")<<err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
                 //qDebug() << this->currentThreadId() << "exit on err.";
                 //break;
             } else {
+                reciveStatus = true;
                 emit receive_data(msg);
             }
         } while (true);
@@ -122,12 +127,16 @@ class MainForm : public QWidget
 {
     Q_OBJECT
 
+    struct board_addr_t {
+        uint16_t boma;
+        uint16_t addr;
+    };
+
 public:
     explicit MainForm(QWidget *parent = nullptr);
     ~MainForm();
     ECanClass *m_can;
-    CanReadThread *m_thread;
-    void SendMesGetALLAddr(int proVersion);
+    CanReadThread *m_thread;    
 
 public slots:
     void deal_msg(const QString &msg);
@@ -139,9 +148,15 @@ private slots:
     void listMenuClick(const QPoint &pos);
     void btnClick();
     void RefreshAddrTimerOut(void);
-
+    void RefreshUITimerOut(void);
 
     void on_cbProtoVer_currentIndexChanged(int index);
+
+    void GetMCUID(int id,uint16_t &mcu_id);
+    void ClearAddrMap();
+
+    void on_pb_update_app_status_clicked();
+    void on_pb_update_boot_status_clicked();
 
 private:
     Ui::MainForm *ui;
@@ -149,13 +164,34 @@ private:
     QMap<int,bmuDebug*>bmuMap;
     QList<int>bmuIDList;
     QTimer timerForReadAddr;
+    QTimer timerForUI;
+
+    int proVersion;
 
     bool _canOpenIsOk;
+
+    QMap<int,BMU_STATUS_T*>app_auto_dic;
+    QMap<int,BMU_BOOT_T*>boot_auto_dic;
+
+    QMap<int,APP_AutoUPLoad_WM*>app_auto_dic_wm;       // 接收所有板卡主动上传的app报文
+    QMap<int,BOOT_AutoUPLoad_WM*>boot_auto_dic_wm;     // 接收所有板卡主动上传的boot报文
+    QMap<uint,board_addr_t*>addrDic;
+    //QMap<uint,board_addr_t*>addrDic_wm;
+
 
     void add_device(int deviceid);
     void remove_device(int device_id);
     void recvieCANData(can_message_t &msg);
     void RefreshDevList(void);
+    void SendMesGetALLAddr(int proVersion);
+
+    void UpDateBootStatusUI();
+    void UpDateBMUStatusUI();
+    void UpDateBootStatusUI_WM();
+    void UpDateBMUStatusUI_WM();
+
+
+    void uiChange();
 };
 
 #endif // MAINFORM_H

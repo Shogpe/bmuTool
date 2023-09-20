@@ -43,19 +43,7 @@
     <addaction name="actUpgrade"/>
     <addaction name="action_LogView"/>
    </widget>
-   <widget class="QMenu" name="menu">
-    <property name="title">
-     <string/>
-    </property>
-   </widget>
-   <widget class="QMenu" name="menu_2">
-    <property name="title">
-     <string>添加设备</string>
-    </property>
-   </widget>
    <addaction name="menuUpgrade"/>
-   <addaction name="menu"/>
-   <addaction name="menu_2"/>
   </widget>
   <action name="action">
    <property name="text">
