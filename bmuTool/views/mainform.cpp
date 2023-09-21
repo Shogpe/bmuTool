@@ -21,6 +21,8 @@ MainForm::MainForm(QWidget *parent) :
 {
     ui->setupUi(this);
 
+    bmutestList.clear();
+
     // 相关UI显示初始化
     ui->btnOpenListen->hide();
     ui->canAdapterComboBox->addItem("USBCAN-II");
@@ -949,11 +951,10 @@ void MainForm::ClearAddrMap()
     MainForm::addrDic.clear();
 }
 
-QList<bmuDebug*>bmutestList;
-
 void MainForm::on_pushButton_clicked()
 {
     bmutestList.append(new bmuDebug());
+    qDebug()<<"Add :"<<bmutestList.count();
 }
 
 
@@ -962,7 +963,11 @@ void MainForm::on_pushButton_2_clicked()
     bmuDebug*t;
     if(bmutestList.count()!=0){
         t = bmutestList.last();
-        t->deleteLater();
+        //t->deleteLater();
+        delete t;
+        t = nullptr;
+        bmutestList.removeLast();
     }
+    qDebug()<<"Dev :"<<bmutestList.count();
 }
 

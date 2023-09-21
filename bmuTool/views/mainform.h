@@ -182,6 +182,7 @@ private:
     QMap<uint,board_addr_t*>addrDic;
     //QMap<uint,board_addr_t*>addrDic_wm;
 
+    QList<bmuDebug*>bmutestList;
 
     void add_device(int deviceid);
     void remove_device(int device_id);
