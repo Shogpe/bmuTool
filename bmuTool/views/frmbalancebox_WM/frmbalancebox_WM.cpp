@@ -16,7 +16,10 @@ frmBalanceBox_WM::frmBalanceBox_WM(QWidget *parent) : QDialog(parent), ui(new Ui
     //    myHelper::moveFormToCenter(this);
 }
 
-frmBalanceBox_WM::~frmBalanceBox_WM() { delete ui; }
+frmBalanceBox_WM::~frmBalanceBox_WM() {
+    delete m_timer;
+    delete ui;
+}
 enum BALANCE_MODE {
     BALANCE_STOP = 0x0,
     BALANCE_FORCE = 0x55,

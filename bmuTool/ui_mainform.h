@@ -68,6 +68,8 @@ public:
     QWidget *widget_2;
     QPushButton *pb_update_boot_status;
     QTableWidget *tb_BootStatus;
+    QPushButton *pushButton;
+    QPushButton *pushButton_2;
     QLabel *statusBar;
 
     void setupUi(QWidget *MainForm)
@@ -355,6 +357,16 @@ public:
 
         verticalLayout_4->addWidget(splitter);
 
+        pushButton = new QPushButton(MainForm);
+        pushButton->setObjectName(QString::fromUtf8("pushButton"));
+
+        verticalLayout_4->addWidget(pushButton);
+
+        pushButton_2 = new QPushButton(MainForm);
+        pushButton_2->setObjectName(QString::fromUtf8("pushButton_2"));
+
+        verticalLayout_4->addWidget(pushButton_2);
+
         statusBar = new QLabel(MainForm);
         statusBar->setObjectName(QString::fromUtf8("statusBar"));
         statusBar->setMaximumSize(QSize(16777215, 20));
@@ -417,6 +429,8 @@ public:
         ___qtablewidgetitem6->setText(QCoreApplication::translate("MainForm", "\350\277\233\345\205\245Boot\350\256\241\346\225\260", nullptr));
         QTableWidgetItem *___qtablewidgetitem7 = tb_BootStatus->horizontalHeaderItem(2);
         ___qtablewidgetitem7->setText(QCoreApplication::translate("MainForm", "Boot\347\211\210\346\234\254", nullptr));
+        pushButton->setText(QCoreApplication::translate("MainForm", "+", nullptr));
+        pushButton_2->setText(QCoreApplication::translate("MainForm", "-", nullptr));
         statusBar->setText(QString());
     } // retranslateUi
 

@@ -949,3 +949,20 @@ void MainForm::ClearAddrMap()
     MainForm::addrDic.clear();
 }
 
+QList<bmuDebug*>bmutestList;
+
+void MainForm::on_pushButton_clicked()
+{
+    bmutestList.append(new bmuDebug());
+}
+
+
+void MainForm::on_pushButton_2_clicked()
+{
+    bmuDebug*t;
+    if(bmutestList.count()!=0){
+        t = bmutestList.last();
+        t->deleteLater();
+    }
+}
+
