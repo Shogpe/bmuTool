@@ -69,8 +69,9 @@ public:
     bool CANOpenIsoK = false;
     void Start(void);
     void Stop(void);
-    void SendCANAskData(void);
+    bool SendCANAskData(void);
     bool SendAskDataIsOk = false;
+    bool GetAutoSendState(void);
 
 private:
     // 主动均衡相关

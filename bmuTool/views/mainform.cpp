@@ -683,19 +683,45 @@ void MainForm::RefreshUITimerOut()
 
     QMap<int, bmuDebug*>::const_iterator bmuMapIter;
 
+    qDebug()<<"100ms";
     // 200ms
     if((Cnt % 2) == 0){
-        //qDebug()<<"200ms";
+
+        qDebug()<<"200ms";
+        // 200ms 刷新一次当前展示的板卡UI
+        // 200ms 轮询请求一个板卡的概述信息
+        // 每一次发送成功一个bmu请求数据,则退出for循环,若遇到不需要自动发送的bmu,则跳过,然后发送下一个需要自动发送的bmu
         for (bmuMapIter = bmuMap.constBegin(); bmuMapIter!=bmuMap.constEnd(); ) {
-            //qDebug()<<"id:"<<bmuMapIter.key()<<"last id:"<<bmuMap.lastKey();
-            if(loopFlag == bmuMapIter.value()->SendAskDataIsOk){
+            //qDebug()<<"id:"<<bmuMapIter.key()<<"last id:"<<bmuMap.lastKey();         
+            if(bmuMapIter.value()->SendAskDataIsOk == loopFlag){
                 bmuMapIter.value()->SendAskDataIsOk = !loopFlag;
-                bmuMapIter.value()->SendCANAskData();
-                break;
+
+                if(bmuMapIter.value()->GetAutoSendState()){
+                    bmuMapIter.value()->SendCANAskData();
+                    ++bmuMapIter;
+                    break;
+                }else{
+                    ++bmuMapIter;
+                    continue;
+                }
             }
             ++bmuMapIter;
-            if(bmuMapIter == bmuMap.constEnd()){
-                loopFlag = !loopFlag;
+        }
+
+        if(bmuMapIter == bmuMap.constEnd()){
+            loopFlag = !loopFlag;
+        }else{// 当退出for循环后，bmuMapIter不是end，则检索自bmuMapIter位置及后面位置是否有不需要自动发送的bmu,有则
+              // 直接退出while,上文的for循环会去执行这一个需要自动发送的bmu,若没有,则一直检索到最后一个元素，若到最后一
+              // 元素都没有需要自动发送的bmu,则取反loopFlag,若存在，则不取反loopFlag
+            while(bmuMapIter != bmuMap.constEnd()){
+                if(bmuMapIter.value()->GetAutoSendState()){
+                    break;
+                }else{
+                    bmuMapIter++;
+                    if(bmuMapIter == bmuMap.constEnd()){
+                        loopFlag = !loopFlag;
+                    }
+                }
             }
         }
     }

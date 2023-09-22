@@ -1153,11 +1153,11 @@ void bmuDebug::Stop()
 //    }
 }
 
-void bmuDebug::SendCANAskData()
+bool bmuDebug::SendCANAskData()
 {
     static int index = 0;
 
-    if (!ui->poll->isChecked()) return;
+    if (!ui->poll->isChecked()) return false;
 
     can_message_t msg;
 
@@ -1223,7 +1223,14 @@ void bmuDebug::SendCANAskData()
 
     uiUpdate();
     index++;
+    return true;
 }
+
+bool bmuDebug::GetAutoSendState()
+{
+    return ui->poll->isChecked();
+}
+
 
 // 解析报文函数
 bool bmuDebug::parseData(can_message_t& msg) {
