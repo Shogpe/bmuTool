@@ -12,6 +12,7 @@
 #include <QtCore/QVariant>
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QComboBox>
+#include <QtWidgets/QGridLayout>
 #include <QtWidgets/QGroupBox>
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QHeaderView>
@@ -30,7 +31,7 @@ QT_BEGIN_NAMESPACE
 class Ui_MainForm
 {
 public:
-    QVBoxLayout *verticalLayout_4;
+    QGridLayout *gridLayout;
     QSplitter *splitter;
     QWidget *verticalLayoutWidget;
     QVBoxLayout *verticalLayout;
@@ -68,19 +69,24 @@ public:
     QWidget *widget_2;
     QPushButton *pb_update_boot_status;
     QTableWidget *tb_BootStatus;
-    QPushButton *pushButton;
-    QPushButton *pushButton_2;
     QLabel *statusBar;
+    QLabel *statusBar_RxState;
 
     void setupUi(QWidget *MainForm)
     {
         if (MainForm->objectName().isEmpty())
             MainForm->setObjectName(QString::fromUtf8("MainForm"));
-        MainForm->resize(1004, 597);
-        verticalLayout_4 = new QVBoxLayout(MainForm);
-        verticalLayout_4->setObjectName(QString::fromUtf8("verticalLayout_4"));
+        MainForm->resize(1050, 605);
+        gridLayout = new QGridLayout(MainForm);
+        gridLayout->setObjectName(QString::fromUtf8("gridLayout"));
         splitter = new QSplitter(MainForm);
         splitter->setObjectName(QString::fromUtf8("splitter"));
+        QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+        sizePolicy.setHorizontalStretch(0);
+        sizePolicy.setVerticalStretch(0);
+        sizePolicy.setHeightForWidth(splitter->sizePolicy().hasHeightForWidth());
+        splitter->setSizePolicy(sizePolicy);
+        splitter->setLayoutDirection(Qt::LeftToRight);
         splitter->setOrientation(Qt::Horizontal);
         splitter->setChildrenCollapsible(false);
         verticalLayoutWidget = new QWidget(splitter);
@@ -91,11 +97,11 @@ public:
         verticalLayout->setContentsMargins(5, 5, 0, 5);
         btnHome = new QPushButton(verticalLayoutWidget);
         btnHome->setObjectName(QString::fromUtf8("btnHome"));
-        QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
-        sizePolicy.setHorizontalStretch(0);
-        sizePolicy.setVerticalStretch(0);
-        sizePolicy.setHeightForWidth(btnHome->sizePolicy().hasHeightForWidth());
-        btnHome->setSizePolicy(sizePolicy);
+        QSizePolicy sizePolicy1(QSizePolicy::Preferred, QSizePolicy::Fixed);
+        sizePolicy1.setHorizontalStretch(0);
+        sizePolicy1.setVerticalStretch(0);
+        sizePolicy1.setHeightForWidth(btnHome->sizePolicy().hasHeightForWidth());
+        btnHome->setSizePolicy(sizePolicy1);
         btnHome->setFocusPolicy(Qt::NoFocus);
         btnHome->setContextMenuPolicy(Qt::NoContextMenu);
         btnHome->setAutoDefault(false);
@@ -105,18 +111,18 @@ public:
 
         label = new QLabel(verticalLayoutWidget);
         label->setObjectName(QString::fromUtf8("label"));
-        sizePolicy.setHeightForWidth(label->sizePolicy().hasHeightForWidth());
-        label->setSizePolicy(sizePolicy);
+        sizePolicy1.setHeightForWidth(label->sizePolicy().hasHeightForWidth());
+        label->setSizePolicy(sizePolicy1);
 
         verticalLayout->addWidget(label);
 
         listView = new pageListView(verticalLayoutWidget);
         listView->setObjectName(QString::fromUtf8("listView"));
-        QSizePolicy sizePolicy1(QSizePolicy::Expanding, QSizePolicy::Expanding);
-        sizePolicy1.setHorizontalStretch(0);
-        sizePolicy1.setVerticalStretch(0);
-        sizePolicy1.setHeightForWidth(listView->sizePolicy().hasHeightForWidth());
-        listView->setSizePolicy(sizePolicy1);
+        QSizePolicy sizePolicy2(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        sizePolicy2.setHorizontalStretch(0);
+        sizePolicy2.setVerticalStretch(0);
+        sizePolicy2.setHeightForWidth(listView->sizePolicy().hasHeightForWidth());
+        listView->setSizePolicy(sizePolicy2);
         listView->setContextMenuPolicy(Qt::CustomContextMenu);
         listView->setFrameShape(QFrame::NoFrame);
         listView->setFrameShadow(QFrame::Plain);
@@ -132,8 +138,8 @@ public:
         horizontalLayout_3->setSizeConstraint(QLayout::SetDefaultConstraint);
         pb_RefreshDev = new QPushButton(verticalLayoutWidget);
         pb_RefreshDev->setObjectName(QString::fromUtf8("pb_RefreshDev"));
-        sizePolicy.setHeightForWidth(pb_RefreshDev->sizePolicy().hasHeightForWidth());
-        pb_RefreshDev->setSizePolicy(sizePolicy);
+        sizePolicy1.setHeightForWidth(pb_RefreshDev->sizePolicy().hasHeightForWidth());
+        pb_RefreshDev->setSizePolicy(sizePolicy1);
         pb_RefreshDev->setFocusPolicy(Qt::NoFocus);
         pb_RefreshDev->setContextMenuPolicy(Qt::NoContextMenu);
 
@@ -141,8 +147,8 @@ public:
 
         btnAddxxx = new QPushButton(verticalLayoutWidget);
         btnAddxxx->setObjectName(QString::fromUtf8("btnAddxxx"));
-        sizePolicy.setHeightForWidth(btnAddxxx->sizePolicy().hasHeightForWidth());
-        btnAddxxx->setSizePolicy(sizePolicy);
+        sizePolicy1.setHeightForWidth(btnAddxxx->sizePolicy().hasHeightForWidth());
+        btnAddxxx->setSizePolicy(sizePolicy1);
         btnAddxxx->setFocusPolicy(Qt::NoFocus);
         btnAddxxx->setContextMenuPolicy(Qt::NoContextMenu);
 
@@ -153,8 +159,8 @@ public:
 
         btnAdd = new QPushButton(verticalLayoutWidget);
         btnAdd->setObjectName(QString::fromUtf8("btnAdd"));
-        sizePolicy.setHeightForWidth(btnAdd->sizePolicy().hasHeightForWidth());
-        btnAdd->setSizePolicy(sizePolicy);
+        sizePolicy1.setHeightForWidth(btnAdd->sizePolicy().hasHeightForWidth());
+        btnAdd->setSizePolicy(sizePolicy1);
         btnAdd->setFocusPolicy(Qt::NoFocus);
         btnAdd->setContextMenuPolicy(Qt::NoContextMenu);
 
@@ -172,8 +178,8 @@ public:
         verticalLayout_2->setContentsMargins(5, 5, 5, 5);
         label_2 = new QLabel(home);
         label_2->setObjectName(QString::fromUtf8("label_2"));
-        sizePolicy.setHeightForWidth(label_2->sizePolicy().hasHeightForWidth());
-        label_2->setSizePolicy(sizePolicy);
+        sizePolicy1.setHeightForWidth(label_2->sizePolicy().hasHeightForWidth());
+        label_2->setSizePolicy(sizePolicy1);
 
         verticalLayout_2->addWidget(label_2);
 
@@ -186,11 +192,11 @@ public:
         canAdapterComboBox = new QComboBox(gSet);
         canAdapterComboBox->setObjectName(QString::fromUtf8("canAdapterComboBox"));
         canAdapterComboBox->setEnabled(false);
-        QSizePolicy sizePolicy2(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        sizePolicy2.setHorizontalStretch(0);
-        sizePolicy2.setVerticalStretch(0);
-        sizePolicy2.setHeightForWidth(canAdapterComboBox->sizePolicy().hasHeightForWidth());
-        canAdapterComboBox->setSizePolicy(sizePolicy2);
+        QSizePolicy sizePolicy3(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        sizePolicy3.setHorizontalStretch(0);
+        sizePolicy3.setVerticalStretch(0);
+        sizePolicy3.setHeightForWidth(canAdapterComboBox->sizePolicy().hasHeightForWidth());
+        canAdapterComboBox->setSizePolicy(sizePolicy3);
 
         horizontalLayout->addWidget(canAdapterComboBox);
 
@@ -232,15 +238,15 @@ public:
 
         btnOpenPoll = new QPushButton(gSet);
         btnOpenPoll->setObjectName(QString::fromUtf8("btnOpenPoll"));
-        sizePolicy2.setHeightForWidth(btnOpenPoll->sizePolicy().hasHeightForWidth());
-        btnOpenPoll->setSizePolicy(sizePolicy2);
+        sizePolicy3.setHeightForWidth(btnOpenPoll->sizePolicy().hasHeightForWidth());
+        btnOpenPoll->setSizePolicy(sizePolicy3);
 
         horizontalLayout->addWidget(btnOpenPoll);
 
         btnOpenListen = new QPushButton(gSet);
         btnOpenListen->setObjectName(QString::fromUtf8("btnOpenListen"));
-        sizePolicy2.setHeightForWidth(btnOpenListen->sizePolicy().hasHeightForWidth());
-        btnOpenListen->setSizePolicy(sizePolicy2);
+        sizePolicy3.setHeightForWidth(btnOpenListen->sizePolicy().hasHeightForWidth());
+        btnOpenListen->setSizePolicy(sizePolicy3);
 
         horizontalLayout->addWidget(btnOpenListen);
 
@@ -251,19 +257,19 @@ public:
         horizontalLayout_4->setObjectName(QString::fromUtf8("horizontalLayout_4"));
         groupBox_2 = new QGroupBox(gSet);
         groupBox_2->setObjectName(QString::fromUtf8("groupBox_2"));
-        QSizePolicy sizePolicy3(QSizePolicy::Expanding, QSizePolicy::Preferred);
-        sizePolicy3.setHorizontalStretch(0);
-        sizePolicy3.setVerticalStretch(0);
-        sizePolicy3.setHeightForWidth(groupBox_2->sizePolicy().hasHeightForWidth());
-        groupBox_2->setSizePolicy(sizePolicy3);
+        QSizePolicy sizePolicy4(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        sizePolicy4.setHorizontalStretch(0);
+        sizePolicy4.setVerticalStretch(0);
+        sizePolicy4.setHeightForWidth(groupBox_2->sizePolicy().hasHeightForWidth());
+        groupBox_2->setSizePolicy(sizePolicy4);
         groupBox_2->setMinimumSize(QSize(350, 0));
         groupBox_2->setMaximumSize(QSize(65535, 65535));
         verticalLayout_5 = new QVBoxLayout(groupBox_2);
         verticalLayout_5->setObjectName(QString::fromUtf8("verticalLayout_5"));
         widget = new QWidget(groupBox_2);
         widget->setObjectName(QString::fromUtf8("widget"));
-        sizePolicy1.setHeightForWidth(widget->sizePolicy().hasHeightForWidth());
-        widget->setSizePolicy(sizePolicy1);
+        sizePolicy2.setHeightForWidth(widget->sizePolicy().hasHeightForWidth());
+        widget->setSizePolicy(sizePolicy2);
         widget->setMinimumSize(QSize(0, 31));
         widget->setMaximumSize(QSize(16777215, 31));
         pb_update_app_status = new QPushButton(widget);
@@ -286,11 +292,8 @@ public:
         QTableWidgetItem *__qtablewidgetitem4 = new QTableWidgetItem();
         tb_BMUStatus->setHorizontalHeaderItem(4, __qtablewidgetitem4);
         tb_BMUStatus->setObjectName(QString::fromUtf8("tb_BMUStatus"));
-        QSizePolicy sizePolicy4(QSizePolicy::Preferred, QSizePolicy::Preferred);
-        sizePolicy4.setHorizontalStretch(0);
-        sizePolicy4.setVerticalStretch(0);
-        sizePolicy4.setHeightForWidth(tb_BMUStatus->sizePolicy().hasHeightForWidth());
-        tb_BMUStatus->setSizePolicy(sizePolicy4);
+        sizePolicy.setHeightForWidth(tb_BMUStatus->sizePolicy().hasHeightForWidth());
+        tb_BMUStatus->setSizePolicy(sizePolicy);
         tb_BMUStatus->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         tb_BMUStatus->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         tb_BMUStatus->horizontalHeader()->setVisible(true);
@@ -307,15 +310,15 @@ public:
 
         groupBox = new QGroupBox(gSet);
         groupBox->setObjectName(QString::fromUtf8("groupBox"));
-        sizePolicy4.setHeightForWidth(groupBox->sizePolicy().hasHeightForWidth());
-        groupBox->setSizePolicy(sizePolicy4);
+        sizePolicy.setHeightForWidth(groupBox->sizePolicy().hasHeightForWidth());
+        groupBox->setSizePolicy(sizePolicy);
         groupBox->setMinimumSize(QSize(310, 0));
         verticalLayout_6 = new QVBoxLayout(groupBox);
         verticalLayout_6->setObjectName(QString::fromUtf8("verticalLayout_6"));
         widget_2 = new QWidget(groupBox);
         widget_2->setObjectName(QString::fromUtf8("widget_2"));
-        sizePolicy1.setHeightForWidth(widget_2->sizePolicy().hasHeightForWidth());
-        widget_2->setSizePolicy(sizePolicy1);
+        sizePolicy2.setHeightForWidth(widget_2->sizePolicy().hasHeightForWidth());
+        widget_2->setSizePolicy(sizePolicy2);
         widget_2->setMinimumSize(QSize(0, 31));
         widget_2->setMaximumSize(QSize(16777215, 31));
         pb_update_boot_status = new QPushButton(widget_2);
@@ -334,8 +337,8 @@ public:
         QTableWidgetItem *__qtablewidgetitem7 = new QTableWidgetItem();
         tb_BootStatus->setHorizontalHeaderItem(2, __qtablewidgetitem7);
         tb_BootStatus->setObjectName(QString::fromUtf8("tb_BootStatus"));
-        sizePolicy4.setHeightForWidth(tb_BootStatus->sizePolicy().hasHeightForWidth());
-        tb_BootStatus->setSizePolicy(sizePolicy4);
+        sizePolicy.setHeightForWidth(tb_BootStatus->sizePolicy().hasHeightForWidth());
+        tb_BootStatus->setSizePolicy(sizePolicy);
         tb_BootStatus->horizontalHeader()->setVisible(true);
         tb_BootStatus->horizontalHeader()->setDefaultSectionSize(80);
         tb_BootStatus->horizontalHeader()->setStretchLastSection(true);
@@ -355,23 +358,24 @@ public:
         stackedWidget->addWidget(home);
         splitter->addWidget(stackedWidget);
 
-        verticalLayout_4->addWidget(splitter);
-
-        pushButton = new QPushButton(MainForm);
-        pushButton->setObjectName(QString::fromUtf8("pushButton"));
-
-        verticalLayout_4->addWidget(pushButton);
-
-        pushButton_2 = new QPushButton(MainForm);
-        pushButton_2->setObjectName(QString::fromUtf8("pushButton_2"));
-
-        verticalLayout_4->addWidget(pushButton_2);
+        gridLayout->addWidget(splitter, 0, 0, 1, 2);
 
         statusBar = new QLabel(MainForm);
         statusBar->setObjectName(QString::fromUtf8("statusBar"));
+        sizePolicy.setHeightForWidth(statusBar->sizePolicy().hasHeightForWidth());
+        statusBar->setSizePolicy(sizePolicy);
         statusBar->setMaximumSize(QSize(16777215, 20));
 
-        verticalLayout_4->addWidget(statusBar);
+        gridLayout->addWidget(statusBar, 1, 0, 1, 1);
+
+        statusBar_RxState = new QLabel(MainForm);
+        statusBar_RxState->setObjectName(QString::fromUtf8("statusBar_RxState"));
+        sizePolicy.setHeightForWidth(statusBar_RxState->sizePolicy().hasHeightForWidth());
+        statusBar_RxState->setSizePolicy(sizePolicy);
+        statusBar_RxState->setMaximumSize(QSize(16777215, 20));
+        statusBar_RxState->setAlignment(Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter);
+
+        gridLayout->addWidget(statusBar_RxState, 1, 1, 1, 1);
 
 
         retranslateUi(MainForm);
@@ -429,9 +433,8 @@ public:
         ___qtablewidgetitem6->setText(QCoreApplication::translate("MainForm", "\350\277\233\345\205\245Boot\350\256\241\346\225\260", nullptr));
         QTableWidgetItem *___qtablewidgetitem7 = tb_BootStatus->horizontalHeaderItem(2);
         ___qtablewidgetitem7->setText(QCoreApplication::translate("MainForm", "Boot\347\211\210\346\234\254", nullptr));
-        pushButton->setText(QCoreApplication::translate("MainForm", "+", nullptr));
-        pushButton_2->setText(QCoreApplication::translate("MainForm", "-", nullptr));
         statusBar->setText(QString());
+        statusBar_RxState->setText(QString());
     } // retranslateUi
 
 };

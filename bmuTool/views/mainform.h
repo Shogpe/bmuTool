@@ -50,7 +50,7 @@ public:
                 if (err_info.ErrCode == 0) continue;
                 //qDebug() << err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
                 reciveStatus = false;
-                qWarning() << tr("若此告警信息一直存在请重新进行CAN连接")<<err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
+                //qWarning() << tr("若此告警信息一直存在请重新进行CAN连接")<<err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
                 //qDebug() << this->currentThreadId() << "exit on err.";
                 //break;
             } else {
@@ -60,9 +60,9 @@ public:
         } while (true);
     }
     void stopImmediately() {     
-        QMutexLocker locker(&m_lock);
-        qDebug() << "stopImmediately";
+        QMutexLocker locker(&m_lock);        
         can->Uninitialize();
+        qDebug() << "stopImmediately";
         m_isCanRun = false;
     }
     void setCan(ECanClass *port) {
@@ -151,21 +151,21 @@ private slots:
     void RefreshUITimerOut(void);
 
     void on_cbProtoVer_currentIndexChanged(int index);
-
     void GetMCUID(int id,uint16_t &mcu_id);
     void ClearAddrMap();
 
     void on_pb_update_app_status_clicked();
     void on_pb_update_boot_status_clicked();
 
-    void on_pushButton_clicked();
-
-    void on_pushButton_2_clicked();
+//    void on_pushButton_clicked();
+//    void on_pushButton_2_clicked();
 
 private:
     Ui::MainForm *ui;
     frmSaveLog savelog;
+
     QMap<int,bmuDebug*>bmuMap;
+
     QList<int>bmuIDList;
     QTimer timerForReadAddr;
     QTimer timerForUI;
@@ -181,6 +181,7 @@ private:
     QMap<int,BOOT_AutoUPLoad_WM*>boot_auto_dic_wm;     // 接收所有板卡主动上传的boot报文
     QMap<uint,board_addr_t*>addrDic;
     //QMap<uint,board_addr_t*>addrDic_wm;
+
 
     QList<bmuDebug*>bmutestList;
 

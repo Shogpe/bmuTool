@@ -59,7 +59,7 @@ public:
     // 公共资源-由主界面调用或赋值
     void SetCurrentBoardID(QString id);
     void EnableAutoSend(bool arg);
-    bool ReciveCANData(int addr,can_message_t &msg);
+    bool ReciveCANData(int addr,can_message_t &msg,bool isPasMes);
     void ChangeUI(int index);
     void uiUpdate();
     ECanClass *m_can;
@@ -69,6 +69,8 @@ public:
     bool CANOpenIsoK = false;
     void Start(void);
     void Stop(void);
+    void SendCANAskData(void);
+    bool SendAskDataIsOk = false;
 
 private:
     // 主动均衡相关
@@ -126,8 +128,6 @@ private slots:
     void timerUpdate();
     void menuClicked();
     void pushButton_clicked();
-    // 2.0版本定时请求
-    void timer_bmu2_0();
     void ParseBarCode(uint16_t arg[],uint16_t len);
 
 public slots:

@@ -58,7 +58,7 @@ MainForm::MainForm(QWidget *parent) :
     ui->btnAdd->setIcon(QIcon(IconHelper::Instance()->getPixmap("black", fa::plus, 30, 32, 32)));
     ui->pb_RefreshDev->setToolTip(tr("广播获取ID帧，刷新设备列表"));
     ui->btnAddxxx->setToolTip(tr("Add the device whose AP is not CUBCHG100"));
-
+    ui->btnAddxxx->hide();
     m_can = new ECanClass();
     m_thread = new CanReadThread;
     m_thread->setCan(m_can);
@@ -74,7 +74,7 @@ MainForm::MainForm(QWidget *parent) :
     timerForReadAddr.setInterval(1000);
     connect(&timerForReadAddr,&QTimer::timeout,this,&MainForm::RefreshAddrTimerOut);
 
-    timerForUI.setInterval(500);
+    timerForUI.setInterval(100);
     connect(&timerForUI,&QTimer::timeout,this,&MainForm::RefreshUITimerOut);
 
     ui->cbProtoVer->setCurrentIndex(QSettings("config.ini", QSettings::IniFormat).value("bmu/protover", "0").toInt());
@@ -200,7 +200,7 @@ void MainForm::recvieCANData(can_message_t &msg)
                         app_auto_dic[addr]->bl_initFlag = false;
                     }else{
                         if(value_type == BMSP_VALUE_READ_ADDR_TRIGGER){
-                            if(!addrDic.keys().contains(addr)){
+                            if(!addrDic.contains(addr)){
                                 board_addr_t *temp = new board_addr_t;
                                 addrDic[addr] = temp;
                             }
@@ -212,9 +212,8 @@ void MainForm::recvieCANData(can_message_t &msg)
                         if(!bmuIDList.contains(addr)){
                             bmuIDList.append(addr);
                         }
-
                         goOn = true;
-                    }
+                    }                   
                 }
             }else if (CanPacket.id.ProtoNo == ATUP_PROTNO){
                 // 主动均衡版本BOOT主动上传报文
@@ -293,21 +292,15 @@ void MainForm::recvieCANData(can_message_t &msg)
                     }else{
                         goOn = true;
                     }
+
                 }
             }
         }
     }
 
-
-
-    if(!goOn)return;
-
-
-
-
     // 转发接收报文到子对象
     foreach (bmuDebug *var, bmuMap) {
-        if(var->ReciveCANData(addr,msg)){            
+        if(var->ReciveCANData(addr,msg,goOn)){
             break;
         }
     }
@@ -681,47 +674,82 @@ void MainForm::uiChange()
     }
 }
 
+
+
 void MainForm::RefreshUITimerOut()
 {
-    // 定时刷新捕捉到的对象触发标志
-    static uint8_t getCMD = 0;
-    foreach (bmuDebug*bmu, bmuMap) {
-        if(bmu->BmuInfor.GetALLAddrFlag){            
-            getCMD = 0x01;
-            bmu->BmuInfor.GetALLAddrFlag = false;
+    static int Cnt = 1;
+    static bool loopFlag = false;
+
+    QMap<int, bmuDebug*>::const_iterator bmuMapIter;
+
+    // 200ms
+    if((Cnt % 2) == 0){
+        //qDebug()<<"200ms";
+        for (bmuMapIter = bmuMap.constBegin(); bmuMapIter!=bmuMap.constEnd(); ) {
+            //qDebug()<<"id:"<<bmuMapIter.key()<<"last id:"<<bmuMap.lastKey();
+            if(loopFlag == bmuMapIter.value()->SendAskDataIsOk){
+                bmuMapIter.value()->SendAskDataIsOk = !loopFlag;
+                bmuMapIter.value()->SendCANAskData();
+                break;
+            }
+            ++bmuMapIter;
+            if(bmuMapIter == bmuMap.constEnd()){
+                loopFlag = !loopFlag;
+            }
+        }
+    }
+    // 500ms
+    if((Cnt % 5) == 0){
+        // 定时刷新捕捉到的对象触发标志
+        static uint8_t getCMD = 0;
+        foreach (bmuDebug*bmu, bmuMap) {
+            if(bmu->BmuInfor.GetALLAddrFlag){
+                getCMD = 0x01;
+                bmu->BmuInfor.GetALLAddrFlag = false;
+            }
+        }
+
+        QStringList res;
+        QMap<uint,board_addr_t*>::Iterator item;
+        for (item = addrDic.begin(); item != addrDic.end();item++)
+        {
+            res << tr("地址%1,拨码:%2").arg(item.value()->addr).arg(item.value()->boma);
+        }
+
+        switch (getCMD) {
+        case 0x01:
+            ui->statusBar->setText(res.join(";"));
+            break;
+        default:
+            ui->statusBar->setText("");
+            break;
+        }
+
+        // 定时刷新主动上传到的信息
+        if (this->proVersion == PRO_ACTIVE_AND_PASSIVE){
+            UpDateBootStatusUI();
+            UpDateBMUStatusUI();
+        }
+        else if (this->proVersion == PRO_WATER_AND_MERGE){
+            UpDateBootStatusUI_WM();
+            UpDateBMUStatusUI_WM();
+        }
+
+        if (m_thread->reciveStatus) {
+            ui->com->setStyleSheet(green_Style);
+            ui->statusBar_RxState->setText(tr(""));
+            ui->statusBar_RxState->setStyleSheet("color:green");
+        } else {
+            ui->com->setStyleSheet(red_Style);
+            ui->statusBar_RxState->setText(tr("接收失败"));
+            ui->statusBar_RxState->setStyleSheet("color:red");
         }
     }
 
-    QStringList res;
-    QMap<uint,board_addr_t*>::Iterator item;
-    for (item = addrDic.begin(); item != addrDic.end();item++)
-    {
-        res << tr("地址%1,拨码:%2").arg(item.value()->addr).arg(item.value()->boma);
-    }
-
-    switch (getCMD) {
-    case 0x01:
-        ui->statusBar->setText(res.join(";"));
-        break;
-    default:
-        ui->statusBar->setText("");
-        break;
-    }
-
-    // 定时刷新主动上传到的信息
-    if (this->proVersion == PRO_ACTIVE_AND_PASSIVE){
-        UpDateBootStatusUI();
-        UpDateBMUStatusUI();
-    }
-    else if (this->proVersion == PRO_WATER_AND_MERGE){
-        UpDateBootStatusUI_WM();
-        UpDateBMUStatusUI_WM();
-    }
-
-    if (m_thread->reciveStatus) {
-        ui->com->setStyleSheet(green_Style);
-    } else {
-        ui->com->setStyleSheet(red_Style);
+    Cnt++;// 当Cnt等于2和5的最小公倍数+1时，需要将Cnt置1
+    if(Cnt == 11){
+        Cnt = 1;
     }
 }
 
@@ -874,7 +902,10 @@ void MainForm::add_device(int addr) {
     if (!page) return;
 
     int index = ui->stackedWidget->addWidget((QWidget*)page);
+
     bmuMap[addr] = page;
+
+    qDebug()<<"page add sucess";
     //QString device_name = QString("bmu_")+QString("%1").arg(addr, 3, 10, QChar('0'));
 
     ui->listView->add_device(addr);
@@ -951,23 +982,23 @@ void MainForm::ClearAddrMap()
     MainForm::addrDic.clear();
 }
 
-void MainForm::on_pushButton_clicked()
-{
-    bmutestList.append(new bmuDebug());
-    qDebug()<<"Add :"<<bmutestList.count();
-}
+//void MainForm::on_pushButton_clicked()
+//{
+//    bmutestList.append(new bmuDebug());
+//    qDebug()<<"Add :"<<bmutestList.count();
+//}
 
 
-void MainForm::on_pushButton_2_clicked()
-{
-    bmuDebug*t;
-    if(bmutestList.count()!=0){
-        t = bmutestList.last();
-        //t->deleteLater();
-        delete t;
-        t = nullptr;
-        bmutestList.removeLast();
-    }
-    qDebug()<<"Dev :"<<bmutestList.count();
-}
+//void MainForm::on_pushButton_2_clicked()
+//{
+//    bmuDebug*t;
+//    if(bmutestList.count()!=0){
+//        t = bmutestList.last();
+//        //t->deleteLater();
+//        delete t;
+//        t = nullptr;
+//        bmutestList.removeLast();
+//    }
+//    qDebug()<<"Dev :"<<bmutestList.count();
+//}
 
