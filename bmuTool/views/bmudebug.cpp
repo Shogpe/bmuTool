@@ -1750,6 +1750,7 @@ void bmuDebug::menuClicked() {
                 }else{
                     fanStatus.status = 0x55;
                     fanStatus.pwmValue = (uint8_t)temp;
+                    SendCANAskData();
                 }
             }
         }
@@ -1763,10 +1764,12 @@ void bmuDebug::menuClicked() {
             }
         }else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE){
             fanStatus.status = 0x44;
+            SendCANAskData();
         }
     }else if (act->objectName() == "fan_noAction") {
         if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE){
             fanStatus.status = 0x00;
+            SendCANAskData();
         }
     }else if (act->objectName() == "BalanceAuto") {
         uint16_t value[4] = {0, 0, 0, 0};
@@ -2082,6 +2085,7 @@ void bmuDebug::menuClicked() {
             memset(m_bmu_data_WM.u8_BMU_BarCode,0,sizeof(m_bmu_data_WM.u8_BMU_BarCode));
             bmu_REQ_flag.barCodeFlag = true;
             statusBarMulChl = ch_BarCode;
+            SendCANAskData();
         }
     }
     else if(act->objectName() == "write_BarCode")
@@ -2152,10 +2156,10 @@ void bmuDebug::pushButton_clicked() {
         }
         else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
         {
-
             memset(m_bmu_data_WM.u8_BMUVerInfor,0,sizeof(m_bmu_data_WM.u8_BMUVerInfor));
             statusBarMulChl = ch_BMUVersion;
             bmu_REQ_flag.bmuVersionFlag = true;
+            SendCANAskData();
         }
     }
     else if (btn->objectName() == "clearBalErr")
@@ -2277,6 +2281,7 @@ void bmuDebug::pushButton_clicked() {
             memset(m_bmu_data_WM.u8_BMU_BOOTVer,0,sizeof(m_bmu_data_WM.u8_BMU_BOOTVer));
             bmu_REQ_flag.bmuBootVersionFlag = true;
             statusBarMulChl = ch_BootVersion;
+            SendCANAskData();
         }
     }
     else if(btn->objectName() == "pb_localIDSet")
