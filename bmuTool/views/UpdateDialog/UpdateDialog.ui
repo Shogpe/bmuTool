@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>579</width>
+    <width>669</width>
     <height>180</height>
    </rect>
   </property>
@@ -37,6 +37,12 @@
         </item>
         <item>
          <widget class="QLineEdit" name="transmitPath">
+          <property name="minimumSize">
+           <size>
+            <width>100</width>
+            <height>0</height>
+           </size>
+          </property>
           <property name="readOnly">
            <bool>true</bool>
           </property>
@@ -46,6 +52,18 @@
          <widget class="QPushButton" name="transmitBrowse">
           <property name="enabled">
            <bool>true</bool>
+          </property>
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>90</width>
+            <height>0</height>
+           </size>
           </property>
           <property name="text">
            <string>选择升级文件...</string>
@@ -71,13 +89,26 @@
         </item>
         <item>
          <widget class="QLineEdit" name="le_DstAddr">
+          <property name="maximumSize">
+           <size>
+            <width>40</width>
+            <height>16777215</height>
+           </size>
+          </property>
           <property name="maxLength">
            <number>2</number>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QComboBox" name="cb_UpTypte"/>
+         <widget class="QComboBox" name="cb_UpTypte">
+          <property name="minimumSize">
+           <size>
+            <width>80</width>
+            <height>0</height>
+           </size>
+          </property>
+         </widget>
         </item>
         <item>
          <widget class="QLabel" name="com">
