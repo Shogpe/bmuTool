@@ -113,6 +113,15 @@ class pageListView : public ListView {
         m_model.appendRow(newItem);
     }
 
+    void insert_device(int row,int device_ip) {
+        QStandardItem *newItem = new QStandardItem();
+        newItem->setEditable(false);
+        newItem->setData(device_ip, Qt::DisplayRole);
+        newItem->setTextAlignment(Qt::AlignCenter);
+        newItem->setToolTip(tr("Double-click to switch the device, right-click to delete the device"));
+        m_model.insertRow(row,newItem);
+    }
+
    private:
     void initUi() {
         setModel(&m_model);

@@ -72,6 +72,8 @@ public:
     bool SendCANAskData(void);
     bool SendAskDataIsOk = false;
     bool GetAutoSendState(void);
+    int  GetBmuID(void);
+
 
 private:
     // 主动均衡相关
@@ -114,9 +116,9 @@ private:
     status_bar_chl_em statusBarMulChl;   // 状态栏复用通道
     fan_status fanStatus;                // 风扇控制相关信息
     bmuInfor_request_flag_t bmu_REQ_flag;// bmu请求相关信息使能标志
-
-    bool PTPFlag;                  // 广播报文标志
     int  currentBMUID;
+    bool PTPFlag;                  // 广播报文标志
+
 
     void uiChange();
     bool WriteCANMes(can_message_t& msg);

@@ -39,9 +39,8 @@ MainForm::MainForm(QWidget *parent) :
     // 加载一些本地保存的参数
     ui->CANBaudrate->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/baudrate", "125K").toString());
 
-
     connect(ui->listView, &pageListView::signalDoubleClicked, this,
-            [this](QModelIndex iIndex) { ui->stackedWidget->setCurrentIndex(iIndex.row()+1); });   
+            [this](QModelIndex iIndex) { ui->stackedWidget->setCurrentIndex(iIndex.row()+1); });
     connect(ui->listView, &pageListView::customContextMenuRequested, this, &MainForm::listMenuClick);
     connect(ui->stackedWidget, &QStackedWidget::widgetRemoved, ui->listView, &pageListView::remove_device);
     connect(ui->stackedWidget, &QStackedWidget::currentChanged, ui->listView, &pageListView::change_device);
@@ -342,6 +341,7 @@ void MainForm::RefreshAddrTimerOut()
     }else{
 
         // 删除超过10s都没有通信的设备
+        std::sort(bmuIDList.begin(), bmuIDList.end());//从小到大
         QMap<int, bmuDebug*>::const_iterator iter = bmuMap.constBegin();
         while (iter != bmuMap.constEnd()) {
             if(bmuIDList.contains(iter.key())){
@@ -349,7 +349,8 @@ void MainForm::RefreshAddrTimerOut()
             }else{
                 // 删除
                 if (iter.key() >= 0 && iter.key() <= 31) {
-                    remove_device(iter.value()->FormIndexInListView);
+
+                    remove_device(bmuMap.keys().indexOf(iter.key()));
                 }
             }
             ++iter;
@@ -367,7 +368,7 @@ void MainForm::UpDateBootStatusUI()
     int currentRow = 0;
     static int clearCnt = 0;
 
-    foreach (BMU_BOOT_T* var, boot_auto_dic.values())
+    foreach (BMU_BOOT_T* var, boot_auto_dic)
     {
         if(var->bl_initFlag == false)
         {
@@ -431,7 +432,7 @@ void MainForm::UpDateBMUStatusUI()
     int currentRow = 0;
     static int clearCnt = 0;
 
-    foreach (BMU_STATUS_T* var, app_auto_dic.values())
+    foreach (BMU_STATUS_T* var, app_auto_dic)
     {
         if(var->bl_initFlag == false)
         {
@@ -619,7 +620,7 @@ void MainForm::on_pb_update_app_status_clicked()
 {
     if (this->proVersion == PRO_ACTIVE_AND_PASSIVE)
     {
-        foreach (BMU_STATUS_T* var, app_auto_dic.values())
+        foreach (BMU_STATUS_T* var, app_auto_dic)
         {
             var->bl_initFlag = true;
         }
@@ -683,11 +684,11 @@ void MainForm::RefreshUITimerOut()
 
     QMap<int, bmuDebug*>::const_iterator bmuMapIter;
 
-    qDebug()<<"100ms";
+    // qDebug()<<"100ms";
     // 200ms
     if((Cnt % 2) == 0){
 
-        qDebug()<<"200ms";
+        // qDebug()<<"200ms";
         // 200ms 刷新一次当前展示的板卡UI
         // 200ms 轮询请求一个板卡的概述信息
         // 每一次发送成功一个bmu请求数据,则退出for循环,若遇到不需要自动发送的bmu,则跳过,然后发送下一个需要自动发送的bmu
@@ -911,7 +912,7 @@ void MainForm::add_device(int addr) {
 
     if ((addr < 0) || (addr > 31)) return;
 
-    if (bmuMap.keys().contains(addr)) {
+    if (bmuMap.contains(addr)) {
         myHelper::ShowMessageBoxError(tr("Device already exists."));
         return;
     }    
@@ -927,19 +928,17 @@ void MainForm::add_device(int addr) {
 
     if (!page) return;
 
-    int index = ui->stackedWidget->addWidget((QWidget*)page);
-
+    int index;
     bmuMap[addr] = page;
+    index = bmuMap.keys().indexOf(addr);
+    ui->stackedWidget->insertWidget(index+1,(QWidget*)page);
 
-    qDebug()<<"page add sucess";
-    //QString device_name = QString("bmu_")+QString("%1").arg(addr, 3, 10, QChar('0'));
+    ui->listView->insert_device(index,addr);
 
-    ui->listView->add_device(addr);
-
-    ui->stackedWidget->setCurrentIndex(index);
+    ui->stackedWidget->setCurrentIndex(index+1);
 
     page->Start();
-    page->FormIndexInListView = index-1;
+
 }
 
 
@@ -952,28 +951,11 @@ void MainForm::remove_device(int page_id) {
     auto page = ui->stackedWidget->widget(page_id + 1);
 
     if (page) {
-        // 移除bmumap中的成员
-        QMap<int, bmuDebug*>::const_iterator iter;
-        for(iter = bmuMap.constBegin();iter != bmuMap.constEnd();iter++){
-            if(iter.value()->FormIndexInListView == page_id){         
-                break;
-            }
-        }
-        if(iter != NULL){
 
-            bmuMap.remove(iter.key());
-
-
-            //根据listview删除成员后，其他成员索引变化规则刷新bmumap中剩余成员的索引
-            foreach (bmuDebug*var, bmuMap) {
-                if(var->FormIndexInListView>=page_id){
-                    var->FormIndexInListView -=1 ;
-                }
-            }
+            bmuMap.remove(bmuMap.keys()[page_id]);
 
             ui->stackedWidget->removeWidget(page);
-            page->deleteLater();
-        }
+            page->deleteLater();        
     }
 }
 

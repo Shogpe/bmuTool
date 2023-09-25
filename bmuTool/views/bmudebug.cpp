@@ -156,6 +156,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
 
     m_timer->setInterval(100);
     connect(m_timer, &QTimer::timeout, this, &bmuDebug::timerUpdate);
+    m_timer->start();
     ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui->BalSet, static_cast<void (QLineEdit::*)(const QPoint& pos)>(&QDoubleSpinBox::customContextMenuRequested), this,
             [=](const QPoint& pos) {  // Handle global position
@@ -542,7 +543,7 @@ bool bmuDebug::WriteCANMes(can_message_t &msg)
     }
 }
 void bmuDebug::timerUpdate() {
-
+    uiUpdate();
 }
 void bmuDebug::doCommand(uint16_t value[4], int ptp) {
     can_message_t msg;
@@ -1220,8 +1221,6 @@ bool bmuDebug::SendCANAskData()
         msg.data[7] = 0x0F;                      // 均衡统计信息帧命令
         WriteCANMes(msg);
     }
-
-    uiUpdate();
     SynthesizeCmdIndex++;
     return true;
 }
@@ -1229,6 +1228,11 @@ bool bmuDebug::SendCANAskData()
 bool bmuDebug::GetAutoSendState()
 {
     return ui->poll->isChecked();
+}
+
+int bmuDebug::GetBmuID()
+{
+    return currentBMUID;
 }
 
 
