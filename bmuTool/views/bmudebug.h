@@ -85,6 +85,7 @@ private:
     SingleBmuModel *bmuModel;
     void writeBarCode(QString v);
     bool sendReadForByteCMD(uint8_t addr,uint16_t ValueType,bool ptp = 0x1);
+    int SynthesizeCmdIndex = 0 ;
 
 private:
     // 并充与液冷相关

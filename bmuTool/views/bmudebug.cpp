@@ -1155,7 +1155,6 @@ void bmuDebug::Stop()
 
 bool bmuDebug::SendCANAskData()
 {
-    static int index = 0;
 
     if (!ui->poll->isChecked()) return false;
 
@@ -1167,7 +1166,7 @@ bool bmuDebug::SendCANAskData()
         msg.RTR = 0;
         msg.IDE = 1;
         memset(msg.data, 0, msg.dlc);
-        switch (index) {
+        switch (SynthesizeCmdIndex) {
             case 0: {
                 uint16_t Iset = qRound(ui->dISet->value() * 10);
                 msg.data[2] = Iset >> 8;
@@ -1185,7 +1184,8 @@ bool bmuDebug::SendCANAskData()
                 msg.data[1] = 0x04;
                 break;
         }
-        index = index % 3;
+        SynthesizeCmdIndex = SynthesizeCmdIndex % 3;
+        qDebug()<<"index:"<<SynthesizeCmdIndex;
 
         WriteCANMes(msg);
 
@@ -1222,7 +1222,7 @@ bool bmuDebug::SendCANAskData()
     }
 
     uiUpdate();
-    index++;
+    SynthesizeCmdIndex++;
     return true;
 }
 
