@@ -13,7 +13,6 @@
 frmBalanceBox_WM::frmBalanceBox_WM(QWidget *parent) : QDialog(parent), ui(new Ui::frmBalanceBox_WM) {
     ui->setupUi(this);
     this->initStyle();
-    //    myHelper::moveFormToCenter(this);
 }
 
 frmBalanceBox_WM::~frmBalanceBox_WM() {
@@ -89,7 +88,7 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gManual_Loop->hide();
                 break;
         }
-        //this->adjustSize();
+        this->adjustSize();
 //       ui->horizontalLayout->setSizeConstraint(QLayout::SetFixedSize);
     });
 }
@@ -167,8 +166,8 @@ void frmBalanceBox_WM::open()
         }
 
     }
-    QDialog::open();
     this->layout()->setSizeConstraint(QLayout::SetFixedSize);
+    QDialog::open();
 }
 void frmBalanceBox_WM::loadValue() {
     QSettings *settings = new QSettings("config.ini", QSettings::IniFormat);

@@ -121,7 +121,7 @@ void frmBalanceBox::loadValue() {
 
     ui->targetU->setValue(settings->value("balance/Ucell", "3.3").toDouble());
 
-    ui->le_loopInterval->setText(settings->value("balance/BMU_loop_Interval","100").toString());
+    ui->le_loopInterval->setText(settings->value("balance/BMU_loop_Interval","4").toString());
     ui->cbDirection_loop->setCurrentIndex(settings->value("balance/BMU_loop_Charge","1").toInt());
     ui->cb_curLoop->setValue(settings->value("balance/BMU_loop_ISet","2").toInt());
     ui->cbtime_loop->setValue(settings->value("balance/BMU_loop_time","2000").toInt());
@@ -154,7 +154,7 @@ void frmBalanceBox::on_btnManually_clicked() {
     emit valueChange(Value);
 }
 bool frmBalanceBox::setMode(uint8_t mode) {
-    ui->cbMode->blockSignals(true);
+    //ui->cbMode->blockSignals(true);
     curMode = mode;
     switch (curMode) {
         case BALANCE_FORCE:
@@ -174,7 +174,7 @@ bool frmBalanceBox::setMode(uint8_t mode) {
             ui->cbMode->setCurrentIndex(0);
             break;
     }
-    ui->cbMode->blockSignals(false);
+    //ui->cbMode->blockSignals(false);
     return true;
 }
 void frmBalanceBox::on_btnForce_clicked() {
@@ -308,7 +308,7 @@ void frmBalanceBox::on_btnManually_loop_clicked()
         return;
     }   
 
-    time_interval = ui->le_loopInterval->text().toInt(&ok,10);
+    time_interval = ui->le_loopInterval->text().toInt(&ok,10)*1000;
     if(ok)
     {
         m_timer->setInterval(time_interval);

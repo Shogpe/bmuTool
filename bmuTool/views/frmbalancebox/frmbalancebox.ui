@@ -567,6 +567,9 @@
          </property>
          <item>
           <layout class="QHBoxLayout" name="horizontalLayout_4">
+           <property name="spacing">
+            <number>10</number>
+           </property>
            <item>
             <widget class="QLabel" name="label_19">
              <property name="text">
@@ -582,6 +585,9 @@
                <verstretch>0</verstretch>
               </sizepolicy>
              </property>
+             <property name="toolTip">
+              <string>所有勾选的通道均衡完成为1个周期</string>
+             </property>
              <property name="value">
               <number>1</number>
              </property>
@@ -590,14 +596,17 @@
            <item>
             <widget class="QLabel" name="label_18">
              <property name="text">
-              <string>轮询间隔(ms)</string>
+              <string>通道切换间隔(s)</string>
              </property>
             </widget>
            </item>
            <item>
             <widget class="QLineEdit" name="le_loopInterval">
+             <property name="toolTip">
+              <string>通道切换的时间应该大于均衡时间</string>
+             </property>
              <property name="text">
-              <string>100</string>
+              <string>4</string>
              </property>
             </widget>
            </item>
@@ -803,6 +812,9 @@
           <layout class="QHBoxLayout" name="horizontalLayout_10">
            <item>
             <widget class="QPushButton" name="btnManually_AlternateLoop">
+             <property name="toolTip">
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;举例假设: 轮询次数2，通道切换时间3s, 勾选通道1，2, 充放电初始状态：充电&lt;/p&gt;&lt;p&gt;执行结果：&lt;/p&gt;&lt;p&gt;交替轮询开始-&amp;gt;&lt;/p&gt;&lt;p&gt;通道1 充电 -&amp;gt;3s -&amp;gt;通道1 放电 -&amp;gt;3s -&amp;gt;通道2 充电 -&amp;gt;3s -&amp;gt;通道2 放电 -&amp;gt;3s -&amp;gt; （第一次轮询结束）&lt;/p&gt;&lt;p&gt;通道1 充电 -&amp;gt;3s -&amp;gt;通道1 放电 -&amp;gt;3s -&amp;gt;通道2 充电 -&amp;gt;3s -&amp;gt;通道2 放电 -&amp;gt;3s -&amp;gt; （第二次轮询结束）&lt;/p&gt;&lt;p&gt;-&amp;gt;交替轮询结束&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             </property>
              <property name="text">
               <string>交替均衡</string>
              </property>
@@ -810,6 +822,9 @@
            </item>
            <item>
             <widget class="QPushButton" name="btnManually_loop">
+             <property name="toolTip">
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;举例假设: 轮询次数2，通道切换时间3s, 勾选通道1，2, 充放电初始状态：充电&lt;/p&gt;&lt;p&gt;执行结果：&lt;/p&gt;&lt;p&gt;轮询开始-&amp;gt;&lt;/p&gt;&lt;p&gt;通道1 充电 -&amp;gt;3s -&amp;gt;通道2 充电 -&amp;gt;3s -&amp;gt; （第一次轮询结束）&lt;/p&gt;&lt;p&gt;通道1 充电 -&amp;gt;3s -&amp;gt;通道2 充电 -&amp;gt;3s -&amp;gt; （第二次轮询结束）&lt;/p&gt;&lt;p&gt;-&amp;gt;轮询结束&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             </property>
              <property name="text">
               <string>轮询均衡</string>
              </property>
