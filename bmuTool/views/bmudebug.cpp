@@ -1083,7 +1083,7 @@ void bmuDebug::uiUpdate() {
         if((pBmuData->A_BlcInfo_1.u16_Alarm))
         {
             qInfo()<< tr("均衡告警信息")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,4,16,QChar('0'));
-            pBmuData->A_BlcInfo_1.u16_Alarm = 0;
+
             ui->BalStatus->setStyleSheet("color:red");
         }
         else
