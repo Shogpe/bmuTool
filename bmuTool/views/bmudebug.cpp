@@ -1382,7 +1382,8 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[0]);          // 状态信息
             pBmuData->u16_Alarm = pu8ToU16(&CanPacket.u8Data[2]);           // 告警信息
             pBmuData->d_PCBT1 = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;// PCB均衡温度1，单位℃
-            pBmuData->d_PCBT2 = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;// PCB均衡温度2，单位℃
+            pBmuData->d_PCBT2 = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;// PCB均衡温度2，单位℃            
+            pBmuData->A_BlcInfo_1.u16_Alarm = pBmuData->u16_Status&0xFF00;  //均衡告警信息
             break;
         case 0x02:  // 单体概要信息
             pBmuData->u8_UMaxId = CanPacket.u8Data[0];                   //最高单体编号
@@ -1412,7 +1413,6 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             pBmuData->A_BlcInfo_1.d_Vol       = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;     //均衡电压V
             pBmuData->A_BlcInfo_1.u8_DisChlN  = CanPacket.u8Data[4];                         //放电通道数
             pBmuData->A_BlcInfo_1.u8_ChgChlN  = CanPacket.u8Data[5];                         //充电通道数
-            pBmuData->A_BlcInfo_1.u16_Alarm   = pu8ToU16(&CanPacket.u8Data[6]);              //均衡告警信息
             break;
         case 0x09:  // 主动均衡概要信息2
            pBmuData->u64_ChlLockStatus = pu8ToU64(&CanPacket.u8Data[0]);                     //通道56-1故障/闭锁状态
