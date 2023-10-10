@@ -43,6 +43,8 @@ private slots:
 
     void on_btnManually_AlternateLoop_clicked();
 
+    void on_cb_loop_AllSelect_stateChanged(int arg1);
+
 signals:
     void valueChange(QByteArray b);
 

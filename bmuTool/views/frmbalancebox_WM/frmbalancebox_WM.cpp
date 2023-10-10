@@ -38,6 +38,12 @@ void frmBalanceBox_WM::initStyle() {
     //    connect(ui->btnMenu_Close, SIGNAL(clicked()), this, SLOT(close()));
     //    connect(ui->btnManually, SIGNAL(clicked()), this, SLOT(close()));
     //    connect(ui->btnForce, SIGNAL(clicked()), this, SLOT(close()));
+
+    connect(ui->cb_auto_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
+    connect(ui->cb_loop_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
+    connect(ui->cb_manual_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
+
+
     ui->cbMode->addItem(tr("停止均衡"), BALANCE_STOP);
     ui->cbMode->addItem(tr("强制均衡"), BALANCE_FORCE);
     ui->cbMode->addItem(tr("自动均衡"), BALANCE_AUTO);
@@ -117,6 +123,13 @@ void frmBalanceBox_WM::open()
     {
         // 液冷手动均衡UI处理
         ui->splitter_2->hide();
+
+//        for (int i = 0; i < ui->horizontalLayout_12->count(); ++i)
+//        {
+//            QWidget* w = ui->horizontalLayout_12->itemAt(i)->widget();
+//            if (w != NULL)
+//                w->hide();
+//        }
         ui->label->show();
         ui->CellID->show();
 
@@ -143,6 +156,12 @@ void frmBalanceBox_WM::open()
     {
         // 并充手动均衡UI处理
         ui->splitter_2->show();
+//        for (int i = 0; i < ui->horizontalLayout_12->count(); ++i)
+//        {
+//            QWidget* w = ui->horizontalLayout_12->itemAt(i)->widget();
+//            if (w != NULL)
+//                w->show();
+//        }
         ui->label->hide();
         ui->CellID->hide();
 
@@ -507,5 +526,43 @@ void frmBalanceBox_WM::on_btnManually_AlternateLoop_clicked()
 {
     btn_AlternateLoop_clickFlag = true;
     emit ui->btnManually_loop->click();
+}
+
+void frmBalanceBox_WM::cb_AllCheckStateChange()
+{
+    QCheckBox *cbox = (QCheckBox*)sender();
+    bool check_flag = false;
+    QList<QCheckBox*> cblist;
+
+    if(cbox->objectName() == "cb_manual_AllSelect"){
+        cblist = ui->gb_Manual_Channel->findChildren<QCheckBox *>();
+    }else if(cbox->objectName() == "cb_auto_AllSelect"){
+        cblist = ui->gb_Auto_ChannelSelect_M->findChildren<QCheckBox *>();
+    }else if(cbox->objectName() == "cb_loop_AllSelect"){
+        cblist = ui->groupBox_loopChl->findChildren<QCheckBox *>();
+    }else{
+        return;
+    }
+
+    if(cbox->checkState() == Qt::Checked){
+        check_flag = true;
+    }else{
+        check_flag = false;
+    }
+
+    if(!cblist.empty()){
+        foreach (QCheckBox *item, cblist){
+            if(check_flag){
+                if(item->checkState() == Qt::Unchecked){
+                    item->setCheckState(Qt::Checked);
+                }
+            }else{
+                if(item->checkState() == Qt::Checked){
+                    item->setCheckState(Qt::Unchecked);
+                }
+            }
+        }
+    }
+
 }
 

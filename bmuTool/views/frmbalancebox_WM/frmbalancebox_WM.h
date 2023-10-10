@@ -49,6 +49,7 @@ private slots:
     void timerUpdate();
 
     void on_btnManually_AlternateLoop_clicked();
+    void cb_AllCheckStateChange();
 
 signals:
     void valueChange(QByteArray b);

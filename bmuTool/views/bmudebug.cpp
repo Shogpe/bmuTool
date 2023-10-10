@@ -235,6 +235,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     }
     connect(ui->resetCal, &QPushButton::released, this, &bmuDebug::pushButton_clicked);
     ui->resetPar->setContextMenuPolicy(Qt::CustomContextMenu);
+
     QMenu* resetParMenu = new QMenu(this);
     resetParMenu->addAction(tr("重置配置参数"), this, &bmuDebug::menuClicked);
     resetParMenu->actions().constLast()->setObjectName("resetCfgPar");
@@ -489,6 +490,7 @@ void bmuDebug::uiChange() {
         //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
         ui->gInfo->setTitle(tr("均衡信息"));
         ui->info->setText(tr("↓右键修改模式"));
+        ui->ld_BalanceBusState->hide();
 
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
@@ -496,7 +498,8 @@ void bmuDebug::uiChange() {
 
         QList<QWidget*> hideList;
         hideList << ui->setBalanceMode<< ui->dSetBanlanceU << ui->dSetBanlanceUdiff
-                 << ui->dSetBanlanceT << ui->setBalance << ui->setAddr<<ui->PCBBalT1<<ui->PCBBalT2;
+                 << ui->dSetBanlanceT << ui->setBalance << ui->setAddr<<ui->PCBBalT1<<ui->PCBBalT2
+                 << ui->pb_StartPBalance_merge << ui->pb_StartPBalance_water;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -515,12 +518,15 @@ void bmuDebug::uiChange() {
         ui->info->setText(tr("↓右键修改模式"));
         ui->errStatus->setStyleSheet("QLabel { color : red; }");
         //ui->info->setText("");
+        ui->ld_BalanceBusState->show();
+
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->setNTcell << ui->setNUcell<<ui->pb_localIDSet;
+        hideList << ui->setNTcell << ui->setNUcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
+                 << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -1060,6 +1066,8 @@ void bmuDebug::uiUpdate() {
         ui->SleepStatus->setText(QString("%1,%2").arg(GET_BIT(pBmuData->u16_Status, 0) ? tr("寻址中") : tr("寻址完成"), GET_BIT(pBmuData->u16_Status, 1) ? tr("地址锁定") : tr("地址未锁")));
         ui->FanStatus->setText(
             tr("风机:%1,干接点:%2").arg((pBmuData->u16_Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->u16_Status & 0b100) > 0 ? tr("开路") : tr("闭合")));
+
+        ui->ld_BalanceBusState->setText(tr("均衡总线状态: %1").arg(GET_BIT(pBmuData->u16_Status, 4) ? tr("关闭") : tr("打开")));
 
         ui->BalSet->setText(GetBalanceValue(pBmuData->A_BlcInfo_1.u8_Mode, pBmuData->A_BlcInfo_1.d_TotalCur*10));
         ui->BalNchg->setText(tr("充电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_ChgChlN));
@@ -2299,6 +2307,36 @@ void bmuDebug::pushButton_clicked() {
     {
         localIDSetForm.setWindowTitle(tr("本机地址设定"));
         localIDSetForm.show();
+    }
+    else if(btn->objectName() == "pb_StartPBalance")
+    {
+        int mode = this->m_bmu_data.BalanceMode;
+
+        inputBalance->setMode(mode);
+        inputBalance->open();
+        inputBalance->activateWindow();
+    }
+    else if(btn->objectName() == "pb_StartPBalance_merge")
+    {
+        inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
+        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
+
+        inputBalance_WM->setWindowTitle(tr("并充板卡均衡"));
+        inputBalance_WM->m_board = BalanceBoard::MergeCharge;
+        inputBalance_WM->setMode(mode);
+        inputBalance_WM->open();
+        inputBalance_WM->activateWindow();
+    }
+    else if(btn->objectName() == "pb_StartPBalance_water")
+    {
+        inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
+        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
+
+        inputBalance_WM->setWindowTitle(tr("液冷板卡均衡"));
+        inputBalance_WM->m_board = BalanceBoard::WaterCold;
+        inputBalance_WM->setMode(mode);
+        inputBalance_WM->open();
+        inputBalance_WM->activateWindow();
     }
 }
 void bmuDebug::writeBarCode(QString v)

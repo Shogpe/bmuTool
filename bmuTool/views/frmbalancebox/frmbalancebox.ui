@@ -9,8 +9,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>479</width>
-    <height>864</height>
+    <width>413</width>
+    <height>499</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -19,7 +19,7 @@
     <verstretch>0</verstretch>
    </sizepolicy>
   </property>
-  <layout class="QHBoxLayout" name="horizontalLayout">
+  <layout class="QVBoxLayout" name="verticalLayout_8">
    <property name="spacing">
     <number>0</number>
    </property>
@@ -549,7 +549,7 @@
         <property name="title">
          <string>轮询均衡参数</string>
         </property>
-        <layout class="QVBoxLayout" name="verticalLayout_6">
+        <layout class="QVBoxLayout" name="verticalLayout_7">
          <property name="spacing">
           <number>0</number>
          </property>
@@ -617,10 +617,29 @@
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
            </property>
-           <widget class="QLabel" name="label_2">
-            <property name="text">
-             <string>Channel:</string>
-            </property>
+           <widget class="QWidget" name="layoutWidget">
+            <layout class="QVBoxLayout" name="verticalLayout_6">
+             <property name="topMargin">
+              <number>6</number>
+             </property>
+             <property name="bottomMargin">
+              <number>6</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="label_2">
+               <property name="text">
+                <string>Channel:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QCheckBox" name="cb_loop_AllSelect">
+               <property name="text">
+                <string>全选</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
            </widget>
            <widget class="QGroupBox" name="groupBox_loopChl">
             <property name="title">

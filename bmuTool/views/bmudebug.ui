@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1025</width>
-    <height>724</height>
+    <height>767</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -304,6 +304,22 @@
         </item>
         <item>
          <widget class="QLineEdit" name="FanStatus">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="contextMenuPolicy">
+           <enum>Qt::NoContextMenu</enum>
+          </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="ld_BalanceBusState">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -747,6 +763,27 @@
           </property>
           <property name="autoRaise">
            <bool>false</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pb_StartPBalance">
+          <property name="text">
+           <string>启动主动均衡</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pb_StartPBalance_merge">
+          <property name="text">
+           <string>启动并充主动均衡</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pb_StartPBalance_water">
+          <property name="text">
+           <string>启动液冷主动均衡</string>
           </property>
          </widget>
         </item>

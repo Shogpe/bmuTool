@@ -89,7 +89,7 @@ void frmBalanceBox::initStyle() {
                 break;
         }
         this->adjustSize();
-//        ui->horizontalLayout->setSizeConstraint(QLayout::SetFixedSize);
+        //ui->horizontalLayout->setSizeConstraint(QLayout::SetFixedSize);
     });
 }
 void frmBalanceBox::saveValue() {
@@ -372,5 +372,26 @@ void frmBalanceBox::on_btnManually_AlternateLoop_clicked()
 {
     btn_AlternateLoop_clickFlag = true;
     emit ui->btnManually_loop->click();
+}
+
+
+void frmBalanceBox::on_cb_loop_AllSelect_stateChanged(int arg1)
+{
+    QList<QCheckBox*> cblist;
+    cblist = ui->groupBox_loopChl->findChildren<QCheckBox *>();
+
+    if(!cblist.empty()){
+        foreach (QCheckBox *item, cblist){
+            if(arg1){
+                if(item->checkState() == Qt::Unchecked){
+                    item->setCheckState(Qt::Checked);
+                }
+            }else{
+                if(item->checkState() == Qt::Checked){
+                    item->setCheckState(Qt::Unchecked);
+                }
+            }
+        }
+    }
 }
 
