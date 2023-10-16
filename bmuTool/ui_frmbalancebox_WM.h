@@ -39,6 +39,14 @@ public:
     QComboBox *cbMode;
     QHBoxLayout *horizontalLayout_11;
     QPushButton *btnMode;
+    QGroupBox *gb_DoScriptCmd;
+    QHBoxLayout *horizontalLayout_19;
+    QHBoxLayout *horizontalLayout_12;
+    QLabel *label_27;
+    QSpinBox *spb_CmdDoCount;
+    QLabel *label_26;
+    QLineEdit *le_DoCmdInterval;
+    QPushButton *pB_StartDoCmd;
     QGroupBox *gManual;
     QVBoxLayout *verticalLayout_4;
     QHBoxLayout *horizontalLayout_5;
@@ -211,7 +219,7 @@ public:
         if (frmBalanceBox_WM->objectName().isEmpty())
             frmBalanceBox_WM->setObjectName(QString::fromUtf8("frmBalanceBox_WM"));
         frmBalanceBox_WM->setWindowModality(Qt::ApplicationModal);
-        frmBalanceBox_WM->resize(434, 825);
+        frmBalanceBox_WM->resize(434, 886);
         QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
@@ -220,7 +228,6 @@ public:
         verticalLayout_8 = new QVBoxLayout(frmBalanceBox_WM);
         verticalLayout_8->setSpacing(0);
         verticalLayout_8->setObjectName(QString::fromUtf8("verticalLayout_8"));
-        verticalLayout_8->setSizeConstraint(QLayout::SetFixedSize);
         verticalLayout_8->setContentsMargins(0, 0, 0, 0);
         groupBox = new QGroupBox(frmBalanceBox_WM);
         groupBox->setObjectName(QString::fromUtf8("groupBox"));
@@ -263,6 +270,52 @@ public:
 
         verticalLayout_3->addLayout(horizontalLayout_11);
 
+        gb_DoScriptCmd = new QGroupBox(groupBox);
+        gb_DoScriptCmd->setObjectName(QString::fromUtf8("gb_DoScriptCmd"));
+        horizontalLayout_19 = new QHBoxLayout(gb_DoScriptCmd);
+        horizontalLayout_19->setSpacing(0);
+        horizontalLayout_19->setObjectName(QString::fromUtf8("horizontalLayout_19"));
+        horizontalLayout_19->setContentsMargins(0, 0, 0, 0);
+        horizontalLayout_12 = new QHBoxLayout();
+        horizontalLayout_12->setObjectName(QString::fromUtf8("horizontalLayout_12"));
+        label_27 = new QLabel(gb_DoScriptCmd);
+        label_27->setObjectName(QString::fromUtf8("label_27"));
+
+        horizontalLayout_12->addWidget(label_27);
+
+        spb_CmdDoCount = new QSpinBox(gb_DoScriptCmd);
+        spb_CmdDoCount->setObjectName(QString::fromUtf8("spb_CmdDoCount"));
+        QSizePolicy sizePolicy1(QSizePolicy::Minimum, QSizePolicy::Fixed);
+        sizePolicy1.setHorizontalStretch(0);
+        sizePolicy1.setVerticalStretch(0);
+        sizePolicy1.setHeightForWidth(spb_CmdDoCount->sizePolicy().hasHeightForWidth());
+        spb_CmdDoCount->setSizePolicy(sizePolicy1);
+        spb_CmdDoCount->setValue(1);
+
+        horizontalLayout_12->addWidget(spb_CmdDoCount);
+
+        label_26 = new QLabel(gb_DoScriptCmd);
+        label_26->setObjectName(QString::fromUtf8("label_26"));
+
+        horizontalLayout_12->addWidget(label_26);
+
+        le_DoCmdInterval = new QLineEdit(gb_DoScriptCmd);
+        le_DoCmdInterval->setObjectName(QString::fromUtf8("le_DoCmdInterval"));
+        le_DoCmdInterval->setMaximumSize(QSize(100, 16777215));
+
+        horizontalLayout_12->addWidget(le_DoCmdInterval);
+
+        pB_StartDoCmd = new QPushButton(gb_DoScriptCmd);
+        pB_StartDoCmd->setObjectName(QString::fromUtf8("pB_StartDoCmd"));
+
+        horizontalLayout_12->addWidget(pB_StartDoCmd);
+
+
+        horizontalLayout_19->addLayout(horizontalLayout_12);
+
+
+        verticalLayout_3->addWidget(gb_DoScriptCmd);
+
         gManual = new QGroupBox(groupBox);
         gManual->setObjectName(QString::fromUtf8("gManual"));
         sizePolicy.setHeightForWidth(gManual->sizePolicy().hasHeightForWidth());
@@ -280,9 +333,6 @@ public:
 
         CellID = new QSpinBox(gManual);
         CellID->setObjectName(QString::fromUtf8("CellID"));
-        QSizePolicy sizePolicy1(QSizePolicy::Minimum, QSizePolicy::Fixed);
-        sizePolicy1.setHorizontalStretch(0);
-        sizePolicy1.setVerticalStretch(0);
         sizePolicy1.setHeightForWidth(CellID->sizePolicy().hasHeightForWidth());
         CellID->setSizePolicy(sizePolicy1);
         CellID->setValue(1);
@@ -1312,6 +1362,20 @@ public:
         groupBox->setTitle(QString());
         label_4->setText(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\346\250\241\345\274\217\351\200\211\346\213\251", nullptr));
         btnMode->setText(QCoreApplication::translate("frmBalanceBox_WM", "\345\201\234\346\255\242\345\235\207\350\241\241", nullptr));
+        gb_DoScriptCmd->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\346\214\207\344\273\244\346\211\247\350\241\214\345\217\202\346\225\260", nullptr));
+        label_27->setText(QCoreApplication::translate("frmBalanceBox_WM", "\346\211\247\350\241\214\346\254\241\346\225\260\357\274\232", nullptr));
+#if QT_CONFIG(tooltip)
+        spb_CmdDoCount->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "<html><head/><body><p>\350\241\250\347\244\272\351\227\264\351\232\224\345\244\232\345\260\221\346\227\266\351\227\264\350\247\246\345\217\221\344\270\200\346\254\241\342\200\234\346\211\213\345\212\250\345\235\207\350\241\241\342\200\235\346\210\226\342\200\234\345\274\272\345\210\266\345\235\207\350\241\241\342\200\235\346\210\226&quot;\350\207\252\345\212\250\345\235\207\350\241\241&quot;\347\232\204\346\254\241\346\225\260</p></body></html>", nullptr));
+#endif // QT_CONFIG(tooltip)
+        label_26->setText(QCoreApplication::translate("frmBalanceBox_WM", "\346\211\247\350\241\214\351\227\264\351\232\224(ms)", nullptr));
+#if QT_CONFIG(tooltip)
+        le_DoCmdInterval->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "<html><head/><body><p>\350\241\250\347\244\272\351\227\264\351\232\224\345\244\232\345\260\221\346\227\266\351\227\264\350\247\246\345\217\221\344\270\200\346\254\241\342\200\234\346\211\213\345\212\250\345\235\207\350\241\241\342\200\235\346\210\226\342\200\234\345\274\272\345\210\266\345\235\207\350\241\241\342\200\235\346\210\226&quot;\350\207\252\345\212\250\345\235\207\350\241\241&quot;</p></body></html>", nullptr));
+#endif // QT_CONFIG(tooltip)
+        le_DoCmdInterval->setText(QCoreApplication::translate("frmBalanceBox_WM", "100", nullptr));
+#if QT_CONFIG(tooltip)
+        pB_StartDoCmd->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "<html><head/><body><p>\347\202\271\345\207\273\346\214\211\351\222\256i\345\220\216\357\274\214\347\253\213\345\215\263\346\211\247\350\241\214\344\270\200\346\254\241\345\235\207\350\241\241\345\221\275\344\273\244\357\274\214\345\234\250\351\227\264\351\232\224M\346\227\266\351\227\264\345\220\216\347\273\247\347\273\255\350\247\246\345\217\221\342\200\234\346\211\213\345\212\250\345\235\207\350\241\241\342\200\235\346\210\226\342\200\234\345\274\272\345\210\266\345\235\207\350\241\241\342\200\235\346\210\226&quot;\350\207\252\345\212\250\345\235\207\350\241\241&quot;</p></body></html>", nullptr));
+#endif // QT_CONFIG(tooltip)
+        pB_StartDoCmd->setText(QCoreApplication::translate("frmBalanceBox_WM", "\346\211\247\350\241\214\350\204\232\346\234\254", nullptr));
         gManual->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\346\211\213\345\212\250\345\235\207\350\241\241\345\217\202\346\225\260", nullptr));
         label->setText(QCoreApplication::translate("frmBalanceBox_WM", "Cell ID(\344\273\2161\345\274\200\345\247\213)", nullptr));
         label_20->setText(QCoreApplication::translate("frmBalanceBox_WM", "Channel:", nullptr));

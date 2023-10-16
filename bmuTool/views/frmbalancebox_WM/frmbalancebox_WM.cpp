@@ -42,7 +42,10 @@ void frmBalanceBox_WM::initStyle() {
     connect(ui->cb_auto_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
     connect(ui->cb_loop_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
     connect(ui->cb_manual_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
+    connect(ui->pB_StartDoCmd,&QPushButton::clicked,this,&frmBalanceBox_WM::ScriptpBClicked);
 
+    m_scriptTimer = new QTimer();
+    connect(m_scriptTimer,&QTimer::timeout,this,&frmBalanceBox_WM::ScriptTimerOut);
 
     ui->cbMode->addItem(tr("停止均衡"), BALANCE_STOP);
     ui->cbMode->addItem(tr("强制均衡"), BALANCE_FORCE);
@@ -54,6 +57,7 @@ void frmBalanceBox_WM::initStyle() {
     ui->gForce->hide();
     ui->gAuto->hide();
     ui->gManual_Loop->hide();
+    ui->gb_DoScriptCmd->hide();
 
     connect(ui->cbMode, &QComboBox::currentTextChanged, this, [=]() {
         curMode = ui->cbMode->currentData().toUInt();
@@ -63,24 +67,28 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gAuto->hide();
                 ui->gForce->show();
                 ui->gManual_Loop->hide();
+                ui->gb_DoScriptCmd->show();
                 break;
             case BALANCE_MANUAL:
                 ui->gManual->show();
                 ui->gAuto->hide();
                 ui->gForce->hide();
                 ui->gManual_Loop->hide();
+                ui->gb_DoScriptCmd->show();
                 break;
             case BALANCE_AUTO:
                 ui->gAuto->show();
                 ui->gManual->hide();
                 ui->gForce->hide();
                 ui->gManual_Loop->hide();
+                ui->gb_DoScriptCmd->show();
                 break;
             case 0xFF:
                 ui->gAuto->hide();
                 ui->gManual->hide();
                 ui->gForce->hide();
                 ui->gManual_Loop->show();
+                ui->gb_DoScriptCmd->hide();
                 if(m_timer == NULL)
                 {
                     m_timer = new QTimer(this);
@@ -92,6 +100,7 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gManual->hide();
                 ui->gForce->hide();
                 ui->gManual_Loop->hide();
+                ui->gb_DoScriptCmd->hide();
                 break;
         }
         this->adjustSize();
@@ -332,6 +341,12 @@ void frmBalanceBox_WM::on_btnMode_clicked() {
     ui->gManual_Loop->setEnabled(true);
     btn_AlternateLoop_clickFlag = false;
 
+    if(m_scriptTimer != NULL && m_scriptTimer->isActive())
+    {
+        m_scriptTimer->stop();
+    }
+    ui->gb_DoScriptCmd->setEnabled(true);
+
     emit valueChange(Value);
 }
 #define V_SAVE(WIDGET)   QSettings("config.ini", QSettings::IniFormat).setValue("balance/" + WIDGET->objectName(), WIDGET->value());
@@ -564,5 +579,66 @@ void frmBalanceBox_WM::cb_AllCheckStateChange()
         }
     }
 
+}
+
+void frmBalanceBox_WM::ScriptpBClicked()
+{
+    bool  ok;
+    int cmdInterval;
+
+
+    cmdCount = ui->spb_CmdDoCount->text().toUInt(&ok);
+    if(!ok){
+        myHelper::ShowMessageBoxError(tr("脚本执行次数解析异常"));
+        return;
+    }
+
+    cmdInterval = ui->le_DoCmdInterval->text().toInt(&ok);
+    if(!ok){
+        myHelper::ShowMessageBoxError(tr("脚本执行间隔解析异常"));
+        return;
+    }
+
+    m_scriptTimer->setInterval(cmdInterval);
+
+    switch (curMode) {
+        case BALANCE_FORCE:
+            emit ui->btnForce->clicked();
+            break;
+        case BALANCE_MANUAL:
+            emit ui->btnManually->clicked();
+            break;
+        case BALANCE_AUTO:
+            emit ui->btnAuto->clicked();
+            break;
+        default:
+            break;
+    }
+
+    m_scriptTimer->start();
+    ui->gb_DoScriptCmd->setEnabled(false);
+}
+
+void frmBalanceBox_WM::ScriptTimerOut()
+{
+    cmdCount--;
+    if(cmdCount){
+        switch (curMode) {
+            case BALANCE_FORCE:
+                emit ui->btnForce->clicked();
+                break;
+            case BALANCE_MANUAL:
+                emit ui->btnManually->clicked();
+                break;
+            case BALANCE_AUTO:
+                emit ui->btnAuto->clicked();
+                break;
+            default:
+                break;
+        }
+    }else{
+        m_scriptTimer->stop();
+        ui->gb_DoScriptCmd->setEnabled(true);
+    }
 }
 

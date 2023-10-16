@@ -2,6 +2,7 @@
 #define FRMBALANCEBOX_WM_H
 
 #include <QDialog>
+#include <QTimer>
 
 enum BalanceBoard
 {
@@ -28,10 +29,13 @@ class frmBalanceBox_WM : public QDialog {
     BalanceBoard m_board;
     int CurrentID;
 
+
     private:
     QVariantList loop_ch_List;
     QList<int> loop_send_list;
     QTimer *m_timer = NULL;
+    QTimer *m_scriptTimer = NULL;
+    int cmdCount;
     bool btn_AlternateLoop_clickFlag = false; // 交替轮询标志
 
     private slots:
@@ -50,6 +54,8 @@ private slots:
 
     void on_btnManually_AlternateLoop_clicked();
     void cb_AllCheckStateChange();
+    void ScriptpBClicked();
+    void ScriptTimerOut();
 
 signals:
     void valueChange(QByteArray b);
