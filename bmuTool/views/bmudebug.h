@@ -49,7 +49,8 @@ class bmuDebug : public QWidget {
 
 
 #define PRO_ACTIVE_AND_PASSIVE 0 // 主动与被动均衡
-#define PRO_WATER_AND_MERGE    1 // 液冷与并充
+#define PRO_MERGE    1 // 并充
+#define PRO_WATER    2 // 液冷
 
 
 public:

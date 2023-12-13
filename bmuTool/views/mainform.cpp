@@ -111,7 +111,7 @@ void MainForm::SendMesGetALLAddr(int proVersion)
 
         msg.data[0] = 0x3F;
         msg.data[1] = 0xE0;
-    }else if(proVersion == PRO_WATER_AND_MERGE){
+    }else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER){
         msg.id = 0x18FEF1FF;
         msg.data[0] = 0xC1;
     }
@@ -130,7 +130,8 @@ void MainForm::deal_msg(const QString& msg) {
             myHelper::ShowMessageBoxError(tr("请打开接口!"));
             return;
         }
-        if ((ui->cbProtoVer->currentIndex() != PRO_ACTIVE_AND_PASSIVE) && (ui->cbProtoVer->currentIndex() != PRO_WATER_AND_MERGE)) {
+        if ((ui->cbProtoVer->currentIndex() != PRO_ACTIVE_AND_PASSIVE) && (ui->cbProtoVer->currentIndex() != PRO_MERGE) &&
+            (ui->cbProtoVer->currentIndex() != PRO_WATER)) {
             myHelper::ShowMessageBoxError(tr("不支持该类型BMU远程升级！"));
             return;
         }
@@ -234,7 +235,7 @@ void MainForm::recvieCANData(can_message_t &msg)
                 boot_auto_dic[addr]->bl_initFlag = false;
             }
         }
-    }else if(proVersion == PRO_WATER_AND_MERGE){
+    }else if(proVersion == PRO_MERGE || proVersion == PRO_WATER){
         J1939_Packet_Typedef CanPacket;
 
         uint8_t BmuAddr;      // BMU偏移地址
@@ -625,7 +626,7 @@ void MainForm::on_pb_update_app_status_clicked()
             var->bl_initFlag = true;
         }
     }
-    else if(this->proVersion == PRO_WATER_AND_MERGE)
+    else if(this->proVersion == PRO_MERGE || this->proVersion == PRO_WATER)
     {
         foreach (APP_AutoUPLoad_WM* var, app_auto_dic_wm)
         {
@@ -645,7 +646,7 @@ void MainForm::on_pb_update_boot_status_clicked()
             ditem.value()->bl_initFlag = true;
         }
     }
-    else if(this->proVersion == PRO_WATER_AND_MERGE)
+    else if(this->proVersion == PRO_MERGE || this->proVersion == PRO_WATER)
     {
         QMap<int,BOOT_AutoUPLoad_WM*>::Iterator ditem;
         for (ditem = boot_auto_dic_wm.begin(); ditem != boot_auto_dic_wm.end(); ++ditem)
@@ -666,7 +667,7 @@ void MainForm::uiChange()
             ui->tb_BMUStatus->setColumnCount(5);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
-    }else if (proVersion == PRO_WATER_AND_MERGE){
+    }else if (proVersion == PRO_MERGE || proVersion == PRO_WATER){
         if(ui->tb_BMUStatus->columnCount() == 5){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
             ui->tb_BMUStatus->setColumnCount(6);
@@ -758,7 +759,7 @@ void MainForm::RefreshUITimerOut()
             UpDateBootStatusUI();
             UpDateBMUStatusUI();
         }
-        else if (this->proVersion == PRO_WATER_AND_MERGE){
+        else if (this->proVersion == PRO_MERGE || this->proVersion == PRO_WATER){
             UpDateBootStatusUI_WM();
             UpDateBMUStatusUI_WM();
         }

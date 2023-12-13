@@ -82,7 +82,12 @@
        </item>
        <item>
         <property name="text">
-         <string>BMU液冷&amp;并充</string>
+         <string>BMU并充</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>BMU液冷</string>
         </property>
        </item>
       </widget>

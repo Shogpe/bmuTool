@@ -212,6 +212,7 @@ public:
         cbProtoVer = new QComboBox(gSet);
         cbProtoVer->addItem(QString());
         cbProtoVer->addItem(QString());
+        cbProtoVer->addItem(QString());
         cbProtoVer->setObjectName(QString::fromUtf8("cbProtoVer"));
         cbProtoVer->setMinimumSize(QSize(140, 0));
         cbProtoVer->setEditable(false);
@@ -399,7 +400,8 @@ public:
         gSet->setTitle(QCoreApplication::translate("MainForm", "\350\256\276\347\275\256", nullptr));
         label_3->setText(QCoreApplication::translate("MainForm", "\345\215\217\350\256\256\357\274\232", nullptr));
         cbProtoVer->setItemText(0, QCoreApplication::translate("MainForm", "BMU\344\270\273\345\212\250&\350\242\253\345\212\250\345\235\207\350\241\241", nullptr));
-        cbProtoVer->setItemText(1, QCoreApplication::translate("MainForm", "BMU\346\266\262\345\206\267&\345\271\266\345\205\205", nullptr));
+        cbProtoVer->setItemText(1, QCoreApplication::translate("MainForm", "BMU\345\271\266\345\205\205", nullptr));
+        cbProtoVer->setItemText(2, QCoreApplication::translate("MainForm", "BMU\346\266\262\345\206\267", nullptr));
 
         cbProtoVer->setCurrentText(QCoreApplication::translate("MainForm", "BMU\344\270\273\345\212\250&\350\242\253\345\212\250\345\235\207\350\241\241", nullptr));
         com->setText(QString());

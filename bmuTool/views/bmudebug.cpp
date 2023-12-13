@@ -189,7 +189,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                         inputBalance->activateWindow();
                     });
                 }
-                else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+                else if(ui->cbProtoVer->currentIndex() == PRO_WATER)
                 {
                     inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
 
@@ -202,6 +202,10 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                         inputBalance_WM->open();
                         inputBalance_WM->activateWindow();
                     });
+                }
+                else if(ui->cbProtoVer->currentIndex() == PRO_MERGE)
+                {
+                    inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
                     myMenu.addAction(tr("并充板卡均衡"), this, [=]() {
                         int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
 
@@ -394,7 +398,8 @@ bool bmuDebug::ReciveCANData(int addr,can_message_t &msg,bool isPasMes)
         m_rx_count++;
         if(isPasMes){
             switch (can_proto_ver) {
-                case PRO_WATER_AND_MERGE:
+                case PRO_WATER:
+                case PRO_MERGE:
                     parseData_v2_0(msg);
                     break;
                 default:
@@ -524,7 +529,7 @@ void bmuDebug::uiChange() {
 
         ui->errStatus->setStyleSheet("QLabel { color : red; }");
 
-    } else if (can_proto_ver == PRO_WATER_AND_MERGE) {
+    } else if (can_proto_ver == PRO_WATER) {
         //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
         //ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
 
@@ -540,7 +545,33 @@ void bmuDebug::uiChange() {
 
         QList<QWidget*> hideList;
         hideList << ui->setNTcell << ui->setNUcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
-                 << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance;
+                 << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance<<ui->fanControl
+                 << ui->pb_bomaCtrl<<ui->pb_StartPBalance_merge;
+        foreach (QWidget* w, allList) {
+            if (hideList.contains(w))
+                w->hide();
+            else {
+                w->show();
+            }
+        }
+    }else if (can_proto_ver == PRO_MERGE) {
+        //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
+        //ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
+
+        //ui->gInfo->setTitle(tr("其他信息"));
+        ui->info->setText(tr("↓右键修改模式"));
+        ui->errStatus->setStyleSheet("QLabel { color : red; }");
+        //ui->info->setText("");
+        ui->ld_BalanceBusState->show();
+
+        QList<QWidget*> allList;
+        allList.append(ui->gCommand->findChildren<QWidget*>());
+        allList.append(ui->gInfo->findChildren<QWidget*>());
+
+        QList<QWidget*> hideList;
+        hideList << ui->setNTcell << ui->setNUcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
+                 << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance
+                 << ui->pb_StartPBalance_water;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -1029,7 +1060,7 @@ void bmuDebug::uiUpdate() {
         }
         ui->statusBar->setText(statusBarText);
 
-    } else if (this->can_proto_ver == PRO_WATER_AND_MERGE) {
+    } else if (this->can_proto_ver == PRO_MERGE) {
 
         double Usum    = 0;
 
@@ -1089,6 +1120,121 @@ void bmuDebug::uiUpdate() {
         ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
         ui->BalIa->setText(tr("均衡总电流: %1A").arg(pBmuData->A_BlcInfo_1.d_TotalCur));        
         ui->BalErr->setText(tr("均衡断线: 0x%1").arg(pBmuData->u64_OpenLineCH,0,16).toUpper());           
+        ui->PCBBalT1->setText(tr("PCB均衡温度1: %1℃").arg(pBmuData->d_PCBT1));
+        ui->PCBBalT2->setText(tr("PCB均衡温度2: %1℃").arg(pBmuData->d_PCBT2));
+        if(pBmuData->u64_OpenLineCH)
+        {
+            ui->BalErr->setStyleSheet("color:red");
+        }
+        else
+        {
+            ui->BalErr->setStyleSheet("color:black");
+        }
+
+        err_status_wm = err_status_wm|(pBmuData->A_BlcInfo_1.u16_Alarm);
+        ui->BalStatus->setText("均衡告警:0x"+QString("%1").arg(err_status_wm,4,16,QChar('0')).toUpper());
+        if((pBmuData->A_BlcInfo_1.u16_Alarm))
+        {
+            qInfo()<< tr("均衡告警信息")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,4,16,QChar('0'));
+
+            ui->BalStatus->setStyleSheet("color:red");
+        }
+        else
+        {
+            ui->BalStatus->setStyleSheet("color:black");
+        }
+
+
+        //ui->errStatus->setText("Error:0x"+QString("%1").arg(err_status,4,16,QChar('0')));
+
+//        ui->BalSet->setText(tr("最高温度(%1): %2℃").arg(pBmuData->TMaxId + 1).arg(pBmuData->TMax));
+//        ui->BalNchg->setText(tr("最低温度(%1): %2℃").arg(pBmuData->TMinId + 1).arg(pBmuData->TMin));
+//        ui->BalNdischg->setText(tr("最高极柱(%1): %2℃").arg(pBmuData->TPoleMaxId + 1).arg(pBmuData->TPoleMax));
+//        ui->BalU24->setText(tr("最低极柱(%1): %2℃").arg(pBmuData->TPoleMinId + 1).arg(pBmuData->TPoleMin));
+//        ui->BalIa->setText(QString("%1(%2): %3V").arg(tr("最高电压")).arg(pBmuData->UMaxId + 1).arg(pBmuData->UMax));
+//        ui->BalErr->setText(QString("%1(%2): %3V").arg(tr("最低电压")).arg(pBmuData->UMinId + 1).arg(pBmuData->UMin));
+//        ui->BalStatus->setText(QString("%1: %2(%3)").arg(tr("均衡"), (pBmuData->Status & 0b10000) > 0 ? tr("开启") : tr("关闭")).arg(pBmuData->BalanceN));
+//        ui->errStatus->setText(
+//            GetBitStatus(pBmuData->Err, {tr("芯片故障"), tr("VREF异常"), tr("配置异常"), tr("电压断线"), tr("温度断线"), tr("总正断线"), tr("总负断线"), tr("电压采样异常"), tr("温度采样异常")}));
+
+        if(statusBarMulChl == ch_BMUVersion)
+        {
+            ParseBMUVer_WM(pBmuData);
+        }
+        else if(statusBarMulChl == ch_BootVersion)
+        {
+            ParseBootVer_WM(pBmuData);
+        }
+        else if(statusBarMulChl == ch_BarCode)
+        {
+            ParseBarCode_WM(pBmuData);
+        }
+        else
+        {
+            statusBarText = "";
+        }
+        ui->statusBar->setText(statusBarText);
+
+    }else if (this->can_proto_ver == PRO_WATER) {
+
+        double Usum    = 0;
+
+        int    UMaxId  = 0;
+        double UMax    = 0;
+        int    UMinId  = 0;
+        double UMin    = 0;
+
+        WM_BMU_DATA_T* pBmuData = &m_bmu_data_WM;
+
+        bmuModel->setBmuData(m_bmu_data_WM);
+
+        for (int i = 0; i < pBmuData->u8_NcellU; i++) {
+            Usum += pBmuData->d_Ucell[i];
+        }
+
+
+        UMax = pBmuData->d_Ucell[0];
+        UMin = pBmuData->d_Ucell[0];
+        for (int i = 0; i < pBmuData->u8_NcellU; i++) {
+            if (pBmuData->d_Ucell[i] > UMax) {
+                UMaxId = i;
+                UMax = pBmuData->d_Ucell[i];
+            }
+            if (pBmuData->d_Ucell[i] < UMin) {
+                UMinId = i;
+                UMin = pBmuData->d_Ucell[i];
+            }
+            if (pBmuData->d_UcellMaxHis < UMax || pBmuData->d_UcellMaxHis < 0.5f) {
+                pBmuData->d_UcellMaxHis = UMax;
+                pBmuData->u8_UcellMaxHisId = UMaxId;
+            }
+            if (pBmuData->d_UcellMinHis > UMin || pBmuData->d_UcellMinHis < 0.5f) {
+                pBmuData->d_UcellMinHis = UMin;
+                pBmuData->u8_UcellMinHisId = UMinId;
+            }
+        }
+        ui->UcellMaxHis->setText(tr("历史最高电压(%1): %2V").arg(pBmuData->u8_UcellMaxHisId + 1).arg(pBmuData->d_UcellMaxHis));
+        ui->UcellMinHis->setText(tr("历史最低电压(%1): %2V").arg(pBmuData->u8_UcellMinHisId + 1).arg(pBmuData->d_UcellMinHis));
+        ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(UMaxId + 1).arg(UMax));
+        ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(UMinId + 1).arg(UMin));
+
+        ui->Udc->setValue(pBmuData->d_TotalVol);
+        ui->UdcSUM->setValue(Usum);
+        ui->Tpole_1->setValue(pBmuData->d_Tpole[0]);
+        ui->Tpole_2->setValue(pBmuData->d_Tpole[1]);
+        ui->Trise->setText(tr("最高极柱温度: %1℃").arg(pBmuData->d_TpoleMax));
+        ui->SleepStatus->setText(QString("%1,%2").arg(GET_BIT(pBmuData->u16_Status, 0) ? tr("寻址中") : tr("寻址完成"), GET_BIT(pBmuData->u16_Status, 1) ? tr("地址锁定") : tr("地址未锁")));
+        ui->FanStatus->setText(
+            tr("风机:%1,干接点:%2").arg((pBmuData->u16_Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->u16_Status & 0b100) > 0 ? tr("开路") : tr("闭合")));
+
+        ui->ld_BalanceBusState->setText(tr("均衡总线状态: %1").arg(GET_BIT(pBmuData->u16_Status, 4) ? tr("关闭") : tr("打开")));
+
+        ui->BalSet->setText(GetBalanceValue(pBmuData->A_BlcInfo_1.u8_Mode, pBmuData->A_BlcInfo_1.d_TotalCur*10));
+        ui->BalNchg->setText(tr("充电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_ChgChlN));
+        ui->BalNdischg->setText(tr("放电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_DisChlN));
+        ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
+        ui->BalIa->setText(tr("均衡总电流: %1A").arg(pBmuData->A_BlcInfo_1.d_TotalCur));
+        ui->BalErr->setText(tr("均衡断线: 0x%1").arg(pBmuData->u64_OpenLineCH,0,16).toUpper());
         ui->PCBBalT1->setText(tr("PCB均衡温度1: %1℃").arg(pBmuData->d_PCBT1));
         ui->PCBBalT2->setText(tr("PCB均衡温度2: %1℃").arg(pBmuData->d_PCBT2));
         if(pBmuData->u64_OpenLineCH)
@@ -1212,7 +1358,7 @@ bool bmuDebug::SendCANAskData()
 
         WriteCANMes(msg);
 
-    } else if (can_proto_ver == PRO_WATER_AND_MERGE) {
+    } else if (can_proto_ver == PRO_MERGE || can_proto_ver == PRO_WATER ) {
         uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
         msg.id = 0x18D0F100 | bmu_id;
         msg.dlc = 8;
@@ -1711,7 +1857,7 @@ void bmuDebug::menuClicked() {
     if (act->text() == tr("重置配置参数")) {
         if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()) == QDialog::Accepted)
         {
-            if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
+            if (ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
                 doCommandV2_0(value, 0xB4, PTPFlag,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
@@ -1722,7 +1868,7 @@ void bmuDebug::menuClicked() {
     }else if (act->text() == tr("重置均衡参数")) {
         if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()) == QDialog::Accepted)
         {
-            if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
+            if (ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
                 doCommandV2_0(value, 0xB6, PTPFlag,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
@@ -1733,7 +1879,7 @@ void bmuDebug::menuClicked() {
 
     }else if (act->text() == tr("重置校准参数")) {
         if (myHelper::ShowMessageBoxQuesion(tr("是否")+ act->text()) == QDialog::Accepted) {
-            if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
+            if (ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER) {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
                 doCommandV2_0(value, 0xB5, PTPFlag,0xD0);
             } else if (ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE) {
@@ -1749,7 +1895,7 @@ void bmuDebug::menuClicked() {
                 uint16_t value[4] = {0x230B, 0xAA55, 0, 0};
                 doCommand(value, PTPFlag);
 
-            } else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+            } else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
             {
                 uint16_t value[4] = {0xAA55, 0, 0, 0};
                 doCommandV2_0(value, 0xC0, PTPFlag,0xD0);
@@ -1771,7 +1917,7 @@ void bmuDebug::menuClicked() {
                     doCommand(value, 1);
                 }
             }
-        }else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE){
+        }else if(ui->cbProtoVer->currentIndex() == PRO_MERGE){
             bool ok;
             QString v = myHelper::showInputBox(tr("设置风扇PWM波值(0-100)"), ok);
             if (ok) {
@@ -1795,12 +1941,12 @@ void bmuDebug::menuClicked() {
                 value[1] = Iset;
                 doCommand(value, 1);
             }
-        }else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE){
+        }else if(ui->cbProtoVer->currentIndex() == PRO_MERGE){
             fanStatus.status = 0x44;
             SendCANAskData();
         }
     }else if (act->objectName() == "fan_noAction") {
-        if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE){
+        if(ui->cbProtoVer->currentIndex() == PRO_MERGE){
             fanStatus.status = 0x00;
             SendCANAskData();
         }
@@ -1820,7 +1966,7 @@ void bmuDebug::menuClicked() {
             uint16_t value[4] = {0x2204, 0xAA55, 0, 0};
             doCommand(value, 1);
         }
-        else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE) {
+        else if (ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER) {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
             //仅广播写
             doCommandV2_0(value, 0xA2, 0,0xD0);
@@ -1832,7 +1978,7 @@ void bmuDebug::menuClicked() {
             uint16_t value[4] = {0x2204, 0x55AA, 0, 0};
             doCommand(value, 1);
         }
-        else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if (ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             uint16_t value[4] = {0x55AA, 0, 0, 0};
             // 仅广播写
@@ -1845,7 +1991,7 @@ void bmuDebug::menuClicked() {
             uint16_t value[4] = {0x2FAA, 0xAA55, 0, 0};
             doCommand(value, 1);
         }
-        else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if (ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
             // 仅广播写
@@ -1858,7 +2004,7 @@ void bmuDebug::menuClicked() {
             uint16_t value[4] = {0x2205, 0xEEAA, 0, 0};
             doCommand(value, 0);
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE)
         {
             uint16_t value[4] = {0xEEAA, 0, 0, 0};
             // 仅广播写
@@ -1871,7 +2017,7 @@ void bmuDebug::menuClicked() {
             uint16_t value[4] = {0x2205, 0xEE55, 0, 0};
             doCommand(value, 0);
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE)
         {
             uint16_t value[4] = {0xEE55, 0, 0, 0};
             // 仅广播写
@@ -1884,7 +2030,7 @@ void bmuDebug::menuClicked() {
         {
             myHelper::ShowMessageBoxInfo(tr("此协议不支持此操作"));
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             bool ok;
             QString v = myHelper::showInputBox(tr("设置标准电压值0.0V"), ok);
@@ -1906,7 +2052,7 @@ void bmuDebug::menuClicked() {
         {
             myHelper::ShowMessageBoxInfo(tr("此协议不支持此操作"));
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             bool ok;
             QString v = myHelper::showInputBox(tr("设置标准温度值0.0℃"), ok);
@@ -1936,7 +2082,7 @@ void bmuDebug::menuClicked() {
                 }
             }
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             bool ok;
             QString v = myHelper::showInputBox(tr("设置24V母线电压值(mV)(18000-30000mV)48V母线电压值(mV)(42000-54000mV)"), ok);
@@ -1966,7 +2112,7 @@ void bmuDebug::menuClicked() {
                 }
             }
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             bool ok;
             //QString v = myHelper::showInputBox(tr("设置母线电流零点值"), ok);
@@ -1997,7 +2143,7 @@ void bmuDebug::menuClicked() {
                 }
             }
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             bool ok;
             QString v = myHelper::showInputBox(tr("设置母线电流正向值(1250-2000)"), ok);
@@ -2026,7 +2172,7 @@ void bmuDebug::menuClicked() {
                 }
             }
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             bool ok;
             QString v = myHelper::showInputBox(tr("设置母线电流负向值(500-1250)"), ok);
@@ -2057,7 +2203,7 @@ void bmuDebug::menuClicked() {
                 }
             }
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             bool ok;
             QString v = myHelper::showInputBox(tr("校准DCDC电压值(mV)"), ok);
@@ -2087,7 +2233,7 @@ void bmuDebug::menuClicked() {
                 }
             }
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             bool ok;
             //QString v = myHelper::showInputBox(tr("设置DC电流零点值"), ok);
@@ -2113,7 +2259,7 @@ void bmuDebug::menuClicked() {
             sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_BARCODE,0x01);
             statusBarMulChl = ch_BarCode;
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             memset(m_bmu_data_WM.u8_BMU_BarCode,0,sizeof(m_bmu_data_WM.u8_BMU_BarCode));
             bmu_REQ_flag.barCodeFlag = true;
@@ -2141,7 +2287,7 @@ void bmuDebug::menuClicked() {
                 }
             }
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             if (ok)
             {
@@ -2171,7 +2317,7 @@ void bmuDebug::pushButton_clicked() {
             get_all_addr();
             statusBarMulChl = ch_Addr;
         }
-        else if (ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if (ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             //            uint16_t value[4] = {0, 0, 0, 0};
             //            doCommandV2_0(value, 0xC1, 0x0,0xFE);
@@ -2187,7 +2333,7 @@ void bmuDebug::pushButton_clicked() {
             sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_VERSION,0x01);
             statusBarMulChl = ch_BMUVersion;
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             memset(m_bmu_data_WM.u8_BMUVerInfor,0,sizeof(m_bmu_data_WM.u8_BMUVerInfor));
             statusBarMulChl = ch_BMUVersion;
@@ -2202,7 +2348,7 @@ void bmuDebug::pushButton_clicked() {
             uint16_t value[4] = {0x2201, 0xAA55, 0, 0};
             doCommand(value, 1);
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             uint16_t value[4] = {0xAA55, 0, 0, 0};
             doCommandV2_0(value, 0xC1, PTPFlag,0xD0);
@@ -2245,10 +2391,11 @@ void bmuDebug::pushButton_clicked() {
         {
             myHelper::ShowMessageBoxInfo(tr("此协议不支持此操作"));
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
-            uint16_t value[4] = {(uint16_t)(ui->dSetBanlanceU->value() * 1000), (uint16_t)(ui->dSetBanlanceUdiff->value()), (uint16_t)(ui->dSetBanlanceT->value()), 0};
-            doCommandV2_0(value, 0xB1, PTPFlag,0xD0);
+            myHelper::ShowMessageBoxInfo(tr("此协议不支持此操作"));
+            //uint16_t value[4] = {(uint16_t)(ui->dSetBanlanceU->value() * 1000), (uint16_t)(ui->dSetBanlanceUdiff->value()), (uint16_t)(ui->dSetBanlanceT->value()), 0};
+            //doCommandV2_0(value, 0xB1, PTPFlag,0xD0);
         }
     }
     else if (btn->objectName() == "setAddr")
@@ -2289,9 +2436,9 @@ void bmuDebug::pushButton_clicked() {
                 m_bmu_data.UcellDiff[i] = 0;
             }
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
-            for (int i = 0; i < SYS_MAX_BMU_CellNum; i++) {
+            for (int i = 0; i < SYS_MAX_BMU_CellNum; i++) {                          
                 m_bmu_data_WM.UcellMax[i] = 0;
                 m_bmu_data_WM.UcellMin[i] = 0;
                 m_bmu_data_WM.UcellDiff[i] = 0;
@@ -2309,7 +2456,7 @@ void bmuDebug::pushButton_clicked() {
             sendReadForByteCMD(ui->canDstAddr->currentData().toUInt(),BMSP_VALUE_BMU_BOOT_VERSION,0x01);
             statusBarMulChl = ch_BootVersion;
         }
-        else if(ui->cbProtoVer->currentIndex() == PRO_WATER_AND_MERGE)
+        else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
             memset(m_bmu_data_WM.u8_BMU_BOOTVer,0,sizeof(m_bmu_data_WM.u8_BMU_BOOTVer));
             bmu_REQ_flag.bmuBootVersionFlag = true;
