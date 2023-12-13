@@ -31,7 +31,7 @@ QT_BEGIN_NAMESPACE
 class Ui_frmBalanceBox_WM
 {
 public:
-    QVBoxLayout *verticalLayout_8;
+    QVBoxLayout *verticalLayout_14;
     QGroupBox *groupBox;
     QVBoxLayout *verticalLayout_3;
     QHBoxLayout *horizontalLayout_8;
@@ -79,7 +79,32 @@ public:
     QComboBox *cbDirection;
     QDoubleSpinBox *doubleI;
     QSpinBox *time;
+    QVBoxLayout *verticalLayout_13;
     QHBoxLayout *horizontalLayout_7;
+    QGroupBox *gb_man_waterA;
+    QVBoxLayout *verticalLayout_8;
+    QDoubleSpinBox *dsp_man_moduleA_Chl;
+    QComboBox *cb_man_moduleA_dir;
+    QDoubleSpinBox *dsp_man_moduleA_Cur;
+    QSpinBox *cb_man_timeA_water;
+    QGroupBox *gb_man_waterB;
+    QVBoxLayout *verticalLayout_10;
+    QDoubleSpinBox *dsp_man_moduleB_Chl;
+    QComboBox *cb_man_moduleB_dir;
+    QDoubleSpinBox *dsp_man_moduleB_Cur;
+    QSpinBox *cb_man_timeB_water;
+    QGroupBox *gb_man_waterC;
+    QVBoxLayout *verticalLayout_11;
+    QDoubleSpinBox *dsp_man_moduleC_Chl;
+    QComboBox *cb_man_moduleC_dir;
+    QDoubleSpinBox *dsp_man_moduleC_Cur;
+    QSpinBox *cb_man_timeC_water;
+    QGroupBox *gb_man_waterD;
+    QVBoxLayout *verticalLayout_12;
+    QDoubleSpinBox *dsp_man_moduleD_Chl;
+    QComboBox *cb_man_moduleD_dir;
+    QDoubleSpinBox *dsp_man_moduleD_Cur;
+    QSpinBox *cb_man_timeD_water;
     QPushButton *btnManually;
     QGroupBox *gForce;
     QHBoxLayout *horizontalLayout_3;
@@ -219,16 +244,16 @@ public:
         if (frmBalanceBox_WM->objectName().isEmpty())
             frmBalanceBox_WM->setObjectName(QString::fromUtf8("frmBalanceBox_WM"));
         frmBalanceBox_WM->setWindowModality(Qt::ApplicationModal);
-        frmBalanceBox_WM->resize(434, 886);
+        frmBalanceBox_WM->resize(434, 1026);
         QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
         sizePolicy.setHeightForWidth(frmBalanceBox_WM->sizePolicy().hasHeightForWidth());
         frmBalanceBox_WM->setSizePolicy(sizePolicy);
-        verticalLayout_8 = new QVBoxLayout(frmBalanceBox_WM);
-        verticalLayout_8->setSpacing(0);
-        verticalLayout_8->setObjectName(QString::fromUtf8("verticalLayout_8"));
-        verticalLayout_8->setContentsMargins(0, 0, 0, 0);
+        verticalLayout_14 = new QVBoxLayout(frmBalanceBox_WM);
+        verticalLayout_14->setSpacing(0);
+        verticalLayout_14->setObjectName(QString::fromUtf8("verticalLayout_14"));
+        verticalLayout_14->setContentsMargins(0, 0, 0, 0);
         groupBox = new QGroupBox(frmBalanceBox_WM);
         groupBox->setObjectName(QString::fromUtf8("groupBox"));
         sizePolicy.setHeightForWidth(groupBox->sizePolicy().hasHeightForWidth());
@@ -478,15 +503,184 @@ public:
 
         verticalLayout_4->addLayout(horizontalLayout_6);
 
+        verticalLayout_13 = new QVBoxLayout();
+        verticalLayout_13->setObjectName(QString::fromUtf8("verticalLayout_13"));
         horizontalLayout_7 = new QHBoxLayout();
         horizontalLayout_7->setObjectName(QString::fromUtf8("horizontalLayout_7"));
+        gb_man_waterA = new QGroupBox(gManual);
+        gb_man_waterA->setObjectName(QString::fromUtf8("gb_man_waterA"));
+        verticalLayout_8 = new QVBoxLayout(gb_man_waterA);
+        verticalLayout_8->setObjectName(QString::fromUtf8("verticalLayout_8"));
+        dsp_man_moduleA_Chl = new QDoubleSpinBox(gb_man_waterA);
+        dsp_man_moduleA_Chl->setObjectName(QString::fromUtf8("dsp_man_moduleA_Chl"));
+        sizePolicy1.setHeightForWidth(dsp_man_moduleA_Chl->sizePolicy().hasHeightForWidth());
+        dsp_man_moduleA_Chl->setSizePolicy(sizePolicy1);
+        dsp_man_moduleA_Chl->setDecimals(0);
+        dsp_man_moduleA_Chl->setMaximum(13.000000000000000);
+        dsp_man_moduleA_Chl->setValue(2.000000000000000);
+
+        verticalLayout_8->addWidget(dsp_man_moduleA_Chl);
+
+        cb_man_moduleA_dir = new QComboBox(gb_man_waterA);
+        cb_man_moduleA_dir->addItem(QString());
+        cb_man_moduleA_dir->addItem(QString());
+        cb_man_moduleA_dir->setObjectName(QString::fromUtf8("cb_man_moduleA_dir"));
+
+        verticalLayout_8->addWidget(cb_man_moduleA_dir);
+
+        dsp_man_moduleA_Cur = new QDoubleSpinBox(gb_man_waterA);
+        dsp_man_moduleA_Cur->setObjectName(QString::fromUtf8("dsp_man_moduleA_Cur"));
+        sizePolicy1.setHeightForWidth(dsp_man_moduleA_Cur->sizePolicy().hasHeightForWidth());
+        dsp_man_moduleA_Cur->setSizePolicy(sizePolicy1);
+        dsp_man_moduleA_Cur->setDecimals(0);
+        dsp_man_moduleA_Cur->setValue(2.000000000000000);
+
+        verticalLayout_8->addWidget(dsp_man_moduleA_Cur);
+
+        cb_man_timeA_water = new QSpinBox(gb_man_waterA);
+        cb_man_timeA_water->setObjectName(QString::fromUtf8("cb_man_timeA_water"));
+        sizePolicy1.setHeightForWidth(cb_man_timeA_water->sizePolicy().hasHeightForWidth());
+        cb_man_timeA_water->setSizePolicy(sizePolicy1);
+        cb_man_timeA_water->setValue(2);
+
+        verticalLayout_8->addWidget(cb_man_timeA_water);
+
+
+        horizontalLayout_7->addWidget(gb_man_waterA);
+
+        gb_man_waterB = new QGroupBox(gManual);
+        gb_man_waterB->setObjectName(QString::fromUtf8("gb_man_waterB"));
+        verticalLayout_10 = new QVBoxLayout(gb_man_waterB);
+        verticalLayout_10->setObjectName(QString::fromUtf8("verticalLayout_10"));
+        dsp_man_moduleB_Chl = new QDoubleSpinBox(gb_man_waterB);
+        dsp_man_moduleB_Chl->setObjectName(QString::fromUtf8("dsp_man_moduleB_Chl"));
+        sizePolicy1.setHeightForWidth(dsp_man_moduleB_Chl->sizePolicy().hasHeightForWidth());
+        dsp_man_moduleB_Chl->setSizePolicy(sizePolicy1);
+        dsp_man_moduleB_Chl->setDecimals(0);
+        dsp_man_moduleB_Chl->setMaximum(13.000000000000000);
+        dsp_man_moduleB_Chl->setValue(2.000000000000000);
+
+        verticalLayout_10->addWidget(dsp_man_moduleB_Chl);
+
+        cb_man_moduleB_dir = new QComboBox(gb_man_waterB);
+        cb_man_moduleB_dir->addItem(QString());
+        cb_man_moduleB_dir->addItem(QString());
+        cb_man_moduleB_dir->setObjectName(QString::fromUtf8("cb_man_moduleB_dir"));
+
+        verticalLayout_10->addWidget(cb_man_moduleB_dir);
+
+        dsp_man_moduleB_Cur = new QDoubleSpinBox(gb_man_waterB);
+        dsp_man_moduleB_Cur->setObjectName(QString::fromUtf8("dsp_man_moduleB_Cur"));
+        sizePolicy1.setHeightForWidth(dsp_man_moduleB_Cur->sizePolicy().hasHeightForWidth());
+        dsp_man_moduleB_Cur->setSizePolicy(sizePolicy1);
+        dsp_man_moduleB_Cur->setDecimals(0);
+        dsp_man_moduleB_Cur->setValue(2.000000000000000);
+
+        verticalLayout_10->addWidget(dsp_man_moduleB_Cur);
+
+        cb_man_timeB_water = new QSpinBox(gb_man_waterB);
+        cb_man_timeB_water->setObjectName(QString::fromUtf8("cb_man_timeB_water"));
+        sizePolicy1.setHeightForWidth(cb_man_timeB_water->sizePolicy().hasHeightForWidth());
+        cb_man_timeB_water->setSizePolicy(sizePolicy1);
+        cb_man_timeB_water->setValue(2);
+
+        verticalLayout_10->addWidget(cb_man_timeB_water);
+
+
+        horizontalLayout_7->addWidget(gb_man_waterB);
+
+        gb_man_waterC = new QGroupBox(gManual);
+        gb_man_waterC->setObjectName(QString::fromUtf8("gb_man_waterC"));
+        verticalLayout_11 = new QVBoxLayout(gb_man_waterC);
+        verticalLayout_11->setObjectName(QString::fromUtf8("verticalLayout_11"));
+        dsp_man_moduleC_Chl = new QDoubleSpinBox(gb_man_waterC);
+        dsp_man_moduleC_Chl->setObjectName(QString::fromUtf8("dsp_man_moduleC_Chl"));
+        sizePolicy1.setHeightForWidth(dsp_man_moduleC_Chl->sizePolicy().hasHeightForWidth());
+        dsp_man_moduleC_Chl->setSizePolicy(sizePolicy1);
+        dsp_man_moduleC_Chl->setDecimals(0);
+        dsp_man_moduleC_Chl->setMaximum(13.000000000000000);
+        dsp_man_moduleC_Chl->setValue(2.000000000000000);
+
+        verticalLayout_11->addWidget(dsp_man_moduleC_Chl);
+
+        cb_man_moduleC_dir = new QComboBox(gb_man_waterC);
+        cb_man_moduleC_dir->addItem(QString());
+        cb_man_moduleC_dir->addItem(QString());
+        cb_man_moduleC_dir->setObjectName(QString::fromUtf8("cb_man_moduleC_dir"));
+
+        verticalLayout_11->addWidget(cb_man_moduleC_dir);
+
+        dsp_man_moduleC_Cur = new QDoubleSpinBox(gb_man_waterC);
+        dsp_man_moduleC_Cur->setObjectName(QString::fromUtf8("dsp_man_moduleC_Cur"));
+        sizePolicy1.setHeightForWidth(dsp_man_moduleC_Cur->sizePolicy().hasHeightForWidth());
+        dsp_man_moduleC_Cur->setSizePolicy(sizePolicy1);
+        dsp_man_moduleC_Cur->setDecimals(0);
+        dsp_man_moduleC_Cur->setValue(2.000000000000000);
+
+        verticalLayout_11->addWidget(dsp_man_moduleC_Cur);
+
+        cb_man_timeC_water = new QSpinBox(gb_man_waterC);
+        cb_man_timeC_water->setObjectName(QString::fromUtf8("cb_man_timeC_water"));
+        sizePolicy1.setHeightForWidth(cb_man_timeC_water->sizePolicy().hasHeightForWidth());
+        cb_man_timeC_water->setSizePolicy(sizePolicy1);
+        cb_man_timeC_water->setValue(2);
+
+        verticalLayout_11->addWidget(cb_man_timeC_water);
+
+
+        horizontalLayout_7->addWidget(gb_man_waterC);
+
+        gb_man_waterD = new QGroupBox(gManual);
+        gb_man_waterD->setObjectName(QString::fromUtf8("gb_man_waterD"));
+        verticalLayout_12 = new QVBoxLayout(gb_man_waterD);
+        verticalLayout_12->setObjectName(QString::fromUtf8("verticalLayout_12"));
+        dsp_man_moduleD_Chl = new QDoubleSpinBox(gb_man_waterD);
+        dsp_man_moduleD_Chl->setObjectName(QString::fromUtf8("dsp_man_moduleD_Chl"));
+        sizePolicy1.setHeightForWidth(dsp_man_moduleD_Chl->sizePolicy().hasHeightForWidth());
+        dsp_man_moduleD_Chl->setSizePolicy(sizePolicy1);
+        dsp_man_moduleD_Chl->setDecimals(0);
+        dsp_man_moduleD_Chl->setMaximum(13.000000000000000);
+        dsp_man_moduleD_Chl->setValue(2.000000000000000);
+
+        verticalLayout_12->addWidget(dsp_man_moduleD_Chl);
+
+        cb_man_moduleD_dir = new QComboBox(gb_man_waterD);
+        cb_man_moduleD_dir->addItem(QString());
+        cb_man_moduleD_dir->addItem(QString());
+        cb_man_moduleD_dir->setObjectName(QString::fromUtf8("cb_man_moduleD_dir"));
+
+        verticalLayout_12->addWidget(cb_man_moduleD_dir);
+
+        dsp_man_moduleD_Cur = new QDoubleSpinBox(gb_man_waterD);
+        dsp_man_moduleD_Cur->setObjectName(QString::fromUtf8("dsp_man_moduleD_Cur"));
+        sizePolicy1.setHeightForWidth(dsp_man_moduleD_Cur->sizePolicy().hasHeightForWidth());
+        dsp_man_moduleD_Cur->setSizePolicy(sizePolicy1);
+        dsp_man_moduleD_Cur->setDecimals(0);
+        dsp_man_moduleD_Cur->setValue(2.000000000000000);
+
+        verticalLayout_12->addWidget(dsp_man_moduleD_Cur);
+
+        cb_man_timeD_water = new QSpinBox(gb_man_waterD);
+        cb_man_timeD_water->setObjectName(QString::fromUtf8("cb_man_timeD_water"));
+        sizePolicy1.setHeightForWidth(cb_man_timeD_water->sizePolicy().hasHeightForWidth());
+        cb_man_timeD_water->setSizePolicy(sizePolicy1);
+        cb_man_timeD_water->setValue(2);
+
+        verticalLayout_12->addWidget(cb_man_timeD_water);
+
+
+        horizontalLayout_7->addWidget(gb_man_waterD);
+
+
+        verticalLayout_13->addLayout(horizontalLayout_7);
+
         btnManually = new QPushButton(gManual);
         btnManually->setObjectName(QString::fromUtf8("btnManually"));
 
-        horizontalLayout_7->addWidget(btnManually);
+        verticalLayout_13->addWidget(btnManually);
 
 
-        verticalLayout_4->addLayout(horizontalLayout_7);
+        verticalLayout_4->addLayout(verticalLayout_13);
 
 
         verticalLayout_3->addWidget(gManual);
@@ -1342,7 +1536,7 @@ public:
         verticalLayout_3->addWidget(gManual_Loop);
 
 
-        verticalLayout_8->addWidget(groupBox);
+        verticalLayout_14->addWidget(groupBox);
 
 
         retranslateUi(frmBalanceBox_WM);
@@ -1350,6 +1544,10 @@ public:
         cbMode->setCurrentIndex(-1);
         btnMode->setDefault(false);
         cbDirection->setCurrentIndex(0);
+        cb_man_moduleA_dir->setCurrentIndex(0);
+        cb_man_moduleB_dir->setCurrentIndex(0);
+        cb_man_moduleC_dir->setCurrentIndex(0);
+        cb_man_moduleD_dir->setCurrentIndex(0);
         cb_auto_dir_M->setCurrentIndex(0);
         cbDirection_loop->setCurrentIndex(1);
 
@@ -1409,6 +1607,78 @@ public:
         time->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\346\214\201\347\273\255\346\227\266\351\227\264", nullptr));
 #endif // QT_CONFIG(tooltip)
         time->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " S", nullptr));
+        gb_man_waterA->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\346\250\241\345\235\227A", nullptr));
+#if QT_CONFIG(tooltip)
+        dsp_man_moduleA_Chl->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\347\224\265\346\265\201", nullptr));
+#endif // QT_CONFIG(tooltip)
+        dsp_man_moduleA_Chl->setPrefix(QCoreApplication::translate("frmBalanceBox_WM", "\351\200\232\351\201\223\357\274\232", nullptr));
+        dsp_man_moduleA_Chl->setSuffix(QString());
+        cb_man_moduleA_dir->setItemText(0, QCoreApplication::translate("frmBalanceBox_WM", "\346\224\276\347\224\265", nullptr));
+        cb_man_moduleA_dir->setItemText(1, QCoreApplication::translate("frmBalanceBox_WM", "\345\205\205\347\224\265", nullptr));
+
+#if QT_CONFIG(tooltip)
+        dsp_man_moduleA_Cur->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\347\224\265\346\265\201", nullptr));
+#endif // QT_CONFIG(tooltip)
+        dsp_man_moduleA_Cur->setPrefix(QString());
+        dsp_man_moduleA_Cur->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " A", nullptr));
+#if QT_CONFIG(tooltip)
+        cb_man_timeA_water->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\346\214\201\347\273\255\346\227\266\351\227\264", nullptr));
+#endif // QT_CONFIG(tooltip)
+        cb_man_timeA_water->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " S", nullptr));
+        gb_man_waterB->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\346\250\241\345\235\227B", nullptr));
+#if QT_CONFIG(tooltip)
+        dsp_man_moduleB_Chl->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\347\224\265\346\265\201", nullptr));
+#endif // QT_CONFIG(tooltip)
+        dsp_man_moduleB_Chl->setPrefix(QCoreApplication::translate("frmBalanceBox_WM", "\351\200\232\351\201\223\357\274\232", nullptr));
+        dsp_man_moduleB_Chl->setSuffix(QString());
+        cb_man_moduleB_dir->setItemText(0, QCoreApplication::translate("frmBalanceBox_WM", "\346\224\276\347\224\265", nullptr));
+        cb_man_moduleB_dir->setItemText(1, QCoreApplication::translate("frmBalanceBox_WM", "\345\205\205\347\224\265", nullptr));
+
+#if QT_CONFIG(tooltip)
+        dsp_man_moduleB_Cur->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\347\224\265\346\265\201", nullptr));
+#endif // QT_CONFIG(tooltip)
+        dsp_man_moduleB_Cur->setPrefix(QString());
+        dsp_man_moduleB_Cur->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " A", nullptr));
+#if QT_CONFIG(tooltip)
+        cb_man_timeB_water->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\346\214\201\347\273\255\346\227\266\351\227\264", nullptr));
+#endif // QT_CONFIG(tooltip)
+        cb_man_timeB_water->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " S", nullptr));
+        gb_man_waterC->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\346\250\241\345\235\227C", nullptr));
+#if QT_CONFIG(tooltip)
+        dsp_man_moduleC_Chl->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\347\224\265\346\265\201", nullptr));
+#endif // QT_CONFIG(tooltip)
+        dsp_man_moduleC_Chl->setPrefix(QCoreApplication::translate("frmBalanceBox_WM", "\351\200\232\351\201\223\357\274\232", nullptr));
+        dsp_man_moduleC_Chl->setSuffix(QString());
+        cb_man_moduleC_dir->setItemText(0, QCoreApplication::translate("frmBalanceBox_WM", "\346\224\276\347\224\265", nullptr));
+        cb_man_moduleC_dir->setItemText(1, QCoreApplication::translate("frmBalanceBox_WM", "\345\205\205\347\224\265", nullptr));
+
+#if QT_CONFIG(tooltip)
+        dsp_man_moduleC_Cur->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\347\224\265\346\265\201", nullptr));
+#endif // QT_CONFIG(tooltip)
+        dsp_man_moduleC_Cur->setPrefix(QString());
+        dsp_man_moduleC_Cur->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " A", nullptr));
+#if QT_CONFIG(tooltip)
+        cb_man_timeC_water->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\346\214\201\347\273\255\346\227\266\351\227\264", nullptr));
+#endif // QT_CONFIG(tooltip)
+        cb_man_timeC_water->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " S", nullptr));
+        gb_man_waterD->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\346\250\241\345\235\227D", nullptr));
+#if QT_CONFIG(tooltip)
+        dsp_man_moduleD_Chl->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\347\224\265\346\265\201", nullptr));
+#endif // QT_CONFIG(tooltip)
+        dsp_man_moduleD_Chl->setPrefix(QCoreApplication::translate("frmBalanceBox_WM", "\351\200\232\351\201\223\357\274\232", nullptr));
+        dsp_man_moduleD_Chl->setSuffix(QString());
+        cb_man_moduleD_dir->setItemText(0, QCoreApplication::translate("frmBalanceBox_WM", "\346\224\276\347\224\265", nullptr));
+        cb_man_moduleD_dir->setItemText(1, QCoreApplication::translate("frmBalanceBox_WM", "\345\205\205\347\224\265", nullptr));
+
+#if QT_CONFIG(tooltip)
+        dsp_man_moduleD_Cur->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\347\224\265\346\265\201", nullptr));
+#endif // QT_CONFIG(tooltip)
+        dsp_man_moduleD_Cur->setPrefix(QString());
+        dsp_man_moduleD_Cur->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " A", nullptr));
+#if QT_CONFIG(tooltip)
+        cb_man_timeD_water->setToolTip(QCoreApplication::translate("frmBalanceBox_WM", "\345\235\207\350\241\241\346\214\201\347\273\255\346\227\266\351\227\264", nullptr));
+#endif // QT_CONFIG(tooltip)
+        cb_man_timeD_water->setSuffix(QCoreApplication::translate("frmBalanceBox_WM", " S", nullptr));
         btnManually->setText(QCoreApplication::translate("frmBalanceBox_WM", "\346\211\213\345\212\250\345\235\207\350\241\241", nullptr));
         gForce->setTitle(QCoreApplication::translate("frmBalanceBox_WM", "\345\274\272\345\210\266\345\235\207\350\241\241\345\217\202\346\225\260", nullptr));
         label_21->setText(QCoreApplication::translate("frmBalanceBox_WM", "    \347\224\265\346\265\201", nullptr));

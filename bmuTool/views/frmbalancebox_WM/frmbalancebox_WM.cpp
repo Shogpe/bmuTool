@@ -133,14 +133,15 @@ void frmBalanceBox_WM::open()
         // 液冷手动均衡UI处理
         ui->splitter_2->hide();
 
-//        for (int i = 0; i < ui->horizontalLayout_12->count(); ++i)
-//        {
-//            QWidget* w = ui->horizontalLayout_12->itemAt(i)->widget();
-//            if (w != NULL)
-//                w->hide();
-//        }
-        ui->label->show();
-        ui->CellID->show();
+        ui->gb_man_waterA->show();
+        ui->gb_man_waterB->show();
+        ui->gb_man_waterC->show();
+        ui->gb_man_waterD->show();
+        ui->label->hide();
+        ui->CellID->hide();
+        ui->cbDirection->hide();
+        ui->doubleI->hide();
+        ui->time->hide();
 
         // 液冷自动均衡UI处理
         ui->auto_1->show();
@@ -165,14 +166,16 @@ void frmBalanceBox_WM::open()
     {
         // 并充手动均衡UI处理
         ui->splitter_2->show();
-//        for (int i = 0; i < ui->horizontalLayout_12->count(); ++i)
-//        {
-//            QWidget* w = ui->horizontalLayout_12->itemAt(i)->widget();
-//            if (w != NULL)
-//                w->show();
-//        }
+
+        ui->gb_man_waterA->hide();
+        ui->gb_man_waterB->hide();
+        ui->gb_man_waterC->hide();
+        ui->gb_man_waterD->hide();
         ui->label->hide();
         ui->CellID->hide();
+        ui->cbDirection->show();
+        ui->doubleI->show();
+        ui->time->show();
 
         // 并充自动均衡UI处理
         ui->auto_1->hide();
@@ -227,20 +230,40 @@ void frmBalanceBox_WM::loadValue() {
 }
 void frmBalanceBox_WM::on_btnManually_clicked() {
     uint8_t val[8] = {0};
+    uint8_t temp = 0;
+
     if(m_board == BalanceBoard::WaterCold)
-    {
-//        CHECK(CurrentID, -1, 31, tr("BMU序号"));
-//        CHECK(ui->CellID->value(), 0, 64, tr("包序号"));
-//        val[0] = ((((uint16_t)curMode)<<8)&0xFF00)               |             // Byte[0]:均衡模式
-//                 (((uint16_t)(CurrentID))&0x00FF)    ;                         // Byte[1]:bmu id
+    {  
+        val[0] = curMode;              // Byte[0]:均衡模式
+        temp  = ((uint8_t)ui->dsp_man_moduleC_Chl->value())&0x0F;
+        temp |= (((uint8_t)ui->dsp_man_moduleD_Chl->value())&0x0F)<<4;
+        val[1] = temp;                 // Byte[1]:模块D和C通道
 
-//        val[1] = (((uint16_t)(ui->CellID->value()-1)<<8)&0xFF00) |             // Byte[2]:均衡通道
-//                 (((uint16_t)(ui->cbDirection->currentIndex() + 1)) & 0x00FF); // Byte[3]:均衡方向 0x01充电 0x02放电
+        temp  = ((uint8_t)ui->dsp_man_moduleA_Chl->value())&0x0F;
+        temp |= (((uint8_t)ui->dsp_man_moduleB_Chl->value())&0x0F)<<4;
+        val[2] = temp;                 // Byte[2]:模块B和A通道
 
-//        val[2] = ((((uint16_t)ui->doubleI->value())<<8) & 0xFF00)|             // Byte[4]:均衡电流A
-//                 (((uint16_t)ui->time->value()) & 0x00FF)        ;             // Byte[5]:均衡时间s
+        temp  = (ui->cb_man_moduleA_dir->currentIndex()+1)&0x03;
+        temp |= ((ui->cb_man_moduleB_dir->currentIndex()+1)&0x03)<<2;
+        temp |= ((ui->cb_man_moduleC_dir->currentIndex()+1)&0x03)<<4;
+        temp |= ((ui->cb_man_moduleD_dir->currentIndex()+1)&0x03)<<6;
+        val[3] = temp;                 // Byte[3]:ABCD通道电流方向0x01放电，0x02充电
 
-//        val[3] = 0;
+        temp  = ((uint8_t)ui->dsp_man_moduleC_Cur->value())&0x0F;
+        temp |= (((uint8_t)ui->dsp_man_moduleD_Cur->value())&0x0F)<<4;
+        val[4] =temp;                  // Byte[4]:模块D和C通道电流
+
+        temp  = ((uint8_t)ui->dsp_man_moduleA_Cur->value())&0x0F;
+        temp |= (((uint8_t)ui->dsp_man_moduleB_Cur->value())&0x0F)<<4;
+        val[5] =temp;                  // Byte[5]:模块B和A通道电流
+
+        temp  = ((uint8_t)ui->cb_man_timeC_water->value())&0x0F;
+        temp |= (((uint8_t)ui->cb_man_timeD_water->value())&0x0F)<<4;
+        val[6] =temp;                  // Byte[6]:模块D和C均衡时间
+
+        temp  = ((uint8_t)ui->cb_man_timeA_water->value())&0x0F;
+        temp |= (((uint8_t)ui->cb_man_timeB_water->value())&0x0F)<<4;
+        val[7] =temp;                  // Byte[7]:模块B和A均衡时间
     }
     else if(m_board == BalanceBoard::MergeCharge)
     {
