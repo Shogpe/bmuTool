@@ -34,6 +34,7 @@ frmSaveLog::frmSaveLog(QWidget *parent) : QWidget(parent), ui(new Ui::frmSaveLog
 
     //设置文件存储目录
     SaveLog::Instance()->setPath(qApp->applicationDirPath() + "/log");
+    this->setWindowFlag(Qt::WindowStaysOnTopHint, true);
 }
 
 frmSaveLog::~frmSaveLog()

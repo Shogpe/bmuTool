@@ -197,8 +197,10 @@ void frmBalanceBox_WM::open()
         }
 
     }
+    this->setWindowFlag(Qt::WindowStaysOnTopHint, true);
     this->layout()->setSizeConstraint(QLayout::SetFixedSize);
     QDialog::open();
+    //QDialog::exec();
 }
 void frmBalanceBox_WM::loadValue() {
     QSettings *settings = new QSettings("config.ini", QSettings::IniFormat);
@@ -235,12 +237,12 @@ void frmBalanceBox_WM::on_btnManually_clicked() {
     if(m_board == BalanceBoard::WaterCold)
     {  
         val[0] = curMode;              // Byte[0]:均衡模式
-        temp  = ((uint8_t)ui->dsp_man_moduleC_Chl->value())&0x0F;
-        temp |= (((uint8_t)ui->dsp_man_moduleD_Chl->value())&0x0F)<<4;
+        temp  = ((uint8_t)ui->dsp_man_moduleC_Chl->value()-1)&0x0F;
+        temp |= (((uint8_t)ui->dsp_man_moduleD_Chl->value()-1)&0x0F)<<4;
         val[1] = temp;                 // Byte[1]:模块D和C通道
 
-        temp  = ((uint8_t)ui->dsp_man_moduleA_Chl->value())&0x0F;
-        temp |= (((uint8_t)ui->dsp_man_moduleB_Chl->value())&0x0F)<<4;
+        temp  = ((uint8_t)ui->dsp_man_moduleA_Chl->value()-1)&0x0F;
+        temp |= (((uint8_t)ui->dsp_man_moduleB_Chl->value()-1)&0x0F)<<4;
         val[2] = temp;                 // Byte[2]:模块B和A通道
 
         temp  = (ui->cb_man_moduleA_dir->currentIndex()+1)&0x03;

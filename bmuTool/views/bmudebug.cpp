@@ -67,6 +67,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     //ui->pb_watchlog->hide();
     //ui->gCommand->hide();
     ui->setupUi(this);
+
     qRegisterMetaType<can_message_t>("can_message_t");
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetFixedSize);
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
@@ -199,8 +200,11 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                         inputBalance_WM->setWindowTitle(tr("液冷板卡均衡"));
                         inputBalance_WM->m_board = BalanceBoard::WaterCold;
                         inputBalance_WM->setMode(mode);
+
                         inputBalance_WM->open();
                         inputBalance_WM->activateWindow();
+
+
                     });
                 }
                 else if(ui->cbProtoVer->currentIndex() == PRO_MERGE)
@@ -248,6 +252,15 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     ui->cbProtoVer->setCurrentIndex(QSettings("config.ini", QSettings::IniFormat).value("bmu/protover", "0").toInt());
     uiChange();
     QList<QPushButton*> btnList = ui->gCommand->findChildren<QPushButton*>();
+
+    #if ENABLE_DEBUG_CMD
+    btnList.append(ui->pb_ModuleA_CH_EN);
+    btnList.append(ui->pb_ModuleB_CH_EN);
+    btnList.append(ui->pb_ModuleC_CH_EN);
+    btnList.append(ui->pb_ModuleD_CH_EN);
+    #endif
+
+
     foreach (QPushButton* btn, btnList) {
         connect(btn, &QPushButton::released, this, &bmuDebug::pushButton_clicked);
     }
@@ -505,6 +518,7 @@ void bmuDebug::uiChange() {
     can_proto_ver = ui->cbProtoVer->currentIndex();
     ui->sn->setText("");
     ui->tabWidget->setTabVisible(1,false);
+    ui->tabWidget->setTabVisible(2,false);
     if (can_proto_ver == PRO_ACTIVE_AND_PASSIVE) {
         //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
         ui->gInfo->setTitle(tr("均衡信息"));
@@ -530,6 +544,10 @@ void bmuDebug::uiChange() {
         ui->errStatus->setStyleSheet("QLabel { color : red; }");
 
     } else if (can_proto_ver == PRO_WATER) {
+        #if ENABLE_DEBUG_CMD
+        ui->tabWidget->setTabVisible(1,TRUE);
+        ui->tabWidget->setTabVisible(2,TRUE);
+        #endif
         //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
         //ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
 
@@ -1183,8 +1201,23 @@ void bmuDebug::uiUpdate() {
         double UMax    = 0;
         int    UMinId  = 0;
         double UMin    = 0;
+        double dCur_A  = 0;
+        double dCur_B  = 0;
+        double dCur_C  = 0;
+        double dCur_D  = 0;
 
         WM_BMU_DATA_T* pBmuData = &m_bmu_data_WM;
+        dCur_A = m_bmu_data_WM.d_BalanceCur[0];
+        dCur_B = m_bmu_data_WM.d_BalanceCur[1];
+        dCur_C = m_bmu_data_WM.d_BalanceCur[2];
+        dCur_D = m_bmu_data_WM.d_BalanceCur[3];
+        for (int i = 0; i < WATER_ModuleCellNum; ++i) {
+            m_bmu_data_WM.d_BalanceCur[i+0*WATER_ModuleCellNum] =dCur_A;
+            m_bmu_data_WM.d_BalanceCur[i+1*WATER_ModuleCellNum] =dCur_B;
+            m_bmu_data_WM.d_BalanceCur[i+2*WATER_ModuleCellNum] =dCur_C;
+            m_bmu_data_WM.d_BalanceCur[i+3*WATER_ModuleCellNum] =dCur_D;
+        }
+
 
         bmuModel->setBmuData(m_bmu_data_WM);
 
@@ -1259,6 +1292,35 @@ void bmuDebug::uiUpdate() {
             ui->BalStatus->setStyleSheet("color:black");
         }
 
+        #if ENABLE_DEBUG_CMD
+        ui->lw_BalStep_A_water->clear();
+        ui->lw_BalStep_B_water->clear();
+        ui->lw_BalStep_C_water->clear();
+        ui->lw_BalStep_D_water->clear();
+        QList<QListWidget*>lwlist;
+        lwlist.append(ui->lw_BalStep_A_water);
+        lwlist.append(ui->lw_BalStep_B_water);
+        lwlist.append(ui->lw_BalStep_C_water);
+        lwlist.append(ui->lw_BalStep_D_water);
+        uint16_t tmp = 0;
+        for (int i = 0; i < 4; ++i) {
+            tmp = (pBmuData->u64_BalStep>>(i*12))&0x0FFF;
+            for (int j = 0; j < 12; ++j) {
+                lwlist[i]->addItem(BalStepStr[j]);
+                if( ((tmp>>j)&0x0001) == 0x00){
+                    lwlist[i]->item(j)->setBackground(Qt::red);
+                }
+            }
+            for (int j = 0; j < 12; ++j) {
+                if( ((tmp>>(11-j))&0x0001) == 0x00){
+                    lwlist[i]->takeItem(11-j);
+                }else
+                {
+                    break;
+                }
+            }
+        }
+        #endif
 
         //ui->errStatus->setText("Error:0x"+QString("%1").arg(err_status,4,16,QChar('0')));
 
@@ -1667,6 +1729,15 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
         case 0x44:  // BMU Boot版本信息
             memcpy(&pBmuData->u8_BMU_BOOTVer[0],&CanPacket.u8Data[0],8);
             break;
+        #if ENABLE_DEBUG_CMD
+        case 0x45: {  // 调试信息
+            //均衡阶段信息
+            if(CanPacket.u8Data[0] == 0x01){
+                uint64_t status = pu8ToU64(CanPacket.u8Data);
+                pBmuData->u64_BalStep = status & 0x0000FFFFFFFFFFFF;
+            }
+        }break;
+        #endif
         case 0x50: // 电池充电容量信息
         case 0x51:
         case 0x52:
@@ -2499,6 +2570,98 @@ void bmuDebug::pushButton_clicked() {
         inputBalance_WM->open();
         inputBalance_WM->activateWindow();
     }
+    #if ENABLE_DEBUG_CMD
+    else if(btn->objectName() == "pb_ModuleA_CH_EN")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_WATER)
+        {
+            uint8_t value[8] = {0xC8,0x01};
+            value[2] = 0x00;
+            value[3] = (uint8_t)ui->sb_moduleA_balCH->value()-1;
+            if(ui->pb_ModuleA_CH_EN->text() == tr("闭合"))
+            {
+                value[4] = 0x01;
+                ui->pb_ModuleA_CH_EN->setText(tr("断开"));
+                ui->pb_ModuleA_CH_EN->setStyleSheet("background-color:green");
+                ui->sb_moduleA_balCH->setEnabled(false);
+            }
+            else
+            {
+                value[4] = 0x02;
+                ui->pb_ModuleA_CH_EN->setText(tr("闭合"));
+                ui->pb_ModuleA_CH_EN->setStyleSheet("background-color:white");
+                ui->sb_moduleA_balCH->setEnabled(true);
+            }
+            doCommandV2_0(value, true,0xD0);
+        }
+    }
+    else if(btn->objectName() == "pb_ModuleB_CH_EN")
+    {
+        if(ui->cbProtoVer->currentIndex() == PRO_WATER)
+        {
+            uint8_t value[8] = {0xC8,0x01};
+            value[2] = 0x01;
+            value[3] = (uint8_t)ui->sb_moduleB_balCH->value()-1;
+            if(ui->pb_ModuleB_CH_EN->text() == tr("闭合"))
+            {
+                value[4] = 0x01;
+                ui->pb_ModuleB_CH_EN->setText(tr("断开"));
+                ui->pb_ModuleB_CH_EN->setStyleSheet("background-color:green");
+                ui->sb_moduleB_balCH->setEnabled(false);
+            }
+            else
+            {
+                value[4] = 0x02;
+                ui->pb_ModuleB_CH_EN->setText(tr("闭合"));
+                ui->pb_ModuleB_CH_EN->setStyleSheet("background-color:white");
+                ui->sb_moduleB_balCH->setEnabled(true);
+            }
+            doCommandV2_0(value, true,0xD0);
+        }
+    }
+    else if(btn->objectName() == "pb_ModuleC_CH_EN")
+    {
+        uint8_t value[8] = {0xC8,0x01};
+        value[2] = 0x02;
+        value[3] = (uint8_t)ui->sb_moduleC_balCH->value()-1;
+        if(ui->pb_ModuleC_CH_EN->text() == tr("闭合"))
+        {
+            value[4] = 0x01;
+            ui->pb_ModuleC_CH_EN->setText(tr("断开"));
+            ui->pb_ModuleC_CH_EN->setStyleSheet("background-color:green");
+            ui->sb_moduleC_balCH->setEnabled(false);
+        }
+        else
+        {
+            value[4] = 0x02;
+            ui->pb_ModuleC_CH_EN->setText(tr("闭合"));
+            ui->pb_ModuleC_CH_EN->setStyleSheet("background-color:white");
+            ui->sb_moduleC_balCH->setEnabled(true);
+        }
+        doCommandV2_0(value, true,0xD0);
+    }
+    else if(btn->objectName() == "pb_ModuleD_CH_EN")
+    {
+        uint8_t value[8] = {0xC8,0x01};
+        value[2] = 0x03;
+        value[3] = (uint8_t)ui->sb_moduleD_balCH->value()-1;
+        if(ui->pb_ModuleD_CH_EN->text() == tr("闭合"))
+        {
+            value[4] = 0x01;
+            ui->pb_ModuleD_CH_EN->setText(tr("断开"));
+            ui->pb_ModuleD_CH_EN->setStyleSheet("background-color:green");
+            ui->sb_moduleD_balCH->setEnabled(false);
+        }
+        else
+        {
+            value[4] = 0x02;
+            ui->pb_ModuleD_CH_EN->setText(tr("闭合"));
+            ui->pb_ModuleD_CH_EN->setStyleSheet("background-color:white");
+            ui->sb_moduleD_balCH->setEnabled(true);
+        }
+        doCommandV2_0(value, true,0xD0);
+    }
+    #endif
 }
 void bmuDebug::writeBarCode(QString v)
 {

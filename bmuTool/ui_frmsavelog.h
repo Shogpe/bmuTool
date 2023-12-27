@@ -53,7 +53,7 @@ public:
     {
         if (frmSaveLog->objectName().isEmpty())
             frmSaveLog->setObjectName(QString::fromUtf8("frmSaveLog"));
-        frmSaveLog->resize(991, 710);
+        frmSaveLog->resize(500, 400);
         horizontalLayout = new QHBoxLayout(frmSaveLog);
         horizontalLayout->setObjectName(QString::fromUtf8("horizontalLayout"));
         txtMain = new QTextEdit(frmSaveLog);

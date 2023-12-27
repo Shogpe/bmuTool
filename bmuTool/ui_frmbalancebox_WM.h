@@ -31,7 +31,7 @@ QT_BEGIN_NAMESPACE
 class Ui_frmBalanceBox_WM
 {
 public:
-    QVBoxLayout *verticalLayout_14;
+    QHBoxLayout *horizontalLayout_20;
     QGroupBox *groupBox;
     QVBoxLayout *verticalLayout_3;
     QHBoxLayout *horizontalLayout_8;
@@ -250,10 +250,10 @@ public:
         sizePolicy.setVerticalStretch(0);
         sizePolicy.setHeightForWidth(frmBalanceBox_WM->sizePolicy().hasHeightForWidth());
         frmBalanceBox_WM->setSizePolicy(sizePolicy);
-        verticalLayout_14 = new QVBoxLayout(frmBalanceBox_WM);
-        verticalLayout_14->setSpacing(0);
-        verticalLayout_14->setObjectName(QString::fromUtf8("verticalLayout_14"));
-        verticalLayout_14->setContentsMargins(0, 0, 0, 0);
+        horizontalLayout_20 = new QHBoxLayout(frmBalanceBox_WM);
+        horizontalLayout_20->setSpacing(0);
+        horizontalLayout_20->setObjectName(QString::fromUtf8("horizontalLayout_20"));
+        horizontalLayout_20->setContentsMargins(0, 0, 0, 0);
         groupBox = new QGroupBox(frmBalanceBox_WM);
         groupBox->setObjectName(QString::fromUtf8("groupBox"));
         sizePolicy.setHeightForWidth(groupBox->sizePolicy().hasHeightForWidth());
@@ -516,8 +516,9 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleA_Chl->sizePolicy().hasHeightForWidth());
         dsp_man_moduleA_Chl->setSizePolicy(sizePolicy1);
         dsp_man_moduleA_Chl->setDecimals(0);
+        dsp_man_moduleA_Chl->setMinimum(1.000000000000000);
         dsp_man_moduleA_Chl->setMaximum(13.000000000000000);
-        dsp_man_moduleA_Chl->setValue(2.000000000000000);
+        dsp_man_moduleA_Chl->setValue(1.000000000000000);
 
         verticalLayout_8->addWidget(dsp_man_moduleA_Chl);
 
@@ -533,7 +534,8 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleA_Cur->sizePolicy().hasHeightForWidth());
         dsp_man_moduleA_Cur->setSizePolicy(sizePolicy1);
         dsp_man_moduleA_Cur->setDecimals(0);
-        dsp_man_moduleA_Cur->setValue(2.000000000000000);
+        dsp_man_moduleA_Cur->setMaximum(2.000000000000000);
+        dsp_man_moduleA_Cur->setValue(1.000000000000000);
 
         verticalLayout_8->addWidget(dsp_man_moduleA_Cur);
 
@@ -541,7 +543,7 @@ public:
         cb_man_timeA_water->setObjectName(QString::fromUtf8("cb_man_timeA_water"));
         sizePolicy1.setHeightForWidth(cb_man_timeA_water->sizePolicy().hasHeightForWidth());
         cb_man_timeA_water->setSizePolicy(sizePolicy1);
-        cb_man_timeA_water->setValue(2);
+        cb_man_timeA_water->setValue(1);
 
         verticalLayout_8->addWidget(cb_man_timeA_water);
 
@@ -557,6 +559,7 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleB_Chl->sizePolicy().hasHeightForWidth());
         dsp_man_moduleB_Chl->setSizePolicy(sizePolicy1);
         dsp_man_moduleB_Chl->setDecimals(0);
+        dsp_man_moduleB_Chl->setMinimum(1.000000000000000);
         dsp_man_moduleB_Chl->setMaximum(13.000000000000000);
         dsp_man_moduleB_Chl->setValue(2.000000000000000);
 
@@ -574,7 +577,8 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleB_Cur->sizePolicy().hasHeightForWidth());
         dsp_man_moduleB_Cur->setSizePolicy(sizePolicy1);
         dsp_man_moduleB_Cur->setDecimals(0);
-        dsp_man_moduleB_Cur->setValue(2.000000000000000);
+        dsp_man_moduleB_Cur->setMaximum(2.000000000000000);
+        dsp_man_moduleB_Cur->setValue(0.000000000000000);
 
         verticalLayout_10->addWidget(dsp_man_moduleB_Cur);
 
@@ -598,8 +602,9 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleC_Chl->sizePolicy().hasHeightForWidth());
         dsp_man_moduleC_Chl->setSizePolicy(sizePolicy1);
         dsp_man_moduleC_Chl->setDecimals(0);
+        dsp_man_moduleC_Chl->setMinimum(1.000000000000000);
         dsp_man_moduleC_Chl->setMaximum(13.000000000000000);
-        dsp_man_moduleC_Chl->setValue(2.000000000000000);
+        dsp_man_moduleC_Chl->setValue(3.000000000000000);
 
         verticalLayout_11->addWidget(dsp_man_moduleC_Chl);
 
@@ -615,7 +620,8 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleC_Cur->sizePolicy().hasHeightForWidth());
         dsp_man_moduleC_Cur->setSizePolicy(sizePolicy1);
         dsp_man_moduleC_Cur->setDecimals(0);
-        dsp_man_moduleC_Cur->setValue(2.000000000000000);
+        dsp_man_moduleC_Cur->setMaximum(2.000000000000000);
+        dsp_man_moduleC_Cur->setValue(0.000000000000000);
 
         verticalLayout_11->addWidget(dsp_man_moduleC_Cur);
 
@@ -623,7 +629,7 @@ public:
         cb_man_timeC_water->setObjectName(QString::fromUtf8("cb_man_timeC_water"));
         sizePolicy1.setHeightForWidth(cb_man_timeC_water->sizePolicy().hasHeightForWidth());
         cb_man_timeC_water->setSizePolicy(sizePolicy1);
-        cb_man_timeC_water->setValue(2);
+        cb_man_timeC_water->setValue(3);
 
         verticalLayout_11->addWidget(cb_man_timeC_water);
 
@@ -639,8 +645,9 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleD_Chl->sizePolicy().hasHeightForWidth());
         dsp_man_moduleD_Chl->setSizePolicy(sizePolicy1);
         dsp_man_moduleD_Chl->setDecimals(0);
+        dsp_man_moduleD_Chl->setMinimum(1.000000000000000);
         dsp_man_moduleD_Chl->setMaximum(13.000000000000000);
-        dsp_man_moduleD_Chl->setValue(2.000000000000000);
+        dsp_man_moduleD_Chl->setValue(4.000000000000000);
 
         verticalLayout_12->addWidget(dsp_man_moduleD_Chl);
 
@@ -656,7 +663,8 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleD_Cur->sizePolicy().hasHeightForWidth());
         dsp_man_moduleD_Cur->setSizePolicy(sizePolicy1);
         dsp_man_moduleD_Cur->setDecimals(0);
-        dsp_man_moduleD_Cur->setValue(2.000000000000000);
+        dsp_man_moduleD_Cur->setMaximum(2.000000000000000);
+        dsp_man_moduleD_Cur->setValue(0.000000000000000);
 
         verticalLayout_12->addWidget(dsp_man_moduleD_Cur);
 
@@ -664,7 +672,7 @@ public:
         cb_man_timeD_water->setObjectName(QString::fromUtf8("cb_man_timeD_water"));
         sizePolicy1.setHeightForWidth(cb_man_timeD_water->sizePolicy().hasHeightForWidth());
         cb_man_timeD_water->setSizePolicy(sizePolicy1);
-        cb_man_timeD_water->setValue(2);
+        cb_man_timeD_water->setValue(4);
 
         verticalLayout_12->addWidget(cb_man_timeD_water);
 
@@ -1536,7 +1544,7 @@ public:
         verticalLayout_3->addWidget(gManual_Loop);
 
 
-        verticalLayout_14->addWidget(groupBox);
+        horizontalLayout_20->addWidget(groupBox);
 
 
         retranslateUi(frmBalanceBox_WM);

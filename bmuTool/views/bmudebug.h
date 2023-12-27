@@ -13,6 +13,8 @@
 #include "localidsetform.h"
 #include "singlebmumodel.h"
 
+
+
 struct BMUInfor
 {
     bool GetALLAddrFlag;
@@ -51,6 +53,9 @@ class bmuDebug : public QWidget {
 #define PRO_ACTIVE_AND_PASSIVE 0 // 主动与被动均衡
 #define PRO_MERGE    1 // 并充
 #define PRO_WATER    2 // 液冷
+#define ENABLE_DEBUG_CMD 1
+#define WATER_Modules  4
+#define WATER_ModuleCellNum  13
 
 
 public:
@@ -104,6 +109,10 @@ private:
     void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
     void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
     uint16_t err_status_wm = 0;
+    #if ENABLE_DEBUG_CMD
+    QString BalStepStr[12] = {tr("获取通道"),tr("预使能通道"),tr("预充pwm输出"),tr("停止预充"),tr("闭合均衡通道"),tr("检查均衡总线正对地电压"),
+                              tr("启动均衡输出"),tr("均衡中"),tr("副边电流检查，以及能量统计"),tr("副边电容放电占空比初始化"),tr("停止均衡"),tr("开始副边电容放电")};
+    #endif
 
 private:
     Ui::bmuDebug *ui;
