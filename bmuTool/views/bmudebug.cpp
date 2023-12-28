@@ -1201,23 +1201,8 @@ void bmuDebug::uiUpdate() {
         double UMax    = 0;
         int    UMinId  = 0;
         double UMin    = 0;
-        double dCur_A  = 0;
-        double dCur_B  = 0;
-        double dCur_C  = 0;
-        double dCur_D  = 0;
 
         WM_BMU_DATA_T* pBmuData = &m_bmu_data_WM;
-        dCur_A = m_bmu_data_WM.d_BalanceCur[0];
-        dCur_B = m_bmu_data_WM.d_BalanceCur[1];
-        dCur_C = m_bmu_data_WM.d_BalanceCur[2];
-        dCur_D = m_bmu_data_WM.d_BalanceCur[3];
-        for (int i = 0; i < WATER_ModuleCellNum; ++i) {
-            m_bmu_data_WM.d_BalanceCur[i+0*WATER_ModuleCellNum] =dCur_A;
-            m_bmu_data_WM.d_BalanceCur[i+1*WATER_ModuleCellNum] =dCur_B;
-            m_bmu_data_WM.d_BalanceCur[i+2*WATER_ModuleCellNum] =dCur_C;
-            m_bmu_data_WM.d_BalanceCur[i+3*WATER_ModuleCellNum] =dCur_D;
-        }
-
 
         bmuModel->setBmuData(m_bmu_data_WM);
 
@@ -1648,24 +1633,40 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
            pBmuData->u64_ChlLockStatus = pu8ToU64(&CanPacket.u8Data[0]);                     //通道56-1故障/闭锁状态
            break;
         case 0x0A:  // 主动均衡概要信息3
-            pBmuData->d_BalanceCur[0] = (CanPacket.u8Data[0]-100) / 10.0;                      //通道1均衡电流
-            pBmuData->d_BalanceCur[1] = (CanPacket.u8Data[1]-100) / 10.0;                      //通道2均衡电流
-            pBmuData->d_BalanceCur[2] = (CanPacket.u8Data[2]-100) / 10.0;                      //通道3均衡电流
-            pBmuData->d_BalanceCur[3] = (CanPacket.u8Data[3]-100) / 10.0;                      //通道4均衡电流
-            pBmuData->d_BalanceCur[4] = (CanPacket.u8Data[4]-100) / 10.0;                      //通道5均衡电流
-            pBmuData->d_BalanceCur[5] = (CanPacket.u8Data[5]-100) / 10.0;                      //通道6均衡电流
-            pBmuData->d_BalanceCur[6] = (CanPacket.u8Data[6]-100) / 10.0;                      //通道7均衡电流
-            pBmuData->d_BalanceCur[7] = (CanPacket.u8Data[7]-100) / 10.0;                      //通道8均衡电流
+            if(this->can_proto_ver == PRO_MERGE){
+                pBmuData->d_BalanceCur[0] = (CanPacket.u8Data[0]-100) / 10.0;                      //通道1均衡电流
+                pBmuData->d_BalanceCur[1] = (CanPacket.u8Data[1]-100) / 10.0;                      //通道2均衡电流
+                pBmuData->d_BalanceCur[2] = (CanPacket.u8Data[2]-100) / 10.0;                      //通道3均衡电流
+                pBmuData->d_BalanceCur[3] = (CanPacket.u8Data[3]-100) / 10.0;                      //通道4均衡电流
+                pBmuData->d_BalanceCur[4] = (CanPacket.u8Data[4]-100) / 10.0;                      //通道5均衡电流
+                pBmuData->d_BalanceCur[5] = (CanPacket.u8Data[5]-100) / 10.0;                      //通道6均衡电流
+                pBmuData->d_BalanceCur[6] = (CanPacket.u8Data[6]-100) / 10.0;                      //通道7均衡电流
+                pBmuData->d_BalanceCur[7] = (CanPacket.u8Data[7]-100) / 10.0;                      //通道8均衡电流
+                pBmuData->bl_isWaterVersion = false;
+            }else if(this->can_proto_ver == PRO_WATER){
+                pBmuData->d_BalanceCurWater[0] = (CanPacket.u8Data[0]-100) / 10.0;  //模块A均衡电流
+                pBmuData->d_BalanceCurWater[1] = (CanPacket.u8Data[1]-100) / 10.0;  //模块B均衡电流
+                pBmuData->d_BalanceCurWater[2] = (CanPacket.u8Data[2]-100) / 10.0;  //模块C均衡电流
+                pBmuData->d_BalanceCurWater[3] = (CanPacket.u8Data[3]-100) / 10.0;  //模块D均衡电流
+                pBmuData->bl_isWaterVersion = true;
+            }
+
             break;
         case 0x0B:  // 主动均衡概要信息4
-            pBmuData->d_BalanceCur[8]  = (CanPacket.u8Data[0]-100) / 10.0;                     //通道9均衡电流
-            pBmuData->d_BalanceCur[9]  = (CanPacket.u8Data[1]-100) / 10.0;                     //通道10均衡电流
-            pBmuData->d_BalanceCur[10] = (CanPacket.u8Data[2]-100) / 10.0;                     //通道11均衡电流
-            pBmuData->d_BalanceCur[11] = (CanPacket.u8Data[3]-100) / 10.0;                     //通道12均衡电流
-            pBmuData->d_BalanceCur[12] = (CanPacket.u8Data[4]-100) / 10.0;                     //通道13均衡电流
-            pBmuData->d_BalanceCur[13] = (CanPacket.u8Data[5]-100) / 10.0;                     //通道14均衡电流
-            pBmuData->d_BalanceCur[14] = (CanPacket.u8Data[6]-100) / 10.0;                     //通道15均衡电流
-            pBmuData->d_BalanceCur[15] = (CanPacket.u8Data[7]-100) / 10.0;                     //通道16均衡电流
+            if(this->can_proto_ver == PRO_MERGE){
+                pBmuData->d_BalanceCur[8]  = (CanPacket.u8Data[0]-100) / 10.0;                     //通道9均衡电流
+                pBmuData->d_BalanceCur[9]  = (CanPacket.u8Data[1]-100) / 10.0;                     //通道10均衡电流
+                pBmuData->d_BalanceCur[10] = (CanPacket.u8Data[2]-100) / 10.0;                     //通道11均衡电流
+                pBmuData->d_BalanceCur[11] = (CanPacket.u8Data[3]-100) / 10.0;                     //通道12均衡电流
+                pBmuData->d_BalanceCur[12] = (CanPacket.u8Data[4]-100) / 10.0;                     //通道13均衡电流
+                pBmuData->d_BalanceCur[13] = (CanPacket.u8Data[5]-100) / 10.0;                     //通道14均衡电流
+                pBmuData->d_BalanceCur[14] = (CanPacket.u8Data[6]-100) / 10.0;                     //通道15均衡电流
+                pBmuData->d_BalanceCur[15] = (CanPacket.u8Data[7]-100) / 10.0;                     //通道16均衡电流
+                pBmuData->bl_isWaterVersion = false;
+            }else if(this->can_proto_ver == PRO_WATER){
+                pBmuData->bl_isWaterVersion = true;
+            }
+
             break;
         case 0x10: // 单体电压信息
         case 0x11:

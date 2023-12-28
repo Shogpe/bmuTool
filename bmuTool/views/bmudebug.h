@@ -54,8 +54,7 @@ class bmuDebug : public QWidget {
 #define PRO_MERGE    1 // 并充
 #define PRO_WATER    2 // 液冷
 #define ENABLE_DEBUG_CMD 1
-#define WATER_Modules  4
-#define WATER_ModuleCellNum  13
+
 
 
 public:

@@ -220,8 +220,12 @@ void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
 
         // 显示均衡电流
         if ((bmu_data.u64_BalanceStatus >> row) & 0x01) {
-            //status << tr(" %1A").arg(bmu_data.d_BalanceCur[row]);
-            status<<QString::number(bmu_data.d_BalanceCur[row],'f',1)<<" A" ;
+            if(bmu_data.bl_isWaterVersion){
+                status<<QString::number(bmu_data.d_BalanceCurWater[row/SYS_ModuleCellNum_WATER],'f',1)<<" A" ;
+            }else{
+                status<<QString::number(bmu_data.d_BalanceCur[row],'f',1)<<" A" ;
+            }
+
         }
         row_data << status.join(",");
         data.append(row_data);

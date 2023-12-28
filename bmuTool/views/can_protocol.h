@@ -197,6 +197,8 @@ typedef struct {
 #define SYS_MAX_BMU_CellNum  64  // 最大单体个数
 #define SYS_MAX_BMU_PackTNum 64  // 最大模组温度个数
 #define SYS_MAX_BMU_PoleTNum 4   // 最大极柱温度个数
+#define SYS_Modules_WATER    4       // 液冷协议最大模块数
+#define SYS_ModuleCellNum_WATER  13  // 液冷协议模块内电池数
 #define SYS_MAX_BMU_TempNum  (SYS_MAX_BMU_PackTNum + SYS_MAX_BMU_PoleTNum)
 // 数据结构体
 typedef struct
@@ -333,6 +335,8 @@ typedef struct
     uint64_t u64_ChlLockStatus;                   // 通道故障状态
 
     double d_BalanceCur[SYS_MAX_BMU_PackTNum];    // 均衡电流
+    double d_BalanceCurWater[SYS_Modules_WATER];  // 液冷版本均衡电流
+
 
     double d_Ucell[SYS_MAX_BMU_CellNum];          // 单体电压
 
@@ -363,6 +367,8 @@ typedef struct
     double  d_UcellMaxHis;
     uint8_t u8_UcellMinHisId;
     double  d_UcellMinHis;
+
+    bool bl_isWaterVersion;
 
 }WM_BMU_DATA_T;
 
