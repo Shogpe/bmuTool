@@ -9,8 +9,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>434</width>
-    <height>1026</height>
+    <width>557</width>
+    <height>1368</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -552,7 +552,7 @@
                    <number>0</number>
                   </property>
                   <property name="maximum">
-                   <double>2.000000000000000</double>
+                   <double>6.000000000000000</double>
                   </property>
                   <property name="value">
                    <double>1.000000000000000</double>
@@ -656,7 +656,7 @@
                    <number>0</number>
                   </property>
                   <property name="maximum">
-                   <double>2.000000000000000</double>
+                   <double>6.000000000000000</double>
                   </property>
                   <property name="value">
                    <double>0.000000000000000</double>
@@ -760,7 +760,7 @@
                    <number>0</number>
                   </property>
                   <property name="maximum">
-                   <double>2.000000000000000</double>
+                   <double>6.000000000000000</double>
                   </property>
                   <property name="value">
                    <double>0.000000000000000</double>
@@ -864,7 +864,7 @@
                    <number>0</number>
                   </property>
                   <property name="maximum">
-                   <double>2.000000000000000</double>
+                   <double>6.000000000000000</double>
                   </property>
                   <property name="value">
                    <double>0.000000000000000</double>

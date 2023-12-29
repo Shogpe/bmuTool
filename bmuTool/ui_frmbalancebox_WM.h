@@ -244,7 +244,7 @@ public:
         if (frmBalanceBox_WM->objectName().isEmpty())
             frmBalanceBox_WM->setObjectName(QString::fromUtf8("frmBalanceBox_WM"));
         frmBalanceBox_WM->setWindowModality(Qt::ApplicationModal);
-        frmBalanceBox_WM->resize(434, 1026);
+        frmBalanceBox_WM->resize(557, 1368);
         QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
         sizePolicy.setHorizontalStretch(0);
         sizePolicy.setVerticalStretch(0);
@@ -534,7 +534,7 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleA_Cur->sizePolicy().hasHeightForWidth());
         dsp_man_moduleA_Cur->setSizePolicy(sizePolicy1);
         dsp_man_moduleA_Cur->setDecimals(0);
-        dsp_man_moduleA_Cur->setMaximum(2.000000000000000);
+        dsp_man_moduleA_Cur->setMaximum(6.000000000000000);
         dsp_man_moduleA_Cur->setValue(1.000000000000000);
 
         verticalLayout_8->addWidget(dsp_man_moduleA_Cur);
@@ -577,7 +577,7 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleB_Cur->sizePolicy().hasHeightForWidth());
         dsp_man_moduleB_Cur->setSizePolicy(sizePolicy1);
         dsp_man_moduleB_Cur->setDecimals(0);
-        dsp_man_moduleB_Cur->setMaximum(2.000000000000000);
+        dsp_man_moduleB_Cur->setMaximum(6.000000000000000);
         dsp_man_moduleB_Cur->setValue(0.000000000000000);
 
         verticalLayout_10->addWidget(dsp_man_moduleB_Cur);
@@ -620,7 +620,7 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleC_Cur->sizePolicy().hasHeightForWidth());
         dsp_man_moduleC_Cur->setSizePolicy(sizePolicy1);
         dsp_man_moduleC_Cur->setDecimals(0);
-        dsp_man_moduleC_Cur->setMaximum(2.000000000000000);
+        dsp_man_moduleC_Cur->setMaximum(6.000000000000000);
         dsp_man_moduleC_Cur->setValue(0.000000000000000);
 
         verticalLayout_11->addWidget(dsp_man_moduleC_Cur);
@@ -663,7 +663,7 @@ public:
         sizePolicy1.setHeightForWidth(dsp_man_moduleD_Cur->sizePolicy().hasHeightForWidth());
         dsp_man_moduleD_Cur->setSizePolicy(sizePolicy1);
         dsp_man_moduleD_Cur->setDecimals(0);
-        dsp_man_moduleD_Cur->setMaximum(2.000000000000000);
+        dsp_man_moduleD_Cur->setMaximum(6.000000000000000);
         dsp_man_moduleD_Cur->setValue(0.000000000000000);
 
         verticalLayout_12->addWidget(dsp_man_moduleD_Cur);
