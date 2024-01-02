@@ -102,12 +102,15 @@ private:
     void doCommandV2_0(uint16_t value[4],int ptp, uint8_t pf);
     bool parseData_v2_0(can_message_t &msg);
 
+
     frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
     void writeBarCode_WM(QString v);
     void ParseBootVer_WM(WM_BMU_DATA_T* pBmuData);
     void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
     void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
     uint16_t err_status_wm = 0;
+
+
     #if ENABLE_DEBUG_CMD
     QString BalStepStr[12] = {tr("获取通道"),tr("预使能通道"),tr("预充pwm输出"),tr("停止预充"),tr("闭合均衡通道"),tr("检查均衡总线正对地电压"),
                               tr("启动均衡输出"),tr("均衡中"),tr("副边电流检查，以及能量统计"),tr("副边电容放电占空比初始化"),tr("停止均衡"),tr("开始副边电容放电")};
@@ -127,6 +130,7 @@ private:
     bmuInfor_request_flag_t bmu_REQ_flag;// bmu请求相关信息使能标志
     int  currentBMUID;
     bool PTPFlag;                  // 广播报文标志
+
 
 
     void uiChange();

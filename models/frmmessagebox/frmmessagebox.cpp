@@ -5,7 +5,6 @@
 
 frmMessageBox::frmMessageBox(QWidget *parent) : QDialog(parent), ui(new Ui::frmMessageBox) {
     ui->setupUi(this);
-
     // this->mousePressed = false;
     //设置窗体标题栏隐藏
     this->setWindowFlags(Qt::WindowTitleHint);

@@ -64,7 +64,7 @@ int main(int argc, char* argv[]) {
 
     //设置左上角图标-图片文件
     // titleBar.setPixmap(QUIWidget::Lab_Ico, ":/main.ico");
-    titleBar.setWindowFlag(Qt::WindowStaysOnTopHint, true);
+    //titleBar.setWindowFlag(Qt::WindowStaysOnTopHint, true);
     titleBar.show();
     //LogManager::instance()->debug_log_console_on();
     return a.exec();

@@ -165,6 +165,7 @@ private slots:
 
     void on_pb_update_app_status_clicked();
     void on_pb_update_boot_status_clicked();
+    void menuClicked();
 
 //    void on_pushButton_clicked();
 //    void on_pushButton_2_clicked();
@@ -182,6 +183,7 @@ private:
     int proVersion;
 
     bool _canOpenIsOk;
+    bool autoAddrTriggerFlag;//自动寻址触发标志
 
     QMap<int,BMU_STATUS_T*>app_auto_dic;
     QMap<int,BMU_BOOT_T*>boot_auto_dic;
@@ -189,6 +191,7 @@ private:
     QMap<int,APP_AutoUPLoad_WM*>app_auto_dic_wm;       // 接收所有板卡主动上传的app报文
     QMap<int,BOOT_AutoUPLoad_WM*>boot_auto_dic_wm;     // 接收所有板卡主动上传的boot报文
     QMap<uint,board_addr_t*>addrDic;
+    uint8_t rxSearchIdTemp[8];
     //QMap<uint,board_addr_t*>addrDic_wm;
 
 
@@ -199,11 +202,14 @@ private:
     void recvieCANData(can_message_t &msg);
     void RefreshDevList(void);
     void SendMesGetALLAddr(int proVersion);
+    void SendCANMes_WM(uint8_t id,uint8_t value[8],int ptp, uint8_t pf);
 
     void UpDateBootStatusUI();
     void UpDateBMUStatusUI();
     void UpDateBootStatusUI_WM();
     void UpDateBMUStatusUI_WM();
+
+    void AutoSearchAddr(bool ok);
 
 
     void uiChange();

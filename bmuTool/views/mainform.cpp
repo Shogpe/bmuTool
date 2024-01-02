@@ -21,7 +21,7 @@ MainForm::MainForm(QWidget *parent) :
 {
     ui->setupUi(this);
 
-    bmutestList.clear();
+    bmutestList.clear(); 
 
     // 相关UI显示初始化
     ui->btnOpenListen->hide();
@@ -36,6 +36,15 @@ MainForm::MainForm(QWidget *parent) :
     ui->tb_BMUStatus->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tb_BootStatus->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
+    // 自动寻址操作
+    ui->pb_autoAddr->setContextMenuPolicy(Qt::CustomContextMenu);
+    QMenu* AutoAddrlMenu = new QMenu(this);
+    AutoAddrlMenu->addAction(tr("自动寻址"), this, &MainForm::menuClicked);
+    AutoAddrlMenu->actions().constLast()->setObjectName("auto_addr");
+    AutoAddrlMenu->addAction(tr("地址重置"), this, &MainForm::menuClicked);
+    AutoAddrlMenu->actions().constLast()->setObjectName("reset_addr");
+    ui->pb_autoAddr->setMenu(AutoAddrlMenu);
+
     // 加载一些本地保存的参数
     ui->CANBaudrate->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/baudrate", "125K").toString());
 
@@ -47,7 +56,7 @@ MainForm::MainForm(QWidget *parent) :
     connect(ui->btnHome, &QPushButton::clicked, this, &MainForm::btnClick);
     connect(ui->btnAdd, &QPushButton::clicked, this, &MainForm::btnClick);
     connect(ui->pb_RefreshDev, &QPushButton::clicked, this, &MainForm::btnClick);
-    connect(ui->btnAddxxx, &QPushButton::clicked, this, &MainForm::btnClick);
+//    connect(ui->btnAddxxx, &QPushButton::clicked, this, &MainForm::btnClick);
 //    connect(ui->tableView, &QTableView::doubleClicked, this, [this](const QModelIndex &index) {
 //        ui->stackedWidget->setCurrentIndex(index.row() + 1);
 //        qDebug() << index.row() << index.column();
@@ -56,8 +65,8 @@ MainForm::MainForm(QWidget *parent) :
     ui->btnHome->setIcon(QIcon(IconHelper::Instance()->getPixmap("black", fa::home, 30, 32, 32)));
     ui->btnAdd->setIcon(QIcon(IconHelper::Instance()->getPixmap("black", fa::plus, 30, 32, 32)));
     ui->pb_RefreshDev->setToolTip(tr("广播获取ID帧，刷新设备列表"));
-    ui->btnAddxxx->setToolTip(tr("Add the device whose AP is not CUBCHG100"));
-    ui->btnAddxxx->hide();
+//   ui->btnAddxxx->setToolTip(tr("Add the device whose AP is not CUBCHG100"));
+//   ui->btnAddxxx->hide();
     m_can = new ECanClass();
     m_thread = new CanReadThread;
     m_thread->setCan(m_can);
@@ -81,6 +90,7 @@ MainForm::MainForm(QWidget *parent) :
     uiChange();
 
     Init_dv_BMSProtocol();
+
 }
 MainForm::~MainForm()
 {
@@ -96,6 +106,37 @@ MainForm::~MainForm()
     while(m_thread->isRunning());
     if (m_can) delete m_can;
     delete ui;
+}
+
+
+// 液冷与并充协议发送接口
+void MainForm::SendCANMes_WM(uint8_t id,uint8_t value[8],int ptp, uint8_t pf)
+{
+    uint8_t bmu_id = id;
+    can_message_t msg;
+    if (ptp) {
+        msg.id = 0x18D0F100 | bmu_id | ((uint32_t)pf << 16);
+    } else {
+        msg.id = 0x18D0F1FF | ((uint32_t)pf << 16);
+    }
+    msg.dlc = 8;
+    msg.RTR = 0;
+    msg.IDE = 1;
+    memset(msg.data, 0, msg.dlc);
+
+    msg.data[0] = value[0];
+    msg.data[1] = value[1];
+
+    msg.data[2] = value[2];
+    msg.data[3] = value[3];
+
+    msg.data[4] = value[4];
+    msg.data[5] = value[5];
+
+    msg.data[6] = value[6];
+    msg.data[7] = value[7];
+
+    m_can->Write(msg);
 }
 
 void MainForm::SendMesGetALLAddr(int proVersion)
@@ -123,6 +164,93 @@ void MainForm::SendMesGetALLAddr(int proVersion)
     }
 }
 
+void MainForm::menuClicked() {
+    QAction* act = (QAction*)sender();
+    qDebug() << act->objectName();
+    if(act->objectName() == "auto_addr"){
+        autoAddrTriggerFlag = true;
+
+    }else if(act->objectName() == "reset_addr")
+    {
+        uint8_t value[8] = {0xA5,0xAA,0x55,0xAA};
+        // 仅广播写
+        SendCANMes_WM(0xFF,value,0,0xD0);
+    }
+}
+
+// 上位机的自动寻址功能需要一些硬件外部条件
+// 当只有一个板子需要寻址时，需要外部给低电平信号给addrin,可以一直供着，直到下一次寻址再提供低电平
+// 当有多个板子串联起来后，就需要额外的板子去提供一个低电平信号，且这个控制信号需要受上位机控制
+void MainForm::AutoSearchAddr(bool ok)
+{
+    if(ok != true){
+        return;
+    }
+    static uint8_t step = 0;
+    static uint8_t ID = 1;
+
+    if(autoAddrTriggerFlag){
+        switch (step) {
+        case 0:
+            {
+                // 触发重新寻址
+                uint8_t value[8] = {0xA5,0xAA,0x55,0xAA};
+                // 仅广播写
+                SendCANMes_WM(0xFF,value,0,0xD0);
+                step++;
+                break;
+            }
+        case 1:
+            {
+                // 将当前addrin电平为低的板卡ID置为1
+                uint8_t value[8] = {0xA5,0x55};
+                value[3] = ID;
+                // 仅广播写
+                SendCANMes_WM(0xFF,value,0,0xD0);
+                memset(rxSearchIdTemp,0,8);
+                step = 2;
+                break;
+            }
+        case 2:
+            {   // 收到寻址确认命令
+                if(rxSearchIdTemp[0] == 0xA5 &&
+                   rxSearchIdTemp[1] == 0x55 &&
+                   rxSearchIdTemp[3] == ID){
+
+                    // 将当前ID的板子的地址电平输出为低
+                    uint8_t value[8] = {0xA5,0x33};
+                    // 仅点对点写
+                    SendCANMes_WM(ID,value,1,0xD0);
+                    memset(rxSearchIdTemp,0,8);
+                    ID++;
+                    step = 3;
+                }else{
+                    // 未收到寻址确认指令，退出此次寻址
+                    autoAddrTriggerFlag = false;
+                    ID = 1;
+                    step = 0;
+                    memset(rxSearchIdTemp,0,8);
+                    myHelper::ShowMessageBoxInfo(tr("搜寻结束"));
+                }
+                break;
+            }
+        case 3:
+            {
+                if(ID>=3){
+                    // 将当前ID-1的板子的地址电平输出为高
+                    uint8_t value[8] = {0xA5,0x33,0x01};
+                    // 仅点对点写
+                    SendCANMes_WM(ID-1-1,value,1,0xD0);
+                    memset(rxSearchIdTemp,0,8);
+                    step = 1;
+                }
+                break;
+            }
+        default:
+            break;
+        }
+    }
+}
 
 void MainForm::deal_msg(const QString& msg) {
     if (msg == "actUpgrade") {
@@ -290,7 +418,12 @@ void MainForm::recvieCANData(can_message_t &msg)
                         boot_auto_dic_wm[BmuAddr]->u16_BootVersion = pu8ToU16(&msg.data[2]);
                         boot_auto_dic_wm[BmuAddr]->bl_initFlag = false;
                     }else{
-                        goOn = true;
+                        if(value_type == 0xD0){
+                            memcpy(rxSearchIdTemp,&msg.data[0],8);
+                            goOn = false;
+                        }else{
+                            goOn = true;
+                        }
                     }
 
                 }
@@ -667,12 +800,21 @@ void MainForm::uiChange()
             ui->tb_BMUStatus->setColumnCount(5);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
-    }else if (proVersion == PRO_MERGE || proVersion == PRO_WATER){
+        ui->pb_autoAddr->hide();
+    }else if (proVersion == PRO_MERGE){
         if(ui->tb_BMUStatus->columnCount() == 5){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
             ui->tb_BMUStatus->setColumnCount(6);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
+        ui->pb_autoAddr->hide();
+    }else if(proVersion == PRO_WATER){
+        if(ui->tb_BMUStatus->columnCount() == 5){
+            QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
+            ui->tb_BMUStatus->setColumnCount(6);
+            ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
+        }
+        ui->pb_autoAddr->show();
     }
 }
 
@@ -726,6 +868,8 @@ void MainForm::RefreshUITimerOut()
                 }
             }
         }
+
+        AutoSearchAddr(autoAddrTriggerFlag);
     }
     // 500ms
     if((Cnt % 5) == 0){

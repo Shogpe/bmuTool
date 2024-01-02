@@ -326,11 +326,11 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     AdjlMenu->actions().constLast()->setObjectName("adj_Ucell");
     AdjlMenu->addAction(tr("电池包温度"), this, &bmuDebug::menuClicked);
     AdjlMenu->actions().constLast()->setObjectName("adj_PackTemp");
-
     AdjlMenu->addAction(tr("原边母线均衡电压"), this, &bmuDebug::menuClicked);
     AdjlMenu->actions().constLast()->setObjectName("adj_24V_Volt");
     AdjlMenu->addAction(tr("原边母线均衡电流"), this, &bmuDebug::menuClicked);
     AdjlMenu->actions().constLast()->setObjectName("adj_24V_I");
+
     QMenu* IAdj_24V_Menu = new QMenu(this);
     IAdj_24V_Menu->addAction(tr("零点"), this, &bmuDebug::menuClicked);
     IAdj_24V_Menu->actions().constLast()->setObjectName("adj_24V_IZero");
@@ -1278,30 +1278,32 @@ void bmuDebug::uiUpdate() {
         }
 
         #if ENABLE_DEBUG_CMD
-        ui->lw_BalStep_A_water->clear();
-        ui->lw_BalStep_B_water->clear();
-        ui->lw_BalStep_C_water->clear();
-        ui->lw_BalStep_D_water->clear();
-        QList<QListWidget*>lwlist;
-        lwlist.append(ui->lw_BalStep_A_water);
-        lwlist.append(ui->lw_BalStep_B_water);
-        lwlist.append(ui->lw_BalStep_C_water);
-        lwlist.append(ui->lw_BalStep_D_water);
-        uint16_t tmp = 0;
-        for (int i = 0; i < 4; ++i) {
-            tmp = (pBmuData->u64_BalStep>>(i*12))&0x0FFF;
-            for (int j = 0; j < 12; ++j) {
-                lwlist[i]->addItem(BalStepStr[j]);
-                if( ((tmp>>j)&0x0001) == 0x00){
-                    lwlist[i]->item(j)->setBackground(Qt::red);
+        {
+            ui->lw_BalStep_A_water->clear();
+            ui->lw_BalStep_B_water->clear();
+            ui->lw_BalStep_C_water->clear();
+            ui->lw_BalStep_D_water->clear();
+            QList<QListWidget*>lwlist;
+            lwlist.append(ui->lw_BalStep_A_water);
+            lwlist.append(ui->lw_BalStep_B_water);
+            lwlist.append(ui->lw_BalStep_C_water);
+            lwlist.append(ui->lw_BalStep_D_water);
+            uint16_t tmp = 0;
+            for (int i = 0; i < 4; ++i) {
+                tmp = (pBmuData->u64_BalStep>>(i*12))&0x0FFF;
+                for (int j = 0; j < 12; ++j) {
+                    lwlist[i]->addItem(BalStepStr[j]);
+                    if( ((tmp>>j)&0x0001) == 0x00){
+                        lwlist[i]->item(j)->setBackground(Qt::red);
+                    }
                 }
-            }
-            for (int j = 0; j < 12; ++j) {
-                if( ((tmp>>(11-j))&0x0001) == 0x00){
-                    lwlist[i]->takeItem(11-j);
-                }else
-                {
-                    break;
+                for (int j = 0; j < 12; ++j) {
+                    if( ((tmp>>(11-j))&0x0001) == 0x00){
+                        lwlist[i]->takeItem(11-j);
+                    }else
+                    {
+                        break;
+                    }
                 }
             }
         }
@@ -1338,6 +1340,7 @@ void bmuDebug::uiUpdate() {
         ui->statusBar->setText(statusBarText);
 
     }
+
 }
 
 void bmuDebug::Start()
@@ -1789,6 +1792,8 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
 
     return false;
 }
+
+
 /**
  * @brief 广播获取拨码及地址
  * @param addrs
@@ -2095,8 +2100,7 @@ void bmuDebug::menuClicked() {
             // 仅广播写
             doCommandV2_0(value, 0xA6, 0,0xD0);
         }
-    }
-    else if( act->objectName() == "adj_Ucell" )
+    }else if( act->objectName() == "adj_Ucell" )
     {
         if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
         {
