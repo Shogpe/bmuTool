@@ -346,7 +346,9 @@ typedef struct
 
     uint64_t u64_OpenLineCH;                      // 断线通道bit56-1对应ch56_1
     uint8_t  u8_OpenLineCH;                       // 断线通道bit3对应ch43 bit2对应ch29 bit1对应ch15 bit0对应ch1-0
-    uint64_t u64_BalStep;                         // 断线通道bit56-1对应ch56_1
+    uint64_t u64_BalStep;                         // 均衡阶段bit60-1对应DCBA
+    uint64_t u64_BalAlert;                        // 均衡告警bit32-1对应DCBA
+
 
     uint8_t u8_BMUVerInfor[8];                // BMU版本信息
 

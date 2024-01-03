@@ -1037,32 +1037,12 @@
         <attribute name="title">
          <string>状态信息</string>
         </attribute>
-        <widget class="QGroupBox" name="groupBox_2">
-         <property name="geometry">
-          <rect>
-           <x>0</x>
-           <y>0</y>
-           <width>681</width>
-           <height>371</height>
-          </rect>
-         </property>
-         <property name="title">
-          <string>均衡过程信息</string>
-         </property>
-         <layout class="QHBoxLayout" name="horizontalLayout_13">
-          <property name="leftMargin">
-           <number>2</number>
-          </property>
-          <property name="topMargin">
-           <number>2</number>
-          </property>
-          <property name="rightMargin">
-           <number>2</number>
-          </property>
-          <property name="bottomMargin">
-           <number>2</number>
-          </property>
-          <item>
+        <layout class="QVBoxLayout" name="verticalLayout_6">
+         <item>
+          <widget class="QGroupBox" name="groupBox_2">
+           <property name="title">
+            <string>均衡过程信息</string>
+           </property>
            <layout class="QHBoxLayout" name="horizontalLayout_12">
             <item>
              <widget class="QGroupBox" name="gb_A_balstep_water">
@@ -1086,7 +1066,7 @@
                 <number>2</number>
                </property>
                <item>
-                <widget class="QListWidget" name="lw_BalStep_A_water"/>
+                <widget class="QTextEdit" name="lw_BalStep_A_water"/>
                </item>
               </layout>
              </widget>
@@ -1110,7 +1090,7 @@
                 <number>2</number>
                </property>
                <item>
-                <widget class="QListWidget" name="lw_BalStep_B_water"/>
+                <widget class="QTextEdit" name="lw_BalStep_B_water"/>
                </item>
               </layout>
              </widget>
@@ -1134,7 +1114,7 @@
                 <number>2</number>
                </property>
                <item>
-                <widget class="QListWidget" name="lw_BalStep_C_water"/>
+                <widget class="QTextEdit" name="lw_BalStep_C_water"/>
                </item>
               </layout>
              </widget>
@@ -1158,15 +1138,123 @@
                 <number>2</number>
                </property>
                <item>
-                <widget class="QListWidget" name="lw_BalStep_D_water"/>
+                <widget class="QTextEdit" name="lw_BalStep_D_water"/>
                </item>
               </layout>
              </widget>
             </item>
            </layout>
-          </item>
-         </layout>
-        </widget>
+          </widget>
+         </item>
+         <item>
+          <widget class="QGroupBox" name="groupBox_3">
+           <property name="title">
+            <string>均衡告警信息</string>
+           </property>
+           <layout class="QHBoxLayout" name="horizontalLayout_13">
+            <item>
+             <widget class="QGroupBox" name="gb_A_balAlert_water">
+              <property name="title">
+               <string>模块A</string>
+              </property>
+              <layout class="QHBoxLayout" name="horizontalLayout_16">
+               <property name="spacing">
+                <number>0</number>
+               </property>
+               <property name="leftMargin">
+                <number>2</number>
+               </property>
+               <property name="topMargin">
+                <number>2</number>
+               </property>
+               <property name="rightMargin">
+                <number>2</number>
+               </property>
+               <property name="bottomMargin">
+                <number>2</number>
+               </property>
+               <item>
+                <widget class="QTextEdit" name="lw_BalAlert_A_water"/>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="gb_B_balAlert_water">
+              <property name="title">
+               <string>模块B</string>
+              </property>
+              <layout class="QHBoxLayout" name="horizontalLayout_17">
+               <property name="leftMargin">
+                <number>2</number>
+               </property>
+               <property name="topMargin">
+                <number>2</number>
+               </property>
+               <property name="rightMargin">
+                <number>2</number>
+               </property>
+               <property name="bottomMargin">
+                <number>2</number>
+               </property>
+               <item>
+                <widget class="QTextEdit" name="lw_BalAlert_B_water"/>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="gb_C_balAlert_water">
+              <property name="title">
+               <string>模块C</string>
+              </property>
+              <layout class="QHBoxLayout" name="horizontalLayout_18">
+               <property name="leftMargin">
+                <number>2</number>
+               </property>
+               <property name="topMargin">
+                <number>2</number>
+               </property>
+               <property name="rightMargin">
+                <number>2</number>
+               </property>
+               <property name="bottomMargin">
+                <number>2</number>
+               </property>
+               <item>
+                <widget class="QTextEdit" name="lw_BalAlert_C_water"/>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="gb_D_balAlert_water">
+              <property name="title">
+               <string>模块D</string>
+              </property>
+              <layout class="QHBoxLayout" name="horizontalLayout_19">
+               <property name="leftMargin">
+                <number>2</number>
+               </property>
+               <property name="topMargin">
+                <number>2</number>
+               </property>
+               <property name="rightMargin">
+                <number>2</number>
+               </property>
+               <property name="bottomMargin">
+                <number>2</number>
+               </property>
+               <item>
+                <widget class="QTextEdit" name="lw_BalAlert_D_water"/>
+               </item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
        </widget>
        <widget class="QWidget" name="tab">
         <attribute name="title">

@@ -1279,30 +1279,64 @@ void bmuDebug::uiUpdate() {
 
         #if ENABLE_DEBUG_CMD
         {
-            ui->lw_BalStep_A_water->clear();
-            ui->lw_BalStep_B_water->clear();
-            ui->lw_BalStep_C_water->clear();
-            ui->lw_BalStep_D_water->clear();
-            QList<QListWidget*>lwlist;
+//            ui->lw_BalStep_A_water->clear();
+//            ui->lw_BalStep_B_water->clear();
+//            ui->lw_BalStep_C_water->clear();
+//            ui->lw_BalStep_D_water->clear();
+            QList<QTextEdit*>lwlist;
             lwlist.append(ui->lw_BalStep_A_water);
             lwlist.append(ui->lw_BalStep_B_water);
             lwlist.append(ui->lw_BalStep_C_water);
             lwlist.append(ui->lw_BalStep_D_water);
             uint16_t tmp = 0;
             for (int i = 0; i < 4; ++i) {
-                tmp = (pBmuData->u64_BalStep>>(i*12))&0x0FFF;
-                for (int j = 0; j < 12; ++j) {
-                    lwlist[i]->addItem(BalStepStr[j]);
+                tmp = (pBmuData->u64_BalStep>>(i*15))&0x7FFF;
+                if(tmp != 0){
+                    lwlist[i]->clear();
+                }
+                for (int j = 0; j < 15; ++j) {
+                    lwlist[i]->append(BalStepStr[j]);
                     if( ((tmp>>j)&0x0001) == 0x00){
-                        lwlist[i]->item(j)->setBackground(Qt::red);
+                        QTextCursor tc = lwlist[i]->textCursor();
+                        tc.select(QTextCursor::BlockUnderCursor);
+
+                        QTextCharFormat tf;
+                        tf.setForeground(Qt::red);
+                        tc.setCharFormat(tf);
+                        tc.clearSelection();
                     }
                 }
-                for (int j = 0; j < 12; ++j) {
-                    if( ((tmp>>(11-j))&0x0001) == 0x00){
-                        lwlist[i]->takeItem(11-j);
+                for (int j = 0; j < 15; ++j) {
+                    if( ((tmp>>(14-j))&0x0001) == 0x00){
+                        QTextCursor tc = lwlist[i]->textCursor();
+                        tc.select(QTextCursor::BlockUnderCursor);
+                        tc.removeSelectedText();
+                        tc.clearSelection();
+
                     }else
                     {
                         break;
+                    }
+                }
+            }
+        }
+        {
+            ui->lw_BalAlert_A_water->clear();
+            ui->lw_BalAlert_B_water->clear();
+            ui->lw_BalAlert_C_water->clear();
+            ui->lw_BalAlert_D_water->clear();
+            QList<QTextEdit*>lwlist1;
+            lwlist1.append(ui->lw_BalAlert_A_water);
+            lwlist1.append(ui->lw_BalAlert_B_water);
+            lwlist1.append(ui->lw_BalAlert_C_water);
+            lwlist1.append(ui->lw_BalAlert_D_water);
+            uint16_t tmp = 0;
+            for (int i = 0; i < 4; ++i) {
+                tmp = (pBmuData->u64_BalAlert>>(i*8))&0x00FF;
+                for (int j = 0; j < 8; ++j) {
+                    if( ((tmp>>j)&0x0001) == 0x01){
+                        lwlist1[i]->append(BalAlertStr[j]);
+                        lwlist1[i]->setTextColor(Qt::red);
                     }
                 }
             }
@@ -1736,9 +1770,12 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
         #if ENABLE_DEBUG_CMD
         case 0x45: {  // 调试信息
             //均衡阶段信息
-            if(CanPacket.u8Data[0] == 0x01){
+            if((CanPacket.u8Data[0]&0xF0) == 0x10){
                 uint64_t status = pu8ToU64(CanPacket.u8Data);
-                pBmuData->u64_BalStep = status & 0x0000FFFFFFFFFFFF;
+                pBmuData->u64_BalStep = status & 0x0FFFFFFFFFFFFFFF;
+            }else if((CanPacket.u8Data[0]&0xF0) == 0x20){
+                uint64_t status = pu8ToU64(CanPacket.u8Data);
+                pBmuData->u64_BalAlert = status & 0x00000000FFFFFFFF;
             }
         }break;
         #endif
