@@ -1293,6 +1293,8 @@ void bmuDebug::uiUpdate() {
                 tmp = (pBmuData->u64_BalStep>>(i*15))&0x7FFF;
                 if(tmp != 0){
                     lwlist[i]->clear();
+                }else{
+                    continue;
                 }
                 for (int j = 0; j < 15; ++j) {
                     lwlist[i]->append(BalStepStr[j]);
