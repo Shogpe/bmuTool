@@ -24,7 +24,7 @@ UpdateDialog::UpdateDialog(QWidget *parent) : QDialog(parent), ui(new Ui::Update
     ui->cb_UpTypte->addItem(tr("主动均衡APP"),0);
     ui->cb_UpTypte->addItem(tr("并充液冷APP"),1);
     ui->cb_UpTypte->addItem(tr("主动均衡Boot"),2);
-    ui->cb_UpTypte->addItem(tr("并充液冷Boot"),3);
+    //ui->cb_UpTypte->addItem(tr("并充液冷Boot"),3);
     ui->cb_UpTypte->setCurrentIndex(0);
     m_bmu_type = ui->cb_UpTypte->currentData().toInt();
 
@@ -278,8 +278,10 @@ void UpdateDialog::timerUpdate() {
             break;
     }
     if (transmitButtonStatus) timer->start(loop_time);
-    qint64 t = timecost.elapsed();
-    ui->info_2->setText(tr("耗时：%1分%2秒").arg(t / (60 * 1000)).arg(t / 1000));
+    qint64 t = timecost.elapsed()/1000;
+    uint8_t min = t/60;
+    uint8_t sec = t%60;
+    ui->info_2->setText(tr("耗时：%1分%2秒").arg(min).arg(sec));
 }
 
 void UpdateDialog::on_cb_UpTypte_currentIndexChanged(int index)
