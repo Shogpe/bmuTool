@@ -1758,7 +1758,7 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             break;
         case 0x41: {  // 电压采样线束状态
             uint64_t status = pu8ToU64(CanPacket.u8Data);
-            pBmuData->u64_OpenLineCH = status & 0x00FFFFFFFFFF;
+            pBmuData->u64_OpenLineCH = status & 0x00FFFFFFFFFFFFFF;
             pBmuData->u8_OpenLineCH = CanPacket.u8Data[0];
         } break;
         case 0x42:  // BMU 版本号
