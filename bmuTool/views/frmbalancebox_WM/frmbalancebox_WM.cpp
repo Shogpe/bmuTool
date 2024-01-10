@@ -618,7 +618,7 @@ void frmBalanceBox_WM::ScriptpBClicked()
         return;
     }
 
-    cmdInterval = ui->le_DoCmdInterval->text().toInt(&ok);
+    cmdInterval = ui->le_DoCmdInterval->text().toInt(&ok)*1000;
     if(!ok){
         myHelper::ShowMessageBoxError(tr("脚本执行间隔解析异常"));
         return;
@@ -647,6 +647,7 @@ void frmBalanceBox_WM::ScriptpBClicked()
 void frmBalanceBox_WM::ScriptTimerOut()
 {
     cmdCount--;
+    ui->spb_CmdDoCount->setValue(cmdCount);
     if(cmdCount){
         switch (curMode) {
             case BALANCE_FORCE:

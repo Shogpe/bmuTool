@@ -164,6 +164,9 @@
              <property name="toolTip">
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示间隔多少时间触发一次“手动均衡”或“强制均衡”或&amp;quot;自动均衡&amp;quot;的次数&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
+             <property name="maximum">
+              <number>1000</number>
+             </property>
              <property name="value">
               <number>1</number>
              </property>
@@ -172,7 +175,7 @@
            <item>
             <widget class="QLabel" name="label_26">
              <property name="text">
-              <string>执行间隔(ms)</string>
+              <string>执行间隔(s)</string>
              </property>
             </widget>
            </item>
@@ -188,7 +191,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示间隔多少时间触发一次“手动均衡”或“强制均衡”或&amp;quot;自动均衡&amp;quot;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="text">
-              <string>100</string>
+              <string>10</string>
              </property>
             </widget>
            </item>
