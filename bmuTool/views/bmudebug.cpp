@@ -1289,15 +1289,16 @@ void bmuDebug::uiUpdate() {
             lwlist.append(ui->lw_BalStep_C_water);
             lwlist.append(ui->lw_BalStep_D_water);
             uint16_t tmp = 0;
+            uint8_t bitLen = 16;
             for (int i = 0; i < 4; ++i) {
-                tmp = (pBmuData->u64_BalStep>>(i*15))&0x7FFF;
+                tmp = pBmuData->u64_BalStep>>(i*bitLen);
                 lwlist[i]->clear();
 //                if(tmp != 0){
 //                    lwlist[i]->clear();
 //                }else{
 //                    continue;
 //                }
-                for (int j = 0; j < 15; ++j) {
+                for (int j = 0; j < bitLen; ++j) {
                     lwlist[i]->append(BalStepStr[j]);
                     if( ((tmp>>j)&0x0001) == 0x00){
                         QTextCursor tc = lwlist[i]->textCursor();
@@ -1309,8 +1310,8 @@ void bmuDebug::uiUpdate() {
                         tc.clearSelection();
                     }
                 }
-                for (int j = 0; j < 15; ++j) {
-                    if( ((tmp>>(14-j))&0x0001) == 0x00){
+                for (int j = 0; j < bitLen; ++j) {
+                    if( ((tmp>>(bitLen-1-j))&0x0001) == 0x00){
                         QTextCursor tc = lwlist[i]->textCursor();
                         tc.select(QTextCursor::BlockUnderCursor);
                         tc.removeSelectedText();
@@ -1335,8 +1336,8 @@ void bmuDebug::uiUpdate() {
             lwlist1.append(ui->lw_BalAlert_D_water);
             uint16_t tmp = 0;
             for (int i = 0; i < 4; ++i) {
-                tmp = (pBmuData->u64_BalAlert>>(i*8))&0x00FF;
-                for (int j = 0; j < 8; ++j) {
+                tmp = (pBmuData->u64_BalAlert>>(i*16))&0x00FF;
+                for (int j = 7; j > -1; --j) {
                     if( ((tmp>>j)&0x0001) == 0x01){
                         lwlist1[i]->append(BalAlertStr[j]);
                         lwlist1[i]->setTextColor(Qt::red);
@@ -1473,7 +1474,7 @@ bool bmuDebug::SendCANAskData()
         msg.data[4] = 0x0F;                      // 详细帧信息
         msg.data[5] = fanStatus.status;          // 风机控制
         msg.data[6] = fanStatus.pwmValue;        // 风机pwm值
-        msg.data[7] = 0x0F;                      // 均衡统计信息帧命令
+        msg.data[7] = 0x1F;                      // 均衡统计信息帧命令
         WriteCANMes(msg);
     }
     SynthesizeCmdIndex++;
@@ -1770,18 +1771,6 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
         case 0x44:  // BMU Boot版本信息
             memcpy(&pBmuData->u8_BMU_BOOTVer[0],&CanPacket.u8Data[0],8);
             break;
-        #if ENABLE_DEBUG_CMD
-        case 0x45: {  // 调试信息
-            //均衡阶段信息
-            if((CanPacket.u8Data[0]&0xF0) == 0x10){
-                uint64_t status = pu8ToU64(CanPacket.u8Data);
-                pBmuData->u64_BalStep = status & 0x0FFFFFFFFFFFFFFF;
-            }else if((CanPacket.u8Data[0]&0xF0) == 0x20){
-                uint64_t status = pu8ToU64(CanPacket.u8Data);
-                pBmuData->u64_BalAlert = status & 0x00000000FFFFFFFF;
-            }
-        }break;
-        #endif
         case 0x50: // 电池充电容量信息
         case 0x51:
         case 0x52:
@@ -1826,6 +1815,22 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                     pBmuData->u16_DisCcell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2*i]);
                 };
             } break;
+        #if ENABLE_DEBUG_CMD
+        case 0xA0: {  //
+            //调试信息 均衡阶段信息
+            if(this->can_proto_ver == PRO_WATER){
+                uint64_t status = pu8ToU64(CanPacket.u8Data);
+                pBmuData->u64_BalStep = status;
+            }
+        }break;
+        case 0xA1:{
+            //调试信息 均衡告警信息
+            if(this->can_proto_ver == PRO_WATER){
+                uint64_t status = pu8ToU64(CanPacket.u8Data);
+                pBmuData->u64_BalAlert = status;
+            }
+        }break;
+        #endif
         default:
             break;
     }

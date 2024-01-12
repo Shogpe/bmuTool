@@ -44,6 +44,16 @@ void frmBalanceBox_WM::initStyle() {
     connect(ui->cb_manual_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
     connect(ui->pB_StartDoCmd,&QPushButton::clicked,this,&frmBalanceBox_WM::ScriptpBClicked);
 
+    connect(ui->cb_man_timeA_water,SIGNAL(valueChanged(int)),this,SLOT(sPinBox_valueChangedSlot()));
+    connect(ui->cb_man_timeB_water,SIGNAL(valueChanged(int)),this,SLOT(sPinBox_valueChangedSlot()));
+    connect(ui->cb_man_timeC_water,SIGNAL(valueChanged(int)),this,SLOT(sPinBox_valueChangedSlot()));
+    connect(ui->cb_man_timeD_water,SIGNAL(valueChanged(int)),this,SLOT(sPinBox_valueChangedSlot()));
+
+    connect(ui->dsp_man_moduleA_Cur,SIGNAL(valueChanged(double)),this,SLOT(sPinBox_valueChangedSlot()));
+    connect(ui->dsp_man_moduleB_Cur,SIGNAL(valueChanged(double)),this,SLOT(sPinBox_valueChangedSlot()));
+    connect(ui->dsp_man_moduleC_Cur,SIGNAL(valueChanged(double)),this,SLOT(sPinBox_valueChangedSlot()));
+    connect(ui->dsp_man_moduleD_Cur,SIGNAL(valueChanged(double)),this,SLOT(sPinBox_valueChangedSlot()));
+
     m_scriptTimer = new QTimer();
     connect(m_scriptTimer,&QTimer::timeout,this,&frmBalanceBox_WM::ScriptTimerOut);
 
@@ -618,7 +628,7 @@ void frmBalanceBox_WM::ScriptpBClicked()
         return;
     }
 
-    cmdInterval = ui->le_DoCmdInterval->text().toInt(&ok)*1000;
+    cmdInterval = ui->le_DoCmdInterval->text().toDouble(&ok)*1000;
     if(!ok){
         myHelper::ShowMessageBoxError(tr("脚本执行间隔解析异常"));
         return;
@@ -668,3 +678,38 @@ void frmBalanceBox_WM::ScriptTimerOut()
     }
 }
 
+void frmBalanceBox_WM::sPinBox_valueChangedSlot()
+{
+    uint32_t max{0};
+    uint32_t temp[4]{0};
+    double   interval{0.0};
+    QSpinBox* btn = (QSpinBox*)sender();
+    if (btn->objectName() == "cb_man_timeA_water" ||
+        btn->objectName() == "cb_man_timeB_water" ||
+        btn->objectName() == "cb_man_timeC_water" ||
+        btn->objectName() == "cb_man_timeD_water" ||
+        btn->objectName() == "dsp_man_moduleA_Cur" ||
+        btn->objectName() == "dsp_man_moduleB_Cur" ||
+        btn->objectName() == "dsp_man_moduleC_Cur" ||
+        btn->objectName() == "dsp_man_moduleD_Cur" ){
+        if(ui->dsp_man_moduleA_Cur->value() != 0){
+            temp[0] = ui->cb_man_timeA_water->value();
+        }
+        if(ui->dsp_man_moduleB_Cur->value() != 0){
+            temp[1] = ui->cb_man_timeB_water->value();
+        }
+        if(ui->dsp_man_moduleC_Cur->value() != 0){
+            temp[2] = ui->cb_man_timeC_water->value();
+        }
+        if(ui->dsp_man_moduleD_Cur->value() != 0){
+            temp[3] = ui->cb_man_timeD_water->value();
+        }
+        for (int i = 0; i < 4; ++i) {
+            if(temp[i]>max){
+                max = temp[i];
+            }
+        }
+        interval = (max/2 + max%2 + 1) *2.8;
+        ui->le_DoCmdInterval->setText(tr("%1").arg(interval));
+    }
+}

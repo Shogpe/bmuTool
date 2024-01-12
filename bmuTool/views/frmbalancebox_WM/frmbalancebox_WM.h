@@ -38,7 +38,7 @@ class frmBalanceBox_WM : public QDialog {
     int cmdCount;
     bool btn_AlternateLoop_clickFlag = false; // 交替轮询标志
 
-    private slots:
+private slots:
 
     void on_btnManually_clicked();
 
@@ -56,6 +56,7 @@ private slots:
     void cb_AllCheckStateChange();
     void ScriptpBClicked();
     void ScriptTimerOut();
+    void sPinBox_valueChangedSlot();
 
 signals:
     void valueChange(QByteArray b);

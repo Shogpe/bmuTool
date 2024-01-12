@@ -188,10 +188,13 @@
               </size>
              </property>
              <property name="toolTip">
-              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示间隔多少时间触发一次“手动均衡”或“强制均衡”或&amp;quot;自动均衡&amp;quot;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示间隔多少时间触发一次“手动均衡”或“强制均衡”或&amp;quot;自动均衡&amp;quot;计算公式：T = (t(max)/2 + t(max)%2 + 1) * 2.8s&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="text">
               <string>10</string>
+             </property>
+             <property name="readOnly">
+              <bool>true</bool>
              </property>
             </widget>
            </item>
