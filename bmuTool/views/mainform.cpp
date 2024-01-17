@@ -94,17 +94,26 @@ MainForm::MainForm(QWidget *parent) :
 }
 MainForm::~MainForm()
 {
+    //qDebug()<<tr("程序析构");
     if(timerForReadAddr.isActive()){
         timerForReadAddr.stop();
     }
     if(timerForUI.isActive()){
         timerForUI.stop();
     }
-    if(ui->btnOpenPoll->text() == tr("CAN断线")){
-        ui->btnOpenPoll->click();
+    if (m_thread->isRunning()) {
+        m_thread->stopImmediately();
     }
+//    if(ui->btnOpenPoll->text() == tr("CAN断线")){
+//        ui->btnOpenPoll->click();
+//    }
+
     while(m_thread->isRunning());
-    if (m_can) delete m_can;
+    //qDebug()<<tr("程序结束");
+    //if (m_can){
+        //delete m_can;
+    //}
+
     delete ui;
 }
 
@@ -188,24 +197,45 @@ void MainForm::AutoSearchAddr(bool ok)
     }
     static uint8_t step = 0;
     static uint8_t ID = 1;
+    static uint8_t start_id = 1;
 
     if(autoAddrTriggerFlag){
         switch (step) {
         case 0:
             {
-                // 触发重新寻址
+                // 触发重新寻址 -- 广播
                 uint8_t value[8] = {0xA5,0xAA,0x55,0xAA};
-                // 仅广播写
                 SendCANMes_WM(0xFF,value,0,0xD0);
-                step++;
+                step = 1;
+                timerForUI.stop();
+                bool ok;
+                QString v = myHelper::showInputBox(tr("请填入起始ID"), ok);
+                if (ok) {
+                    bool result;
+                    start_id = v.toInt(&result,10);
+                    if(result == false){
+                        myHelper::ShowMessageBoxError(tr("起始ID设置异常"),tr("错误"));
+                        step = 5;
+                        start_id = 1;
+                    }
+                    ID = start_id;
+                }else{
+                    step = 5;
+                }
+                timerForUI.start();
                 break;
             }
         case 1:
-            {
-                // 将当前addrin电平为低的板卡ID置为1
+            {                
+                if(ID == start_id){
+                    timerForUI.stop();
+                    myHelper::ShowMessageBoxInfo(tr("请将第一块板子Addr_IN拉低"));
+                    timerForUI.start();
+                }
+
+                // 对当前addrin电平为高的板卡进行寻址--广播
                 uint8_t value[8] = {0xA5,0x55};
                 value[3] = ID;
-                // 仅广播写
                 SendCANMes_WM(0xFF,value,0,0xD0);
                 memset(rxSearchIdTemp,0,8);
                 step = 2;
@@ -217,33 +247,70 @@ void MainForm::AutoSearchAddr(bool ok)
                    rxSearchIdTemp[1] == 0x55 &&
                    rxSearchIdTemp[3] == ID){
 
-                    // 将当前ID的板子的地址电平输出为低
-                    uint8_t value[8] = {0xA5,0x33};
+                    // 将当前ID的板子的地址电平输出为高
+                    uint8_t value[8] = {0xA5,0x33,0x01,0x00};
                     // 仅点对点写
                     SendCANMes_WM(ID,value,1,0xD0);
                     memset(rxSearchIdTemp,0,8);
+
+                    if(ID == start_id){
+                        timerForUI.stop();
+                        myHelper::ShowMessageBoxInfo(tr("请将第一块板子Addr_IN拉高"));
+                        timerForUI.start();
+                    }
+
                     ID++;
                     step = 3;
                 }else{
-                    // 未收到寻址确认指令，退出此次寻址
-                    autoAddrTriggerFlag = false;
-                    ID = 1;
-                    step = 0;
-                    memset(rxSearchIdTemp,0,8);
-                    myHelper::ShowMessageBoxInfo(tr("搜寻结束"));
+                    step = 5;
                 }
                 break;
             }
         case 3:
             {
-                if(ID>=3){
-                    // 将当前ID-1的板子的地址电平输出为高
-                    uint8_t value[8] = {0xA5,0x33,0x01};
-                    // 仅点对点写
-                    SendCANMes_WM(ID-1-1,value,1,0xD0);
+                // 收到电平升高成功的回复
+                if(rxSearchIdTemp[0] == 0xA5 &&
+                   rxSearchIdTemp[1] == 0x33 &&
+                   rxSearchIdTemp[2] == 0x01){
+
+                    if(ID>=(start_id+2)){
+                        // 将当前ID-1的板子的地址电平输出为低
+                        uint8_t value[8] = {0xA5,0x33,0x00};
+                        // 仅点对点写
+                        SendCANMes_WM(ID-1-1,value,1,0xD0);
+                        memset(rxSearchIdTemp,0,8);
+                        step = 4;
+                    }else{
+                        step = 1;
+                    }
+
+                }else{
+                    step = 5;
+                }
+                break;
+            }
+        case 4:
+            {
+                // 收到电平拉低成功的回复
+                if(rxSearchIdTemp[0] == 0xA5 &&
+                   rxSearchIdTemp[1] == 0x33 &&
+                   rxSearchIdTemp[2] == 0x00){
+
                     memset(rxSearchIdTemp,0,8);
                     step = 1;
+                }else{
+                    step = 5;
                 }
+                break;
+            }
+        case 5:
+            {
+            // 未收到寻址确认指令，退出此次寻址
+                autoAddrTriggerFlag = false;
+                ID = start_id;
+                step = 0;
+                memset(rxSearchIdTemp,0,8);
+                myHelper::ShowMessageBoxInfo(tr("搜寻结束"));
                 break;
             }
         default:
@@ -817,8 +884,6 @@ void MainForm::uiChange()
         ui->pb_autoAddr->show();
     }
 }
-
-
 
 void MainForm::RefreshUITimerOut()
 {
