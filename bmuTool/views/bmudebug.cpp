@@ -1509,6 +1509,7 @@ bool bmuDebug::parseData(can_message_t& msg) {
         case BMSP_VALUE_TEMP1_3:  // 0x002电池包温度1-3
         case BMSP_VALUE_TEMP4_6:  // 0x003电池包温度4-6
         case BMSP_VALUE_TEMP7_9:  // 0x004电池包温度7-9
+        case BMSP_VALUE_TEMP10_12:// 0x004电池包温度10-12
         {
             uint16_t offset_id = (value_type - BMSP_VALUE_TEMP1_3) * 3U;
             uint16_t loop = MIN(SYS_MAX_BMU_PackTNum - offset_id, 3);

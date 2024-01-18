@@ -110,6 +110,13 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
         } else {
             row_data << "";
         }
+
+//        if(bmu_data.Tcell[row]!=0){
+//            row_data << QString::number(bmu_data.Tcell[row]);
+//        }else{
+//            row_data << "";
+//        }
+
         // 显示放电容量，充电容量
         if (row < bmu_data.NcellU) {
             row_data << QString::number(bmu_data.Edischg[row]);
