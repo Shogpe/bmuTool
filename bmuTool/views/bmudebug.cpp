@@ -132,10 +132,10 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 case 0x55:// 强制均衡(液冷板卡暂时没有强制均衡)
                     break;
                 case 0x88:// 手动均衡
-                    doCommandV2_0(value,0,0xD2);
+                    doCommandV2_0(value,1,0xD2);
                     break;
                 case 0xAA:// 自动均衡(该命令支持广播和点对点)
-                    //doCommandV2_0(value,0,0xD2);
+                    doCommandV2_0(value,0,0xD2);
                     break;
                 default:
                     break;

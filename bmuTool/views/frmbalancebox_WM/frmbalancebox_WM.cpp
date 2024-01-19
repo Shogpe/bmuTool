@@ -155,16 +155,18 @@ void frmBalanceBox_WM::open()
 
         // 液冷自动均衡UI处理
         ui->auto_1->show();
-        ui->auto_2->show();
-        ui->auto_3->show();
-        ui->auto_4->show();
-        ui->auto_5->show();
+        ui->auto_2->hide();
+        ui->auto_3->hide();
+        ui->auto_4->hide();
+        ui->auto_5->hide();
         for (int i = 0; i < ui->Layout_Auto_M->count(); ++i)
         {
             QWidget* w = ui->Layout_Auto_M->itemAt(i)->widget();
             if (w != NULL)
                 w->hide();
         }
+        ui->splitter_Auto_ChlSeclect_M->hide();
+
         // 液冷强制均衡UI处理
         if(ui->cbMode->itemData(1) == BALANCE_AUTO)
         {
@@ -199,6 +201,7 @@ void frmBalanceBox_WM::open()
             if (w != NULL)
                 w->show();
         }
+        ui->splitter_Auto_ChlSeclect_M->show();
 
         // 并充强制均衡UI处理
         if(ui->cbMode->itemData(1) == BALANCE_FORCE)
@@ -417,12 +420,31 @@ void frmBalanceBox_WM::on_btnMode_clicked() {
 void frmBalanceBox_WM::on_btnAuto_clicked() {
     if(m_board == BalanceBoard::WaterCold)
     {
-//        myHelper::ShowMessageBoxInfo(tr("此功能开发中"));
-//        AUTO_CHK(1);
-//        AUTO_CHK(2);
-//        AUTO_CHK(3);
-//        AUTO_CHK(4);
-//        AUTO_CHK(5);
+        uint8_t val[8] = {0};
+        uint16_t chl = 0;
+
+        QList<QCheckBox*> cblist = ui->gb_Auto_ChannelSelect_M->findChildren<QCheckBox *>();
+        foreach (QCheckBox *item, cblist)
+        {
+            if(item->checkState() == Qt::Checked)
+            {
+                chl |= (1 << (item->text().toInt()-1));
+            }
+        }
+
+        val[0] = curMode;                       // Byte[0]:均衡模式
+        val[1] = ui->chgUID_1->value();         // Byte[1]:充电BMUID
+        val[2] = ui->chgCID_1->value()-1;       // Byte[2]:充电通道
+        val[3] = ui->setI_1_CHg->value();       // Byte[3]:充电电流
+        val[4] = ui->dischgUID_1->value();      // Byte[4]:放电BMUID
+        val[5] = ui->dischgCID_1->value()-1;    // Byte[5]:放电通道
+        val[6] = ui->setI_1_DisCHg->value();    // Byte[6]:放电电流
+        val[7] = ui->setTime_1->value();        // Byte[7]:均衡时间
+
+        Value.clear();
+        Value.append(reinterpret_cast<char *>(&val), sizeof(val));
+        this->saveValue();
+        emit valueChange(Value);
     }
     else if(m_board == BalanceBoard::MergeCharge)
     {
