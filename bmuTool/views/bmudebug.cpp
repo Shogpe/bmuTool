@@ -553,9 +553,9 @@ void bmuDebug::uiChange() {
 
         //ui->gInfo->setTitle(tr("其他信息"));
         ui->info->setText(tr("↓右键修改模式"));
-        ui->errStatus->setStyleSheet("QLabel { color : red; }");
         //ui->info->setText("");
         ui->ld_BalanceBusState->show();
+
 
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
@@ -578,7 +578,6 @@ void bmuDebug::uiChange() {
 
         //ui->gInfo->setTitle(tr("其他信息"));
         ui->info->setText(tr("↓右键修改模式"));
-        ui->errStatus->setStyleSheet("QLabel { color : red; }");
         //ui->info->setText("");
         ui->ld_BalanceBusState->show();
 
@@ -1029,23 +1028,40 @@ void bmuDebug::uiUpdate() {
         ui->BalNdischg->setText(tr("放电通道数: %1").arg(pBmuData->BalanceNdischg));
         ui->BalIa->setText(tr("均衡电流: %1 A").arg(pBmuData->BalanceIa));
         ui->BalErr->setText(tr("均衡故障: ") + GetBalanceStatus(pBmuData->BalanceErr));
-        ui->BalStatus->setText(QString("%1: %2").arg(tr("均衡"), GetBitStatus((pBmuData->Status >> 8), {tr("1.25V错误"), tr("正母线错误"), tr("电流异常"), tr("24V超范围"),
-                                                                                                    tr("单体电压超范围"), tr("均衡参数错误"), tr("极性Mos故障")})));
         ui->SleepStatus->setText(tr("休眠状态: %1").arg(pBmuData->Sleep == 0xAA55 ? tr("休眠") : tr("运行")));
         ui->FanStatus->setText(
             tr("风机:%1,干接点:%2").arg((pBmuData->Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->Status & 0b100) > 0 ? tr("开路") : tr("闭合")));            
 
-//        ui->errStatus->setText(
-//            GetBitStatus(pBmuData->Err, {tr("配置状态"), tr("均衡状态"), tr("时钟异常"), tr("低温异常"), tr("过温异常"), tr("单体过压"), tr("单体欠压"), tr("单体断线"), tr("总正断线"), tr("总负断线"),
-//                                         tr("校验异常"), tr("参考电压异常"), tr("校准电压异常"), tr("采样通道异常"), tr("芯片故障1"), tr("芯片故障2")}));      
+        ui->BalStatus->setText(tr("BMU状态:") + "0x"+QString("%1").arg((pBmuData->Status & 0x00FF),2,16,QChar('0')));
 
-        err_status = err_status|(pBmuData->Err&0xFF00);
-        ui->errStatus->setText("Error:0x"+QString("%1").arg(err_status,4,16,QChar('0')));
-
-        if((pBmuData->Err&0XFF00))
+        balerr_status |= ((pBmuData->Status>>8) & 0x00FF);
+        ui->BalAlertInfor->setText(tr("均衡告警:") + "0x"+QString("%1").arg((balerr_status & 0x00FF),2,16,QChar('0')));
+        if((pBmuData->Status>>8) & 0x00FF)
         {
-            qInfo()<< "0x"+QString("%1").arg(pBmuData->Err,4,16,QChar('0'));
-            pBmuData->Err = 0;
+            qInfo()<<tr("均衡告警:") + "0x"+QString("%1").arg(((pBmuData->Status>>8) & 0x00FF),2,16,QChar('0'));
+        }
+        if(balerr_status)
+        {
+            ui->BalAlertInfor->setStyleSheet("color:red");
+        }
+        else
+        {
+            ui->BalAlertInfor->setStyleSheet("color:black");
+        }
+
+        err_status |= (pBmuData->Err);
+        ui->errStatus->setText(tr("BMU故障信息:") + "0x"+QString("%1").arg(err_status,4,16,QChar('0')));
+        if(pBmuData->Err)
+        {
+            qInfo()<< tr("BMU故障信息:") + "0x"+QString("%1").arg(pBmuData->Err,4,16,QChar('0'));
+        }
+        if(err_status)
+        {
+            ui->errStatus->setStyleSheet("color:red");
+        }
+        else
+        {
+            ui->errStatus->setStyleSheet("color:black");
         }
 
         if(statusBarMulChl == ch_BMUVersion)
@@ -1149,31 +1165,36 @@ void bmuDebug::uiUpdate() {
             ui->BalErr->setStyleSheet("color:black");
         }
 
-        err_status_wm = err_status_wm|(pBmuData->A_BlcInfo_1.u16_Alarm);
-        ui->BalStatus->setText("均衡告警:0x"+QString("%1").arg(err_status_wm,4,16,QChar('0')).toUpper());
+        ui->BalStatus->setText("BMU状态:0x"+QString("%1").arg((pBmuData->u16_Status&0x00FF),2,16,QChar('0')).toUpper());
+        balerr_status_wm |= (pBmuData->A_BlcInfo_1.u16_Alarm);
+        ui->BalAlertInfor->setText("均衡告警:0x"+QString("%1").arg(balerr_status_wm&0x00FF,2,16,QChar('0')).toUpper());
         if((pBmuData->A_BlcInfo_1.u16_Alarm))
         {
-            qInfo()<< tr("均衡告警信息")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,4,16,QChar('0'));
-
-            ui->BalStatus->setStyleSheet("color:red");
+            qInfo()<< tr("均衡告警:")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,2,16,QChar('0'));
+        }
+        if(balerr_status_wm)
+        {
+            ui->BalAlertInfor->setStyleSheet("color:red");
         }
         else
         {
-            ui->BalStatus->setStyleSheet("color:black");
+            ui->BalAlertInfor->setStyleSheet("color:black");
         }
 
-
-        //ui->errStatus->setText("Error:0x"+QString("%1").arg(err_status,4,16,QChar('0')));
-
-//        ui->BalSet->setText(tr("最高温度(%1): %2℃").arg(pBmuData->TMaxId + 1).arg(pBmuData->TMax));
-//        ui->BalNchg->setText(tr("最低温度(%1): %2℃").arg(pBmuData->TMinId + 1).arg(pBmuData->TMin));
-//        ui->BalNdischg->setText(tr("最高极柱(%1): %2℃").arg(pBmuData->TPoleMaxId + 1).arg(pBmuData->TPoleMax));
-//        ui->BalU24->setText(tr("最低极柱(%1): %2℃").arg(pBmuData->TPoleMinId + 1).arg(pBmuData->TPoleMin));
-//        ui->BalIa->setText(QString("%1(%2): %3V").arg(tr("最高电压")).arg(pBmuData->UMaxId + 1).arg(pBmuData->UMax));
-//        ui->BalErr->setText(QString("%1(%2): %3V").arg(tr("最低电压")).arg(pBmuData->UMinId + 1).arg(pBmuData->UMin));
-//        ui->BalStatus->setText(QString("%1: %2(%3)").arg(tr("均衡"), (pBmuData->Status & 0b10000) > 0 ? tr("开启") : tr("关闭")).arg(pBmuData->BalanceN));
-//        ui->errStatus->setText(
-//            GetBitStatus(pBmuData->Err, {tr("芯片故障"), tr("VREF异常"), tr("配置异常"), tr("电压断线"), tr("温度断线"), tr("总正断线"), tr("总负断线"), tr("电压采样异常"), tr("温度采样异常")}));
+        err_status_wm |= pBmuData->u16_BMUAlarm;
+        ui->errStatus->setText("BMU告警:0x"+QString("%1").arg(err_status_wm,4,16,QChar('0')).toUpper());
+        if(pBmuData->u16_BMUAlarm)
+        {
+            qInfo()<< tr("BMU告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BMUAlarm,4,16,QChar('0'));
+        }
+        if(err_status_wm)
+        {
+            ui->errStatus->setStyleSheet("QLabel { color : red; }");
+        }
+        else
+        {
+            ui->errStatus->setStyleSheet("QLabel { color : black; }");
+        }
 
         if(statusBarMulChl == ch_BMUVersion)
         {
@@ -1264,17 +1285,35 @@ void bmuDebug::uiUpdate() {
             ui->BalErr->setStyleSheet("color:black");
         }
 
-        err_status_wm = err_status_wm|(pBmuData->A_BlcInfo_1.u16_Alarm);
-        ui->BalStatus->setText("均衡告警:0x"+QString("%1").arg(err_status_wm,4,16,QChar('0')).toUpper());
+        ui->BalStatus->setText("BMU状态:0x"+QString("%1").arg((pBmuData->u16_Status&0x00FF),2,16,QChar('0')).toUpper());
+        balerr_status_wm |= (pBmuData->A_BlcInfo_1.u16_Alarm);
+        ui->BalAlertInfor->setText("均衡告警:0x"+QString("%1").arg(balerr_status_wm&0x00FF,2,16,QChar('0')).toUpper());
         if((pBmuData->A_BlcInfo_1.u16_Alarm))
         {
-            qInfo()<< tr("均衡告警信息")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,4,16,QChar('0'));
-
-            ui->BalStatus->setStyleSheet("color:red");
+            qInfo()<< tr("均衡告警:")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,2,16,QChar('0'));
+        }
+        if(balerr_status_wm)
+        {
+            ui->BalAlertInfor->setStyleSheet("color:red");
         }
         else
         {
-            ui->BalStatus->setStyleSheet("color:black");
+            ui->BalAlertInfor->setStyleSheet("color:black");
+        }
+
+        err_status_wm |= pBmuData->u16_BMUAlarm;
+        ui->errStatus->setText("BMU告警:0x"+QString("%1").arg(err_status_wm,4,16,QChar('0')).toUpper());
+        if(pBmuData->u16_BMUAlarm)
+        {
+            qInfo()<< tr("BMU告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BMUAlarm,4,16,QChar('0'));
+        }
+        if(err_status_wm)
+        {
+            ui->errStatus->setStyleSheet("QLabel { color : red; }");
+        }
+        else
+        {
+            ui->errStatus->setStyleSheet("QLabel { color : black; }");
         }
 
         #if ENABLE_DEBUG_CMD
@@ -1346,18 +1385,6 @@ void bmuDebug::uiUpdate() {
             }
         }
         #endif
-
-        //ui->errStatus->setText("Error:0x"+QString("%1").arg(err_status,4,16,QChar('0')));
-
-//        ui->BalSet->setText(tr("最高温度(%1): %2℃").arg(pBmuData->TMaxId + 1).arg(pBmuData->TMax));
-//        ui->BalNchg->setText(tr("最低温度(%1): %2℃").arg(pBmuData->TMinId + 1).arg(pBmuData->TMin));
-//        ui->BalNdischg->setText(tr("最高极柱(%1): %2℃").arg(pBmuData->TPoleMaxId + 1).arg(pBmuData->TPoleMax));
-//        ui->BalU24->setText(tr("最低极柱(%1): %2℃").arg(pBmuData->TPoleMinId + 1).arg(pBmuData->TPoleMin));
-//        ui->BalIa->setText(QString("%1(%2): %3V").arg(tr("最高电压")).arg(pBmuData->UMaxId + 1).arg(pBmuData->UMax));
-//        ui->BalErr->setText(QString("%1(%2): %3V").arg(tr("最低电压")).arg(pBmuData->UMinId + 1).arg(pBmuData->UMin));
-//        ui->BalStatus->setText(QString("%1: %2(%3)").arg(tr("均衡"), (pBmuData->Status & 0b10000) > 0 ? tr("开启") : tr("关闭")).arg(pBmuData->BalanceN));
-//        ui->errStatus->setText(
-//            GetBitStatus(pBmuData->Err, {tr("芯片故障"), tr("VREF异常"), tr("配置异常"), tr("电压断线"), tr("温度断线"), tr("总正断线"), tr("总负断线"), tr("电压采样异常"), tr("温度采样异常")}));
 
         if(statusBarMulChl == ch_BMUVersion)
         {
@@ -1636,11 +1663,11 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             pBmuData->d_TpoleMax = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;   // 最高极柱温度，单位℃
             break;
         case 0x01: // 状态信息
-            pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[0]);          // 状态信息
-            pBmuData->u16_Alarm = pu8ToU16(&CanPacket.u8Data[2]);           // 告警信息
-            pBmuData->d_PCBT1 = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;// PCB均衡温度1，单位℃
-            pBmuData->d_PCBT2 = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;// PCB均衡温度2，单位℃            
-            pBmuData->A_BlcInfo_1.u16_Alarm = pBmuData->u16_Status&0xFF00;  //均衡告警信息
+            pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[0]);              // 状态信息
+            pBmuData->u16_BMUAlarm = pu8ToU16(&CanPacket.u8Data[2]);            // 告警信息
+            pBmuData->d_PCBT1 = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;    // PCB均衡温度1，单位℃
+            pBmuData->d_PCBT2 = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;    // PCB均衡温度2，单位℃
+            pBmuData->A_BlcInfo_1.u16_Alarm = (pBmuData->u16_Status&0xFF00)>>8; //均衡告警信息
             break;
         case 0x02:  // 单体概要信息
             pBmuData->u8_UMaxId = CanPacket.u8Data[0];                   //最高单体编号
@@ -2567,8 +2594,10 @@ void bmuDebug::pushButton_clicked() {
             }
         }
         qDebug() << "clear balance alarm ...";
+        balerr_status = 0;
         err_status = 0;
         err_status_wm = 0;
+        balerr_status_wm = 0;
     }
     else if (btn->objectName() == "readBootVer")
     {

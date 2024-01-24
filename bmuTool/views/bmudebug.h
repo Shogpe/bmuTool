@@ -87,6 +87,8 @@ private:
     bool parseData(can_message_t &msg);
     int get_all_addr();
     uint16_t err_status = 0;
+    uint16_t balerr_status = 0;       // 主动均衡均衡故障信息
+
     frmBalanceBox *inputBalance;      // 主动与被动协议的主动均衡对象
     LocalIDSetForm localIDSetForm;
     SingleBmuModel *bmuModel;
@@ -109,6 +111,8 @@ private:
     void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
     void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
     uint16_t err_status_wm = 0;
+    uint16_t balerr_status_wm = 0;
+
 
 
     #if ENABLE_DEBUG_CMD
