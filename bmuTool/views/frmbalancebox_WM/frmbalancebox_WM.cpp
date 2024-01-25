@@ -147,6 +147,7 @@ void frmBalanceBox_WM::open()
         ui->gb_man_waterB->show();
         ui->gb_man_waterC->show();
         ui->gb_man_waterD->show();
+        ui->cb_CHInc->show();
         ui->label->hide();
         ui->CellID->hide();
         ui->cbDirection->hide();
@@ -185,6 +186,7 @@ void frmBalanceBox_WM::open()
         ui->gb_man_waterD->hide();
         ui->label->hide();
         ui->CellID->hide();
+        ui->cb_CHInc->hide();
         ui->cbDirection->show();
         ui->doubleI->show();
         ui->time->show();
@@ -685,8 +687,18 @@ void frmBalanceBox_WM::ScriptTimerOut()
             case BALANCE_FORCE:
                 emit ui->btnForce->clicked();
                 break;
-            case BALANCE_MANUAL:
-                emit ui->btnManually->clicked();
+            case BALANCE_MANUAL:{
+                    if(m_board == BalanceBoard::WaterCold){
+                        if(ui->cb_CHInc->checkState() == Qt::Checked){
+                             ui->dsp_man_moduleA_Chl->stepUp();
+                             ui->dsp_man_moduleB_Chl->stepUp();
+                             ui->dsp_man_moduleC_Chl->stepUp();
+                             ui->dsp_man_moduleD_Chl->stepUp();
+                        }
+                    }
+                    emit ui->btnManually->clicked();
+                }
+
                 break;
             case BALANCE_AUTO:
                 emit ui->btnAuto->clicked();
