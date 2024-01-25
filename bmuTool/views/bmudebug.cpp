@@ -907,10 +907,11 @@ void bmuDebug::ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData)
     QString smallhv = QString::number(pBmuData->u8_BMUVerInfor[1], 10).rightJustified(2,'0');
     QString bigpv   = QString::number(pBmuData->u8_BMUVerInfor[2], 10).rightJustified(2,'0');
     QString smallpv = QString::number(pBmuData->u8_BMUVerInfor[3], 10).rightJustified(2,'0');
-    QString bigsv   = QString::number(pBmuData->u8_BMUVerInfor[4], 16).rightJustified(2,'0');
-    QString smallsv = QString::number(pBmuData->u8_BMUVerInfor[5], 16).rightJustified(2,'0');
+    QString bigsv   = QString::number(pBmuData->u8_BMUVerInfor[4], 10).rightJustified(2,'0');
+    QString smallsv = QString::number(pBmuData->u8_BMUVerInfor[5], 10).rightJustified(2,'0');
+    QString debugsv = QString::number(pBmuData->u8_BMUVerInfor[6], 10).rightJustified(2,'0');
 
-    statusBarText = "HW:" + bighv + smallhv + " SW:V"  + bigpv + "." + smallpv+ "." + bigsv + "." + smallsv;
+    statusBarText = "HW:" + bighv + smallhv + " SW:V"  + bigpv + "." + smallpv+ "." + bigsv + "." + smallsv + "T" + debugsv;
 }
 
 void bmuDebug::ParseBarCode_WM(WM_BMU_DATA_T* pBmuData)
