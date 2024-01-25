@@ -2,7 +2,7 @@
 #include <QDebug>
 SingleBmuModel::SingleBmuModel(QObject *parent) : QAbstractTableModel(parent) {
     headers = QStringList{
-        "Number", "Cell Vol(V)", "Vol Diff(mV)", "Pack Temp(℃)", "DisChgAh", "ChgAh", "BalanceStatus",
+        "Number", "Cell Vol(V)", "Vol Diff(mV)", "Pack Temp(℃)", "DisChgAh", "ChgAh", "BalanceStatus"
     };
 }
 
@@ -164,7 +164,7 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
     }
 }
 void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
-    QList<QStringList> data;
+    QList<QStringList> data; 
     for (int row = 0; row < bmu_data.u8_NcellU; ++row) {
         QStringList row_data;
 
@@ -208,7 +208,6 @@ void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
             int group = row / (bmu_data.u8_NcellU / 4);
             if (((bmu_data.u8_OpenLineCH >> group) & 0x01) > 0) {
                                 status << QString("%1%2").arg(group + 1).arg(tr("-断线"));
-                //status << tr("负断线");
             }
         }
         if ((bmu_data.u64_BalanceStatus >> row) & 0x01) {
@@ -228,12 +227,26 @@ void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
         // 显示均衡电流
         if ((bmu_data.u64_BalanceStatus >> row) & 0x01) {
             if(bmu_data.bl_isWaterVersion){
-                status<<QString::number(bmu_data.d_BalanceCurWater[row/SYS_ModuleCellNum_WATER],'f',1)<<" A" ;
+                status<<QString::number(bmu_data.d_BalanceCurWater[row/SYS_ModuleCellNum_WATER],'f',1)+" A" ;
             }else{
-                status<<QString::number(bmu_data.d_BalanceCur[row],'f',1)<<" A" ;
+                status<<QString::number(bmu_data.d_BalanceCur[row],'f',1)+" A" ;
             }
 
         }
+
+        // 显示概述状态，主要针对液冷52串
+//        if(bmu_data.bl_isWaterVersion){
+//            QStringList status;
+//            switch (row) {
+//            case 0:
+//                status << ;
+//                break;
+//            default:
+//                break;
+//            }
+//        }
+
+
         row_data << status.join(",");
         data.append(row_data);
     }

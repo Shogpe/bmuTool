@@ -148,6 +148,7 @@ void frmBalanceBox_WM::open()
         ui->gb_man_waterC->show();
         ui->gb_man_waterD->show();
         ui->cb_CHInc->show();
+        ui->cb_CHDec->show();
         ui->label->hide();
         ui->CellID->hide();
         ui->cbDirection->hide();
@@ -187,6 +188,7 @@ void frmBalanceBox_WM::open()
         ui->label->hide();
         ui->CellID->hide();
         ui->cb_CHInc->hide();
+        ui->cb_CHDec->hide();
         ui->cbDirection->show();
         ui->doubleI->show();
         ui->time->show();
@@ -694,6 +696,11 @@ void frmBalanceBox_WM::ScriptTimerOut()
                              ui->dsp_man_moduleB_Chl->stepUp();
                              ui->dsp_man_moduleC_Chl->stepUp();
                              ui->dsp_man_moduleD_Chl->stepUp();
+                        }else if(ui->cb_CHDec->checkState() == Qt::Checked){
+                            ui->dsp_man_moduleA_Chl->stepDown();
+                            ui->dsp_man_moduleB_Chl->stepDown();
+                            ui->dsp_man_moduleC_Chl->stepDown();
+                            ui->dsp_man_moduleD_Chl->stepDown();
                         }
                     }
                     emit ui->btnManually->clicked();

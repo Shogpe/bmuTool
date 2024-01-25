@@ -524,6 +524,7 @@ void bmuDebug::uiChange() {
         ui->gInfo->setTitle(tr("均衡信息"));
         ui->info->setText(tr("↓右键修改模式"));
         ui->ld_BalanceBusState->hide();
+        ui->tw_BalOverView->hide();
 
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
@@ -555,6 +556,9 @@ void bmuDebug::uiChange() {
         ui->info->setText(tr("↓右键修改模式"));
         //ui->info->setText("");
         ui->ld_BalanceBusState->show();
+        ui->tw_BalOverView->show();
+        ui->tw_BalOverView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        ui->tw_BalOverView->setAlternatingRowColors(true);
 
 
         QList<QWidget*> allList;
@@ -580,6 +584,7 @@ void bmuDebug::uiChange() {
         ui->info->setText(tr("↓右键修改模式"));
         //ui->info->setText("");
         ui->ld_BalanceBusState->show();
+        ui->tw_BalOverView->hide();
 
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
@@ -1227,6 +1232,7 @@ void bmuDebug::uiUpdate() {
         WM_BMU_DATA_T* pBmuData = &m_bmu_data_WM;
 
         bmuModel->setBmuData(m_bmu_data_WM);
+        this->ReNewBalOverView(m_bmu_data_WM);
 
         for (int i = 0; i < pBmuData->u8_NcellU; i++) {
             Usum += pBmuData->d_Ucell[i];
@@ -1865,6 +1871,104 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
     }
 
     return false;
+}
+
+void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
+{
+    QMap<int,QStringList> balInfor;
+    for (int row = 0; row < bmu_data.u8_NcellU; ++row) {
+        int index = -1;
+        // 显示状态
+        QStringList status;
+//        if ((bmu_data.u64_OpenLineCH >> row) & 0x01) {
+//            index = row;
+//            status << "断线";
+//        }
+//        if ((bmu_data.u8_OpenLineCH > 0) && (row % (bmu_data.u8_NcellU / 4)) == 0) {
+//            int group = row / (bmu_data.u8_NcellU / 4);
+//            if (((bmu_data.u8_OpenLineCH >> group) & 0x01) > 0) {
+//                    index = row;
+//                    status << QString("%1%2").arg(group + 1).arg(tr("-断线"));
+//            }
+//        }
+//        if ((bmu_data.u64_BalanceStatus >> row) & 0x01) {
+//            index = row;
+//            status << tr("均衡");
+//        }
+//        if ((bmu_data.u64_ChlLockStatus >> row) & 0x01) {
+//            index = row;
+//            status << tr("均衡故障/闭锁");
+//        }
+
+        // 显示均衡电流
+        if ((bmu_data.u64_BalanceStatus >> row) & 0x01) {
+            if(bmu_data.bl_isWaterVersion){
+                index = row;
+                status<<tr("均衡")+QString::number(bmu_data.d_BalanceCurWater[row/SYS_ModuleCellNum_WATER],'f',1)+" A" ;
+            }else{
+                index = -1;
+                status<<tr("均衡")+QString::number(bmu_data.d_BalanceCur[row],'f',1) + " A" ;
+            }
+
+        }
+
+        if(index != -1){
+            QStringList row_data;
+            QString str = "";
+            // 显示单体序号
+            switch (index/SYS_ModuleCellNum_WATER) {
+            case 0:
+                str = " A_" + QString::number(index%SYS_ModuleCellNum_WATER+1);
+                break;
+            case 1:
+                str = " B_" + QString::number(index%SYS_ModuleCellNum_WATER+1);
+                break;
+            case 2:
+                str = " C_" + QString::number(index%SYS_ModuleCellNum_WATER+1);
+                break;
+            case 3:
+                str = " D_" + QString::number(index%SYS_ModuleCellNum_WATER+1);
+                break;
+            default:
+                break;
+            }
+            row_data << QString::number(index+1).rightJustified(2,'0') + str;
+            // 显示单体电压
+            row_data << QString::number(bmu_data.d_Ucell[index]);
+            // 显示单体极差
+            row_data << QString::number(bmu_data.UcellDiff[index]);
+            // 显示均衡告警
+            uint8_t alert = (uint8_t)((bmu_data.u64_BalAlert>>((index/SYS_ModuleCellNum_WATER)*16))&0x00FF);
+            if( alert != 0){
+                row_data << "0x"+QString::number(alert).rightJustified(2,'0');
+            }else{
+                row_data << "";
+            }
+            // 显示放电容量，充电容量
+            row_data << QString::number(bmu_data.u16_DisCcell[index]);
+            row_data << QString::number(bmu_data.u16_ChgCcell[index]);
+            // 显示均衡状态
+            row_data << status.join(",");
+            balInfor.insert(index,row_data);
+        }
+    }
+
+    if(this->bl_ReNewBalOverViewPause == FALSE){
+        ui->tw_BalOverView->clearContents();
+        for (int r = 0; r < balInfor.count(); ++r) {
+            for (int c = 0; c < ui->tw_BalOverView->columnCount(); ++c) {
+                QTableWidgetItem *wItem = new QTableWidgetItem(balInfor.values()[r][c]);
+                if(c == 3){
+                    wItem->setForeground(QBrush(Qt::red));
+                }
+                ui->tw_BalOverView->setItem(r,c,wItem);
+            }
+        }
+    }
+    // 如果有告警则不刷新后面来的数据,除非手动清除
+    if(bmu_data.u64_BalAlert != 0){
+        this->bl_ReNewBalOverViewPause = TRUE;
+    }
 }
 
 
@@ -2599,6 +2703,7 @@ void bmuDebug::pushButton_clicked() {
         err_status = 0;
         err_status_wm = 0;
         balerr_status_wm = 0;
+        bl_ReNewBalOverViewPause = FALSE;
     }
     else if (btn->objectName() == "readBootVer")
     {

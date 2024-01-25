@@ -35,7 +35,7 @@ class frmBalanceBox_WM : public QDialog {
     QList<int> loop_send_list;
     QTimer *m_timer = NULL;
     QTimer *m_scriptTimer = NULL;
-    int cmdCount;
+    uint cmdCount;
     bool btn_AlternateLoop_clickFlag = false; // 交替轮询标志
 
 private slots:

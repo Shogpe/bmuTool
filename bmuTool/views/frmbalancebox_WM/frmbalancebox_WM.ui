@@ -9,7 +9,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>413</width>
+    <width>483</width>
     <height>1046</height>
    </rect>
   </property>
@@ -171,7 +171,7 @@
               <number>1000</number>
              </property>
              <property name="value">
-              <number>1</number>
+              <number>13</number>
              </property>
             </widget>
            </item>
@@ -203,11 +203,33 @@
            </item>
            <item>
             <widget class="QCheckBox" name="cb_CHInc">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
              <property name="toolTip">
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示执行一次后，是否需要将四个模块的通道都自增1，增加到最大值后，保持不变&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="text">
               <string>通道自增</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="cb_CHDec">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <property name="toolTip">
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示执行一次后，是否需要将四个模块的通道都自减1，减小到最小值后，保持不变&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             </property>
+             <property name="text">
+              <string>通道自减</string>
              </property>
             </widget>
            </item>

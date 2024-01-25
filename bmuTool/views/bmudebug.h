@@ -103,6 +103,8 @@ private:
     void doCommandV2_0(uint8_t value[8],int ptp, uint8_t pf);
     void doCommandV2_0(uint16_t value[4],int ptp, uint8_t pf);
     bool parseData_v2_0(can_message_t &msg);
+    void ReNewBalOverView(WM_BMU_DATA_T &bmu_data);
+    bool bl_ReNewBalOverViewPause = false;
 
 
     frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
