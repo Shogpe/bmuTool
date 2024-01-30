@@ -1875,7 +1875,10 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
 
 void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
 {
+
     QMap<int,QStringList> balInfor;
+    //bmu_data.u64_BalAlert = 0x0004000400040004;
+    //bmu_data.u64_BalanceStatus = 0x0004000400040004;
     for (int row = 0; row < bmu_data.u8_NcellU; ++row) {
         int index = -1;
         // 显示状态
@@ -1938,12 +1941,7 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
             // 显示单体极差
             row_data << QString::number(bmu_data.UcellDiff[index]);
             // 显示均衡告警
-            uint8_t alert = (uint8_t)((bmu_data.u64_BalAlert>>((index/SYS_ModuleCellNum_WATER)*16))&0x00FF);
-            if( alert != 0){
-                row_data << "0x"+QString::number(alert).rightJustified(2,'0');
-            }else{
-                row_data << "";
-            }
+            row_data << "";
             // 显示放电容量，充电容量
             row_data << QString::number(bmu_data.u16_DisCcell[index]);
             row_data << QString::number(bmu_data.u16_ChgCcell[index]);
@@ -1954,20 +1952,34 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
     }
 
     if(this->bl_ReNewBalOverViewPause == FALSE){
+
         ui->tw_BalOverView->clearContents();
         for (int r = 0; r < balInfor.count(); ++r) {
             for (int c = 0; c < ui->tw_BalOverView->columnCount(); ++c) {
                 QTableWidgetItem *wItem = new QTableWidgetItem(balInfor.values()[r][c]);
-                if(c == 3){
-                    wItem->setForeground(QBrush(Qt::red));
-                }
                 ui->tw_BalOverView->setItem(r,c,wItem);
             }
         }
+
+        for (int r = 0; r < 4; ++r) {
+            uint8_t alert = (uint8_t)((bmu_data.u64_BalAlert>>(r*16))&0x00FF);
+            QString alert_data;
+            if( alert != 0){
+                alert_data = "0x"+QString::number(alert,16).rightJustified(2,'0');
+            }else{
+                alert_data = "";
+            }
+            QTableWidgetItem *wItem = new QTableWidgetItem(alert_data);
+            wItem->setForeground(QBrush(Qt::red));
+            ui->tw_BalOverView->setItem(r,3,wItem);
+        }
     }
+
     // 如果有告警则不刷新后面来的数据,除非手动清除
+
     if(bmu_data.u64_BalAlert != 0){
         this->bl_ReNewBalOverViewPause = TRUE;
+        qWarning()<< tr("出现均衡告警，暂停刷新均衡告警信息，bmu_data.u64_BalAlert = 0x%1").arg(bmu_data.u64_BalAlert,16,16,QChar('0'));
     }
 }
 

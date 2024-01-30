@@ -214,7 +214,7 @@ void frmBalanceBox_WM::open()
         }
 
     }
-    this->setWindowFlag(Qt::WindowStaysOnTopHint, true);
+    //this->setWindowFlag(Qt::WindowStaysOnTopHint, true);
     this->layout()->setSizeConstraint(QLayout::SetFixedSize);
     QDialog::open();
     //QDialog::exec();
@@ -692,15 +692,53 @@ void frmBalanceBox_WM::ScriptTimerOut()
             case BALANCE_MANUAL:{
                     if(m_board == BalanceBoard::WaterCold){
                         if(ui->cb_CHInc->checkState() == Qt::Checked){
-                             ui->dsp_man_moduleA_Chl->stepUp();
-                             ui->dsp_man_moduleB_Chl->stepUp();
-                             ui->dsp_man_moduleC_Chl->stepUp();
-                             ui->dsp_man_moduleD_Chl->stepUp();
+                            if(ui->dsp_man_moduleA_Chl->value() == ui->dsp_man_moduleA_Chl->maximum()){
+                                ui->dsp_man_moduleA_Chl->setValue(ui->dsp_man_moduleA_Chl->minimum());
+                            }else{
+                                ui->dsp_man_moduleA_Chl->stepUp();
+                            }
+
+                            if(ui->dsp_man_moduleB_Chl->value() == ui->dsp_man_moduleB_Chl->maximum()){
+                                ui->dsp_man_moduleB_Chl->setValue(ui->dsp_man_moduleB_Chl->minimum());
+                            }else{
+                                ui->dsp_man_moduleB_Chl->stepUp();
+                            }
+
+                            if(ui->dsp_man_moduleC_Chl->value() == ui->dsp_man_moduleC_Chl->maximum()){
+                                ui->dsp_man_moduleC_Chl->setValue(ui->dsp_man_moduleC_Chl->minimum());
+                            }else{
+                                ui->dsp_man_moduleC_Chl->stepUp();
+                            }
+
+                            if(ui->dsp_man_moduleD_Chl->value() == ui->dsp_man_moduleD_Chl->maximum()){
+                                ui->dsp_man_moduleD_Chl->setValue(ui->dsp_man_moduleD_Chl->minimum());
+                            }else{
+                                ui->dsp_man_moduleD_Chl->stepUp();
+                            }
                         }else if(ui->cb_CHDec->checkState() == Qt::Checked){
-                            ui->dsp_man_moduleA_Chl->stepDown();
-                            ui->dsp_man_moduleB_Chl->stepDown();
-                            ui->dsp_man_moduleC_Chl->stepDown();
-                            ui->dsp_man_moduleD_Chl->stepDown();
+                            if(ui->dsp_man_moduleA_Chl->value() == ui->dsp_man_moduleA_Chl->minimum()){
+                                ui->dsp_man_moduleA_Chl->setValue(ui->dsp_man_moduleA_Chl->maximum());
+                            }else{
+                                ui->dsp_man_moduleA_Chl->stepDown();
+                            }
+
+                            if(ui->dsp_man_moduleB_Chl->value() == ui->dsp_man_moduleB_Chl->minimum()){
+                                ui->dsp_man_moduleB_Chl->setValue(ui->dsp_man_moduleB_Chl->maximum());
+                            }else{
+                                ui->dsp_man_moduleB_Chl->stepDown();
+                            }
+
+                            if(ui->dsp_man_moduleC_Chl->value() == ui->dsp_man_moduleC_Chl->minimum()){
+                                ui->dsp_man_moduleC_Chl->setValue(ui->dsp_man_moduleC_Chl->maximum());
+                            }else{
+                                ui->dsp_man_moduleC_Chl->stepDown();
+                            }
+
+                            if(ui->dsp_man_moduleD_Chl->value() == ui->dsp_man_moduleD_Chl->minimum()){
+                                ui->dsp_man_moduleD_Chl->setValue(ui->dsp_man_moduleD_Chl->maximum());
+                            }else{
+                                ui->dsp_man_moduleD_Chl->stepDown();
+                            }
                         }
                     }
                     emit ui->btnManually->clicked();
