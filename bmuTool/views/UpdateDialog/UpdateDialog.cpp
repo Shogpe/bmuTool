@@ -24,7 +24,7 @@ UpdateDialog::UpdateDialog(QWidget *parent) : QDialog(parent), ui(new Ui::Update
     ui->cb_UpTypte->addItem(tr("主动均衡APP"),0);
     ui->cb_UpTypte->addItem(tr("并充液冷APP"),1);
     ui->cb_UpTypte->addItem(tr("主动均衡Boot"),2);
-    //ui->cb_UpTypte->addItem(tr("并充液冷Boot"),3);
+    ui->cb_UpTypte->addItem(tr("并充液冷Boot"),3);
     ui->cb_UpTypte->setCurrentIndex(0);
     m_bmu_type = ui->cb_UpTypte->currentData().toInt();
 
@@ -182,7 +182,11 @@ void UpdateDialog::timerUpdate() {
                 data = QByteArray::fromHex("A55AA55AA55AA55A");
                 emit msg_send(gen_id(0x65, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
             }else if(m_bmu_type == UP_WATER_BOOT){
-                state = M_EXIT;
+                if(is_ptp)state = M_EXIT;
+                else{
+                    data = QByteArray::fromHex("A55AA55AA55AA55A");
+                    emit msg_send(0x1865F0FF, data);
+                }
             }else{
                 state = M_EXIT;
             }
@@ -203,7 +207,13 @@ void UpdateDialog::timerUpdate() {
                 data.append(u32ToByte(m_version));
                 emit msg_send(gen_id(0x63, 0xF0, m_bmu_id, 0, 1, is_ptp), data);
             }else if(m_bmu_type == UP_WATER_BOOT){
-                state = M_EXIT;
+                if(is_ptp)state = M_EXIT;
+                else{
+                    data = QByteArray::fromRawData("BTB", 3);
+                    data.append(QByteArray::fromHex("FF"));
+                    data.append(u32ToByte(m_version));
+                    emit msg_send(0x1963F0FF, data);
+                }
             }else{
                 state = M_EXIT;
             }
@@ -224,7 +234,13 @@ void UpdateDialog::timerUpdate() {
                 data.append(u32ToByte(m_crc32_send));
                 emit msg_send(gen_id(0x63, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
             }else if(m_bmu_type == UP_WATER_BOOT){
-                state = M_EXIT;
+                if(is_ptp)state = M_EXIT;
+                else{
+                    data.clear();
+                    data.append(u32ToByte(m_filelen));
+                    data.append(u32ToByte(m_crc32_send));
+                    emit msg_send(0x1863F0FF, data);
+                }
             }else{
                 state = M_EXIT;
             }
@@ -254,7 +270,15 @@ void UpdateDialog::timerUpdate() {
             }else if(m_bmu_type == UP_ACTIVE_BOOT){
                 emit msg_send(gen_id(0x64, 0xF0, m_bmu_id, 0, cnt, is_ptp), data);
             }else if(m_bmu_type == UP_WATER_BOOT){
-                state = M_EXIT;
+                if(is_ptp)state = M_EXIT;
+                else{
+                    if(cnt == 0){
+                        emit msg_send(0x1864F0FF, data);
+                    }
+                    else{
+                        emit msg_send(0x1964F0FF, data);
+                    }
+                }
             }else{
                 state = M_EXIT;
             }
@@ -268,7 +292,8 @@ void UpdateDialog::timerUpdate() {
                 data = QByteArray::fromHex("A55AA55AA55AA55A");
                 emit msg_send(gen_id(0x68, 0xF0, m_bmu_id, 0, 0, is_ptp), data);
             }else if(m_bmu_type == UP_WATER_BOOT){
-                ;
+                data = QByteArray::fromHex("A55AA55AA55AA55A");
+                emit msg_send(0x1868F0FF, data);
             }else{
                 ;
             }

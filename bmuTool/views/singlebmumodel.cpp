@@ -193,7 +193,11 @@ void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
         }
         // 显示放电容量，充电容量
         if (row < bmu_data.u8_NcellU) {
-            row_data << QString::number(bmu_data.u16_DisCcell[row]);
+            if(bmu_data.bl_isWaterVersion){
+                row_data << QString::number(bmu_data.u16_DisCcell[row]);
+            }else{
+                row_data << QString::number((int16_t)bmu_data.u16_DisCcell[row]);
+            }
             row_data << QString::number(bmu_data.u16_ChgCcell[row]);
         } else {
             row_data << ""

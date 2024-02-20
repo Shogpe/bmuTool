@@ -84,7 +84,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     });
 
 
-
+    //connect(ui->BalStatus,&QLineEdit::)
 
     for (int i = 0; i < 32; i++) {
         ui->canDstAddr->addItem(QString::number(i), i);
@@ -222,8 +222,93 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 }
                 // Show context menu at handling position
                 myMenu.exec(globalPos);
-            });
+    });
 
+//    ui->BalStatus->setContextMenuPolicy(Qt::CustomContextMenu);
+//    connect(ui->BalStatus, static_cast<void (QLineEdit::*)(const QPoint& pos)>(&QDoubleSpinBox::customContextMenuRequested), this,
+//            [=](const QPoint& pos){
+//            qDebug()<<"sadswe";
+//            ui->BalStatus->setToolTip("asdsad");
+//    });
+    //connect(ui->BalStatus, SIGNAL(cursorPositionChanged(int, int)), this, SLOT(slot_tooltip(int,int)));
+    connect(ui->BalStatus, &QLineEdit::cursorPositionChanged, this,
+            [=](){
+            QString str;
+            qDebug()<<ui->BalStatus->text().split(':');
+            uint16_t value = ui->BalStatus->text().split(':')[1].toInt(nullptr,16);
+            for(int i =0;i<8;i++){
+                if((value>>i)&0x0001){
+                    if(ui->cbProtoVer->currentIndex() == PRO_WATER){
+                        str.append(BmuStateStr_w[i]);
+                    }
+                    else if(ui->cbProtoVer->currentIndex() ==PRO_MERGE){
+                        str.append(BmuStateStr_m[i]);
+                    }
+                    else if(ui->cbProtoVer->currentIndex() ==PRO_ACTIVE_AND_PASSIVE){
+                        str.append(BmuStateStr_a[i]);
+                    }
+
+                }else{
+                    if(ui->cbProtoVer->currentIndex() == PRO_WATER){
+                        str.append(BmuStateStr_w[i+8]);
+                    }
+                    else if(ui->cbProtoVer->currentIndex() ==PRO_MERGE){
+                        str.append(BmuStateStr_m[i+8]);
+                    }
+                    else if(ui->cbProtoVer->currentIndex() ==PRO_ACTIVE_AND_PASSIVE){
+                        str.append(BmuStateStr_a[i+8]);
+                    }
+                }
+                str.append("\n");
+            }
+            ui->BalStatus->setToolTip(str);
+            qDebug()<<tr("bmu状态信息解析")<<str<<" value="<<value;
+    });
+    connect(ui->BalAlertInfor, &QLineEdit::cursorPositionChanged, this,
+            [=](){
+            QString str;
+
+            qDebug()<<ui->BalAlertInfor->text().split(':');
+            uint16_t value = (ui->BalAlertInfor->text().split(':'))[1].toInt(nullptr,16);
+            for(int i =0;i<8;i++){
+                if((value>>i)&0x0001){
+                    if(ui->cbProtoVer->currentIndex() == PRO_WATER){
+                        str.append(BmuBalErrStr_w[i]);
+                    }
+                    else if(ui->cbProtoVer->currentIndex() ==PRO_MERGE){
+                        str.append(BmuBalErrStr_m[i]);
+                    }
+                    else if(ui->cbProtoVer->currentIndex() ==PRO_ACTIVE_AND_PASSIVE){
+                        str.append(BmuBalErrStr_a[i]);
+                    }
+                    str.append("\n");
+                }
+            }
+            ui->BalAlertInfor->setToolTip(str);
+            qDebug()<<tr("bmu均衡告警信息解析")<<str<<" value="<<value;
+    });
+    connect(ui->errStatus, &QLineEdit::cursorPositionChanged, this,
+            [=](){
+            QString str;
+
+            uint16_t value = ui->errStatus->text().split(':')[1].toInt(nullptr,16);
+            for(int i =0;i<16;i++){
+                if((value>>i)&0x0001){
+                    if(ui->cbProtoVer->currentIndex() == PRO_WATER){
+                        str.append(BmuErrStr_wm[i]);
+                    }
+                    else if(ui->cbProtoVer->currentIndex() ==PRO_MERGE){
+                        str.append(BmuErrStr_wm[i]);
+                    }
+                    else if(ui->cbProtoVer->currentIndex() ==PRO_ACTIVE_AND_PASSIVE){
+                        str.append(BmuErrStr_a[i]);
+                    }
+                    str.append("\n");
+                }
+            }
+            ui->errStatus->setToolTip(str);
+            qDebug()<<tr("bmu告警信息解析");
+    });
     ui->canDstAddr->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/dstaddr", "1").toString());
 
     currentBMUID = ui->canDstAddr->currentData().toInt();
@@ -1033,7 +1118,7 @@ void bmuDebug::uiUpdate() {
         ui->BalNchg->setText(tr("充电通道数: %1").arg(pBmuData->BalanceNchg));
         ui->BalNdischg->setText(tr("放电通道数: %1").arg(pBmuData->BalanceNdischg));
         ui->BalIa->setText(tr("均衡电流: %1 A").arg(pBmuData->BalanceIa));
-        ui->BalErr->setText(tr("均衡故障: ") + GetBalanceStatus(pBmuData->BalanceErr));
+        ui->BalErr->setText(tr("均衡故障/闭锁: ") + GetBalanceStatus(pBmuData->BalanceErr));
         ui->SleepStatus->setText(tr("休眠状态: %1").arg(pBmuData->Sleep == 0xAA55 ? tr("休眠") : tr("运行")));
         ui->FanStatus->setText(
             tr("风机:%1,干接点:%2").arg((pBmuData->Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->Status & 0b100) > 0 ? tr("开路") : tr("闭合")));            
@@ -1291,7 +1376,7 @@ void bmuDebug::uiUpdate() {
         {
             ui->BalErr->setStyleSheet("color:black");
         }
-
+        pBmuData->u16_Status = 0x1234;
         ui->BalStatus->setText("BMU状态:0x"+QString("%1").arg((pBmuData->u16_Status&0x00FF),2,16,QChar('0')).toUpper());
         balerr_status_wm |= (pBmuData->A_BlcInfo_1.u16_Alarm);
         ui->BalAlertInfor->setText("均衡告警:0x"+QString("%1").arg(balerr_status_wm&0x00FF,2,16,QChar('0')).toUpper());
