@@ -78,7 +78,11 @@ public:
     bool SendAskDataIsOk = false;
     bool GetAutoSendState(void);
     int  GetBmuID(void);
+    void tab_Export();
 
+
+private slots:
+    void on_tableView_customContextMenuRequested(const QPoint &pos);
 
 private:
     // 主动均衡相关

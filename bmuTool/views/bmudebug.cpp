@@ -9,7 +9,6 @@
 #include "ui_bmudebug.h"
 #include "views/mainform.h"
 
-
 #ifndef MIN
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 #endif
@@ -68,6 +67,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     //ui->gCommand->hide();
     ui->setupUi(this);
 
+    ui->tableView->setContextMenuPolicy(Qt::CustomContextMenu);
     qRegisterMetaType<can_message_t>("can_message_t");
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetFixedSize);
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetDefaultConstraint);
@@ -350,8 +350,8 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
         connect(btn, &QPushButton::released, this, &bmuDebug::pushButton_clicked);
     }
     connect(ui->resetCal, &QPushButton::released, this, &bmuDebug::pushButton_clicked);
-    ui->resetPar->setContextMenuPolicy(Qt::CustomContextMenu);
 
+    ui->resetPar->setContextMenuPolicy(Qt::CustomContextMenu);
     QMenu* resetParMenu = new QMenu(this);
     resetParMenu->addAction(tr("重置配置参数"), this, &bmuDebug::menuClicked);
     resetParMenu->actions().constLast()->setObjectName("resetCfgPar");
@@ -1376,7 +1376,6 @@ void bmuDebug::uiUpdate() {
         {
             ui->BalErr->setStyleSheet("color:black");
         }
-        pBmuData->u16_Status = 0x1234;
         ui->BalStatus->setText("BMU状态:0x"+QString("%1").arg((pBmuData->u16_Status&0x00FF),2,16,QChar('0')).toUpper());
         balerr_status_wm |= (pBmuData->A_BlcInfo_1.u16_Alarm);
         ui->BalAlertInfor->setText("均衡告警:0x"+QString("%1").arg(balerr_status_wm&0x00FF,2,16,QChar('0')).toUpper());
@@ -3055,6 +3054,67 @@ void bmuDebug::writeBarCode_WM(QString v)
     }
 }
 
+void bmuDebug::on_tableView_customContextMenuRequested(const QPoint &pos)
+{
+    QMenu menu;
+    QAction *import = menu.addAction(tr("导出"));
+    connect(import, &QAction::triggered, [=](){
+        tab_Export();
+    });
+    QAction *clear = menu.addAction(tr("刷新"));
+    menu.addSeparator();
+    connect(clear, &QAction::triggered, [=](){
+       memset(&m_bmu_data,0,sizeof(m_bmu_data));
+       memset(&m_bmu_data_WM,0,sizeof(m_bmu_data_WM));
+    });
+    menu.exec(QCursor::pos());
+}
 
 
+void bmuDebug::tab_Export(void)
+{
+    //获取系统时间
+    QDateTime dateTime = QDateTime::currentDateTime();
+    QString tabName = dateTime.toString("yyyy-MM-dd hh mm ss");
+    tabName = tr("采样数据")+tabName;
+    tabName.append(".csv");
 
+    QFile *csvfile = nullptr;
+    if (csvfile) csvfile->close();
+    csvfile = new QFile(tabName);
+    if (!csvfile->open(QIODevice::WriteOnly | QIODevice::Text)) {
+        delete csvfile;
+        csvfile = nullptr;
+        qDebug() << "Cannot open file for writing: " << qPrintable(csvfile->errorString());
+        return;
+    }
+    QTextStream data_buf(csvfile);
+    //QTextCodec *code = QTextCodec::codecForName("UTF-8");
+    //data_buf.setGenerateByteOrderMark(true);
+    //data_buf.setCodec(code);
+    // 写入UTF-BOM头部
+    data_buf << QChar(0xfeff);
+
+    for(int i=1;i<ui->tableView->model()->columnCount()+1;i++)
+    {
+        data_buf << ui->tableView->model()->headerData(i-1,Qt::Horizontal).toString() << ",";
+    }
+
+    data_buf << "\n";
+
+    //设置表格数据
+    for(int i = 1;i<ui->tableView->model()->rowCount()+1;i++)
+    {
+        for(int j = 1;j<ui->tableView->model()->columnCount()+1;j++)
+        {
+           QModelIndex index = ui->tableView->model()->index(i-1,j-1);
+           data_buf << ui->tableView->model()->data(index).toString()<< ",";
+        }
+        data_buf << "\n";
+    }
+
+    data_buf << endl;
+    csvfile->close();
+    delete csvfile;
+    csvfile = nullptr;
+}
