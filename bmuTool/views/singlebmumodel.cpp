@@ -89,7 +89,7 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
 
         if (row < bmu_data.NcellU) {
             // 显示单体电压
-            row_data << QString::number(bmu_data.Ucell[row]);
+            row_data << QString::number(bmu_data.Ucell[row],'f',3);
             if (bmu_data.Ucell[row] > bmu_data.UcellMax[row]) {
                 bmu_data.UcellMax[row] = bmu_data.Ucell[row];
             }
@@ -170,7 +170,7 @@ void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
 
         if (row < bmu_data.u8_NcellU) {
             // 显示单体电压
-            row_data << QString::number(bmu_data.d_Ucell[row]).leftJustified(5,QChar('0'));
+            row_data << QString::number(bmu_data.d_Ucell[row],'f',3);
             if (bmu_data.d_Ucell[row] > bmu_data.UcellMax[row]) {
                 bmu_data.UcellMax[row] = bmu_data.d_Ucell[row];
             }
