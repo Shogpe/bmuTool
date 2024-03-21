@@ -3062,11 +3062,27 @@ void bmuDebug::on_tableView_customContextMenuRequested(const QPoint &pos)
         tab_Export();
     });
     QAction *clear = menu.addAction(tr("刷新"));
-    menu.addSeparator();
     connect(clear, &QAction::triggered, [=](){
        memset(&m_bmu_data,0,sizeof(m_bmu_data));
        memset(&m_bmu_data_WM,0,sizeof(m_bmu_data_WM));
     });
+    can_proto_ver = ui->cbProtoVer->currentIndex();
+    //液冷进行校准
+    if(can_proto_ver == PRO_WATER)
+    {
+        QAction *adjust = menu.addAction(tr("单体校准"));
+        connect(adjust,&QAction::triggered,[=](){
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置标准电压值0.0V"), ok);
+            if (ok)
+            {
+                uint16_t cmd = v.toDouble(&ok) * 1000;
+                uint16_t value[4] = {0xAA55, cmd, 0, 0};
+                doCommandV2_0(value, 0xB2, 1,0xD0);
+            }
+        });
+    }
+    menu.addSeparator();
     menu.exec(QCursor::pos());
 }
 
