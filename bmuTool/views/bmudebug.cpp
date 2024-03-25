@@ -1356,7 +1356,7 @@ void bmuDebug::uiUpdate() {
         ui->Trise->setText(tr("最高极柱温度: %1℃").arg(pBmuData->d_TpoleMax));
         ui->SleepStatus->setText(QString("%1,%2").arg(GET_BIT(pBmuData->u16_Status, 0) ? tr("寻址中") : tr("寻址完成"), GET_BIT(pBmuData->u16_Status, 1) ? tr("地址锁定") : tr("地址未锁")));
         ui->FanStatus->setText(
-            tr("风机:%1,干接点:%2").arg((pBmuData->u16_Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->u16_Status & 0b100) > 0 ? tr("开路") : tr("闭合")));
+            tr("地址:%1,干接点:%2").arg((pBmuData->u16_Status & 0b1000) > 0 ? tr("H") : tr("L"), (pBmuData->u16_Status & 0b100) > 0 ? tr("开路") : tr("闭合")));
 
         ui->ld_BalanceBusState->setText(tr("均衡总线状态: %1").arg(GET_BIT(pBmuData->u16_Status, 4) ? tr("关闭") : tr("打开")));
 
@@ -3072,12 +3072,21 @@ void bmuDebug::on_tableView_customContextMenuRequested(const QPoint &pos)
     {
         QAction *adjust = menu.addAction(tr("单体校准"));
         connect(adjust,&QAction::triggered,[=](){
+            QModelIndex index;
+            //将鼠标点击的位置转换为索引
+            index=ui->tableView->indexAt(pos);
+            index=ui->tableView->model()->index(index.row(),0);
+            //获取第一列数据
+            QVariant number;
+            number=ui->tableView->model()->data(index);
+            uint16_t data;
+            data=(0xAA <<8 ) | number.toUInt();
             bool ok;
-            QString v = myHelper::showInputBox(tr("设置标准电压值0.0V"), ok);
+            QString v = myHelper::showInputBox(tr("设置%1号标准电压值0.0V").arg(number.toUInt()), ok);
             if (ok)
             {
                 uint16_t cmd = v.toDouble(&ok) * 1000;
-                uint16_t value[4] = {0xAA55, cmd, 0, 0};
+                uint16_t value[4] = {data, cmd, 0, 0};
                 doCommandV2_0(value, 0xB2, 1,0xD0);
             }
         });
