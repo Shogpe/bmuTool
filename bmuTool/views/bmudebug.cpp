@@ -343,6 +343,8 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     btnList.append(ui->pb_ModuleB_CH_EN);
     btnList.append(ui->pb_ModuleC_CH_EN);
     btnList.append(ui->pb_ModuleD_CH_EN);
+    btnList.append(ui->pb_ADDR_OUT);
+
     #endif
 
 
@@ -1533,69 +1535,8 @@ bool bmuDebug::SendCANAskData()
 
     if (!ui->poll->isChecked()) return false;
 
-    can_message_t msg;
+    SendCANAskDataForOnce();
 
-    if (can_proto_ver == PRO_ACTIVE_AND_PASSIVE) {
-        msg.id = gen_id(0x60, 0xF0, ui->canDstAddr->currentData().toUInt(), 0, 0, 1);
-        msg.dlc = 8;
-        msg.RTR = 0;
-        msg.IDE = 1;
-        memset(msg.data, 0, msg.dlc);
-        switch (SynthesizeCmdIndex) {
-            case 0: {
-                uint16_t Iset = qRound(ui->dISet->value() * 10);
-                msg.data[2] = Iset >> 8;
-                msg.data[3] = Iset & 0xFF;
-            } break;
-            case 1: {
-                uint16_t Iset = qRound(ui->dISet->value() * 10);
-                msg.data[2] = Iset >> 8;
-                msg.data[3] = Iset & 0xFF;
-                msg.data[4] = 0x00;
-                msg.data[5] = 0xBB;
-            } break;
-            case 2:  // 休眠状态
-                msg.data[0] = 0x32;
-                msg.data[1] = 0x04;
-                break;
-        }
-        SynthesizeCmdIndex = SynthesizeCmdIndex % 3;
-        qDebug()<<"index:"<<SynthesizeCmdIndex;
-
-        WriteCANMes(msg);
-
-    } else if (can_proto_ver == PRO_MERGE || can_proto_ver == PRO_WATER ) {
-        uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
-        msg.id = 0x18D0F100 | bmu_id;
-        msg.dlc = 8;
-        msg.RTR = 0;
-        msg.IDE = 1;
-        memset(msg.data, 0, msg.dlc);
-
-        uint16_t Iset = qRound(ui->dISet->value() * 10) + 32000;
-        msg.data[0] = 0xA1;
-        msg.data[1] = (Iset >> 8) & 0xFF;        // 簇电流
-        msg.data[2] = Iset & 0xFF;
-        msg.data[3] = 0;                                 // 概要信息 仅获取
-        msg.data[3] |= (1<<0);                           // bit0:簇电压以及电池概要信息
-        msg.data[3] |= (1<<1);                           // bit1:单体电压概要信息
-        msg.data[3] |= (1<<2);                           // bit2:电池PACK温度概要信息
-        msg.data[3] |= (1<<3);                           // bit3:均衡概要状态信息
-        msg.data[3] |= (bmu_REQ_flag.bmuVersionFlag<<4); // bit4:读BMU版本信息使能
-        msg.data[3] |= (bmu_REQ_flag.barCodeFlag<<5);    // bit5:读BMU条码信息使能
-        msg.data[3] |= (bmu_REQ_flag.bmuBootVersionFlag<<6); // bit6:读BMUBoot版本信息使能
-
-        bmu_REQ_flag.bmuVersionFlag = false;             // 版本信息不能一直请求,按需使能
-        bmu_REQ_flag.barCodeFlag = false;                // 条码信息不能一直请求,按需使能
-        bmu_REQ_flag.bmuBootVersionFlag = false;         // Boot版本信息不能一直请求,按需使能
-
-        msg.data[4] = 0x0F;                      // 详细帧信息
-        msg.data[5] = fanStatus.status;          // 风机控制
-        msg.data[6] = fanStatus.pwmValue;        // 风机pwm值
-        msg.data[7] = 0x1F;                      // 均衡统计信息帧命令
-        WriteCANMes(msg);
-    }
-    SynthesizeCmdIndex++;
     return true;
 }
 
@@ -2280,7 +2221,7 @@ void bmuDebug::menuClicked() {
                 }else{
                     fanStatus.status = 0x55;
                     fanStatus.pwmValue = (uint8_t)temp;
-                    SendCANAskData();
+                    SendCANAskDataForOnce();
                 }
             }
         }
@@ -2294,12 +2235,12 @@ void bmuDebug::menuClicked() {
             }
         }else if(ui->cbProtoVer->currentIndex() == PRO_MERGE){
             fanStatus.status = 0x44;
-            SendCANAskData();
+            SendCANAskDataForOnce();
         }
     }else if (act->objectName() == "fan_noAction") {
         if(ui->cbProtoVer->currentIndex() == PRO_MERGE){
             fanStatus.status = 0x00;
-            SendCANAskData();
+            SendCANAskDataForOnce();
         }
     }else if (act->objectName() == "BalanceAuto") {
         uint16_t value[4] = {0, 0, 0, 0};
@@ -2614,7 +2555,7 @@ void bmuDebug::menuClicked() {
             memset(m_bmu_data_WM.u8_BMU_BarCode,0,sizeof(m_bmu_data_WM.u8_BMU_BarCode));
             bmu_REQ_flag.barCodeFlag = true;
             statusBarMulChl = ch_BarCode;
-            SendCANAskData();
+            SendCANAskDataForOnce();
         }
     }
     else if(act->objectName() == "write_BarCode")
@@ -2688,7 +2629,7 @@ void bmuDebug::pushButton_clicked() {
             memset(m_bmu_data_WM.u8_BMUVerInfor,0,sizeof(m_bmu_data_WM.u8_BMUVerInfor));
             statusBarMulChl = ch_BMUVersion;
             bmu_REQ_flag.bmuVersionFlag = true;
-            SendCANAskData();
+            SendCANAskDataForOnce();
         }
     }
     else if (btn->objectName() == "clearBalErr")
@@ -2814,7 +2755,7 @@ void bmuDebug::pushButton_clicked() {
             memset(m_bmu_data_WM.u8_BMU_BOOTVer,0,sizeof(m_bmu_data_WM.u8_BMU_BOOTVer));
             bmu_REQ_flag.bmuBootVersionFlag = true;
             statusBarMulChl = ch_BootVersion;
-            SendCANAskData();
+            SendCANAskDataForOnce();
         }
     }
     else if(btn->objectName() == "pb_localIDSet")
@@ -2940,6 +2881,23 @@ void bmuDebug::pushButton_clicked() {
             ui->pb_ModuleD_CH_EN->setText(tr("闭合"));
             ui->pb_ModuleD_CH_EN->setStyleSheet("background-color:white");
             ui->sb_moduleD_balCH->setEnabled(true);
+        }
+        doCommandV2_0(value, true,0xD0);
+    }
+    else if(btn->objectName() == "pb_ADDR_OUT")
+    {
+        uint8_t value[8] = {0xC8,0x02};
+        if(ui->pb_ADDR_OUT->text() == tr("SET"))
+        {
+            value[2] = 0x01;
+            ui->pb_ADDR_OUT->setText(tr("CLR"));
+            ui->pb_ADDR_OUT->setStyleSheet("background-color:green");
+        }
+        else
+        {
+            value[2] = 0x02;
+            ui->pb_ADDR_OUT->setText(tr("SET"));
+            ui->pb_ADDR_OUT->setStyleSheet("background-color:white");
         }
         doCommandV2_0(value, true,0xD0);
     }
@@ -3093,6 +3051,73 @@ void bmuDebug::on_tableView_customContextMenuRequested(const QPoint &pos)
     }
     menu.addSeparator();
     menu.exec(QCursor::pos());
+}
+
+void bmuDebug::SendCANAskDataForOnce()
+{
+    can_message_t msg;
+
+    if (can_proto_ver == PRO_ACTIVE_AND_PASSIVE) {
+        msg.id = gen_id(0x60, 0xF0, ui->canDstAddr->currentData().toUInt(), 0, 0, 1);
+        msg.dlc = 8;
+        msg.RTR = 0;
+        msg.IDE = 1;
+        memset(msg.data, 0, msg.dlc);
+        switch (SynthesizeCmdIndex) {
+            case 0: {
+                uint16_t Iset = qRound(ui->dISet->value() * 10);
+                msg.data[2] = Iset >> 8;
+                msg.data[3] = Iset & 0xFF;
+            } break;
+            case 1: {
+                uint16_t Iset = qRound(ui->dISet->value() * 10);
+                msg.data[2] = Iset >> 8;
+                msg.data[3] = Iset & 0xFF;
+                msg.data[4] = 0x00;
+                msg.data[5] = 0xBB;
+            } break;
+            case 2:  // 休眠状态
+                msg.data[0] = 0x32;
+                msg.data[1] = 0x04;
+                break;
+        }
+        SynthesizeCmdIndex = SynthesizeCmdIndex % 3;
+        qDebug()<<"index:"<<SynthesizeCmdIndex;
+
+        WriteCANMes(msg);
+
+    } else if (can_proto_ver == PRO_MERGE || can_proto_ver == PRO_WATER ) {
+        uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
+        msg.id = 0x18D0F100 | bmu_id;
+        msg.dlc = 8;
+        msg.RTR = 0;
+        msg.IDE = 1;
+        memset(msg.data, 0, msg.dlc);
+
+        uint16_t Iset = qRound(ui->dISet->value() * 10) + 32000;
+        msg.data[0] = 0xA1;
+        msg.data[1] = (Iset >> 8) & 0xFF;        // 簇电流
+        msg.data[2] = Iset & 0xFF;
+        msg.data[3] = 0;                                 // 概要信息 仅获取
+        msg.data[3] |= (1<<0);                           // bit0:簇电压以及电池概要信息
+        msg.data[3] |= (1<<1);                           // bit1:单体电压概要信息
+        msg.data[3] |= (1<<2);                           // bit2:电池PACK温度概要信息
+        msg.data[3] |= (1<<3);                           // bit3:均衡概要状态信息
+        msg.data[3] |= (bmu_REQ_flag.bmuVersionFlag<<4); // bit4:读BMU版本信息使能
+        msg.data[3] |= (bmu_REQ_flag.barCodeFlag<<5);    // bit5:读BMU条码信息使能
+        msg.data[3] |= (bmu_REQ_flag.bmuBootVersionFlag<<6); // bit6:读BMUBoot版本信息使能
+
+        bmu_REQ_flag.bmuVersionFlag = false;             // 版本信息不能一直请求,按需使能
+        bmu_REQ_flag.barCodeFlag = false;                // 条码信息不能一直请求,按需使能
+        bmu_REQ_flag.bmuBootVersionFlag = false;         // Boot版本信息不能一直请求,按需使能
+
+        msg.data[4] = 0x0F;                      // 详细帧信息
+        msg.data[5] = fanStatus.status;          // 风机控制
+        msg.data[6] = fanStatus.pwmValue;        // 风机pwm值
+        msg.data[7] = 0x1F;                      // 均衡统计信息帧命令
+        WriteCANMes(msg);
+    }
+    SynthesizeCmdIndex++;
 }
 
 

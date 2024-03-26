@@ -85,6 +85,8 @@ private slots:
     void on_tableView_customContextMenuRequested(const QPoint &pos);
 
 private:
+    void SendCANAskDataForOnce(void);
+
     // 主动均衡相关
     QString BmuStateStr_a[16] = {tr("存储地址与拨码地址不一致"),tr("地址锁定"),tr("干接点开路"),tr("风机开机"),
                                  tr("+5V 辅源状态正常"),tr(""),tr(""),tr(""),
