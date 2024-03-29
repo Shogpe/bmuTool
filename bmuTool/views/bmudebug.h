@@ -151,12 +151,14 @@ private:
     void ParseBootVer_WM(WM_BMU_DATA_T* pBmuData);
     void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
     void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
+    QStringList ConverBitToInfortring_WM(QString* arg,uint64_t data,int startPos,int bit_len,bool isHValid);
     uint16_t err_status_wm = 0;
     uint16_t balerr_status_wm = 0;
 
 
 
     #if ENABLE_DEBUG_CMD
+    QList<int>BalAlarmChlLog = {0,0,0,0};
     QString BalStepStr[16] = {tr("获取通道"),tr("预使能通道"),tr("预充pwm输出"),tr("停止预充"),tr("闭合均衡通道"),tr("检查均衡总线正对地电压"),
                               tr("启动均衡输出"),tr("均衡中-VP正常"),tr("均衡中-VB正常"),tr("均衡中-IP正常"),tr("均衡中"),tr("副边电流检查，以及能量统计"),
                               tr("副边电容放电占空比初始化"),tr("停止均衡"),tr("开始副边电容放电"),tr(" ")};

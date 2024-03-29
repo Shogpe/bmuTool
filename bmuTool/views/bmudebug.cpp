@@ -1063,6 +1063,18 @@ void bmuDebug::ParseBarCode_WM(WM_BMU_DATA_T* pBmuData)
             .arg(QString::number(serial).rightJustified(5,'0'));
 }
 
+QStringList bmuDebug::ConverBitToInfortring_WM(QString *arg, uint64_t data,int startPos, int bit_len,bool isHValid)
+{
+    QStringList res;
+    res.clear();
+    for (int i = startPos; i < (startPos+bit_len); ++i) {
+        if(((data>>i)&0x01) == isHValid)
+        {
+            res.append(arg[i%bit_len]);
+        }
+    }
+    return res;
+}
 
 
 void bmuDebug::uiUpdate() {   
@@ -1908,25 +1920,6 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
         int index = -1;
         // 显示状态
         QStringList status;
-//        if ((bmu_data.u64_OpenLineCH >> row) & 0x01) {
-//            index = row;
-//            status << "断线";
-//        }
-//        if ((bmu_data.u8_OpenLineCH > 0) && (row % (bmu_data.u8_NcellU / 4)) == 0) {
-//            int group = row / (bmu_data.u8_NcellU / 4);
-//            if (((bmu_data.u8_OpenLineCH >> group) & 0x01) > 0) {
-//                    index = row;
-//                    status << QString("%1%2").arg(group + 1).arg(tr("-断线"));
-//            }
-//        }
-//        if ((bmu_data.u64_BalanceStatus >> row) & 0x01) {
-//            index = row;
-//            status << tr("均衡");
-//        }
-//        if ((bmu_data.u64_ChlLockStatus >> row) & 0x01) {
-//            index = row;
-//            status << tr("均衡故障/闭锁");
-//        }
 
         // 显示均衡电流
         if ((bmu_data.u64_BalanceStatus >> row) & 0x01) {
@@ -1962,7 +1955,7 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
             }
             row_data << QString::number(index+1).rightJustified(2,'0') + str;
             // 显示单体电压
-            row_data << QString::number(bmu_data.d_Ucell[index]);
+            row_data << QString::number(bmu_data.d_Ucell[index],'f',3);
             // 显示单体极差
             row_data << QString::number(bmu_data.UcellDiff[index]);
             // 显示均衡告警
@@ -1984,6 +1977,8 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
                 QTableWidgetItem *wItem = new QTableWidgetItem(balInfor.values()[r][c]);
                 ui->tw_BalOverView->setItem(r,c,wItem);
             }
+            BalAlarmChlLog[r] = balInfor.keys().at(r);
+
         }
 
         for (int r = 0; r < 4; ++r) {
@@ -2001,11 +1996,57 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
     }
 
     // 如果有告警则不刷新后面来的数据,除非手动清除
-
-    if(bmu_data.u64_BalAlert != 0){
-        this->bl_ReNewBalOverViewPause = TRUE;
-        qWarning()<< tr("出现均衡告警，暂停刷新均衡告警信息，bmu_data.u64_BalAlert = 0x%1").arg(bmu_data.u64_BalAlert,16,16,QChar('0'));
+    if(bmu_data.u64_BalAlert != 0)
+    {
+        qWarning()<<tr("均衡发生故障时间-------------：{%1}").arg(QTime::currentTime().toString());
+        qWarning()<<"bmu_data.u64_BalAlert"<<QString::number(bmu_data.u64_BalAlert,16);
+        qWarning()<<"bmu_data.u64_BalStep"<<QString::number(bmu_data.u64_BalStep,16);
     }
+    for (int k = 0; k < 4; ++k) {
+        uint8_t alert = (uint8_t)((bmu_data.u64_BalAlert>>(k*16))&0x00FF);
+        if(alert == 0)continue;
+        switch (k) {
+        case 0:
+            qWarning()<<tr("当前正在均衡的通道为{%1}_A{%2}：").arg(BalAlarmChlLog[0]+1).arg(BalAlarmChlLog[0]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("模块A产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,0,8,true);
+            qWarning()<<tr("模块A未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,0,16,false);
+            break;
+        case 1:
+            qWarning()<<tr("当前正在均衡的通道为{%1}_B{%2}：").arg(BalAlarmChlLog[1]).arg(BalAlarmChlLog[1]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("模块B产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,16,8,true);
+            qWarning()<<tr("模块B未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,16,16,false);
+            break;
+        case 2:
+            qWarning()<<tr("当前正在均衡的通道为{%1}_C{%2}：").arg(BalAlarmChlLog[2]).arg(BalAlarmChlLog[2]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("模块C产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,32,8,true);
+            qWarning()<<tr("模块C未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,32,16,false);
+            break;
+        case 3:
+            qWarning()<<tr("当前正在均衡的通道为{%1}_D{%2}：").arg(BalAlarmChlLog[3]).arg(BalAlarmChlLog[3]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("模块D产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,48,8,true);
+            qWarning()<<tr("模块D未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,48,16,false);
+            break;
+        default:
+            break;
+        }
+    }
+//    if(bmu_data.u64_BalAlert != 0){
+//        //this->bl_ReNewBalOverViewPause = TRUE;
+//        //qWarning()<< tr("出现均衡告警，暂停刷新均衡告警信息，bmu_data.u64_BalAlert = 0x%1").arg(bmu_data.u64_BalAlert,16,16,QChar('0'));
+//        qWarning()<<tr("均衡发生故障时间-------------：{%1}").arg(QTime::currentTime().toString());
+//        qWarning()<<tr("当前正在均衡的通道为：")<<balInfor.values();
+//        qWarning()<<"bmu_data.u64_BalAlert"<<QString::number(bmu_data.u64_BalAlert,16);
+//        qWarning()<<tr("模块A产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,0,8,true);
+//        qWarning()<<tr("模块B产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,16,8,true);
+//        qWarning()<<tr("模块C产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,32,8,true);
+//        qWarning()<<tr("模块D产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,48,8,true);
+//        qWarning()<<tr("此均衡过程中：");
+//        qWarning()<<"bmu_data.u64_BalStep"<<QString::number(bmu_data.u64_BalStep,16);
+//        qWarning()<<tr("模块A未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,0,16,false);
+//        qWarning()<<tr("模块B未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,16,16,false);
+//        qWarning()<<tr("模块C未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,32,16,false);
+//        qWarning()<<tr("模块D未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,48,16,false);
+//    }
 }
 
 
