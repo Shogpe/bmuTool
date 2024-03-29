@@ -639,7 +639,6 @@ void frmBalanceBox_WM::cb_AllCheckStateChange()
             }
         }
     }
-
 }
 
 void frmBalanceBox_WM::ScriptpBClicked()
