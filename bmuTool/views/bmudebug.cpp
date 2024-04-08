@@ -1492,8 +1492,8 @@ void bmuDebug::uiUpdate() {
             lwlist1.append(ui->lw_BalAlert_D_water);
             uint16_t tmp = 0;
             for (int i = 0; i < 4; ++i) {
-                tmp = (pBmuData->u64_BalAlert>>(i*16))&0x00FF;
-                for (int j = 7; j > -1; --j) {
+                tmp = (pBmuData->u64_BalAlert>>(i*16))&0x01FF;
+                for (int j = 8; j > -1; --j) {
                     if( ((tmp>>j)&0x0001) == 0x01){
                         lwlist1[i]->append(BalAlertStr[j]);
                         lwlist1[i]->setTextColor(Qt::red);
