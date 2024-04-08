@@ -10,6 +10,7 @@
 
 #include "ECANClass.h"
 #include "frmbalancebox/frmbalancebox.h"
+#include "extremumform.h"
 #include "localidsetform.h"
 #include "singlebmumodel.h"
 
@@ -79,6 +80,7 @@ public:
     bool GetAutoSendState(void);
     int  GetBmuID(void);
     void tab_Export();
+    ExtremumForm *extremunmform = NULL;
 
 
 private slots:
@@ -199,6 +201,7 @@ private slots:
 
 public slots:
     void deal_msg(const QString &msg);   
+    void sendData();
 };
 
 #endif  // BMUDEBUG_H

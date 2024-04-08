@@ -600,6 +600,18 @@ void bmuDebug::deal_msg(const QString& msg) {
     }
 }
 
+void bmuDebug::sendData()
+{
+    QMap<int,double> map;
+    if (this->can_proto_ver == PRO_WATER || this->can_proto_ver == PRO_MERGE) {
+        WM_BMU_DATA_T* pBmuData = &m_bmu_data_WM;
+        for (int i = 0; i < pBmuData->u8_NcellU; i++) {
+            map.insert(i+1,pBmuData->d_Ucell[i]);
+        }
+    }
+    extremunmform->showData(map);
+}
+
 // 根据版本修改界面
 void bmuDebug::uiChange() {
     can_proto_ver = ui->cbProtoVer->currentIndex();
@@ -620,7 +632,7 @@ void bmuDebug::uiChange() {
         QList<QWidget*> hideList;
         hideList << ui->setBalanceMode<< ui->dSetBanlanceU << ui->dSetBanlanceUdiff
                  << ui->dSetBanlanceT << ui->setBalance << ui->setAddr<<ui->PCBBalT1<<ui->PCBBalT2
-                 << ui->pb_StartPBalance_merge << ui->pb_StartPBalance_water;
+                 << ui->pb_StartPBalance_merge << ui->pb_StartPBalance_water << ui->pb_Extremum;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -2736,6 +2748,7 @@ void bmuDebug::pushButton_clicked() {
         bool ok;
 
         QString v = myHelper::showInputBox(tr("设置当前连接BMU 地址(以右下显示识别码)"), ok);
+
         if (ok) {
             uint16_t cmd = v.toInt(&ok);
             if (ok)
@@ -2941,6 +2954,16 @@ void bmuDebug::pushButton_clicked() {
             ui->pb_ADDR_OUT->setStyleSheet("background-color:white");
         }
         doCommandV2_0(value, true,0xD0);
+    }
+    else if(btn->objectName() == "pb_Extremum")
+    {
+        if(extremunmform==NULL)
+        {
+            extremunmform=new ExtremumForm(this);
+            extremunmform->setWindowFlags(Qt::Window); // 设置窗口标志
+            connect(extremunmform,&ExtremumForm::getData,this,&bmuDebug::sendData);
+        }
+        extremunmform->show();
     }
     #endif
 }
