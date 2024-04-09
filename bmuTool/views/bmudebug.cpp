@@ -3102,7 +3102,7 @@ void bmuDebug::on_tableView_customContextMenuRequested(const QPoint &pos)
             QVariant number;
             number=ui->tableView->model()->data(index);
             uint16_t data;
-            data=(0xAA <<8 ) | number.toUInt();
+            data=(0xAA <<8 ) | (number.toUInt()-1);
             bool ok;
             QString v = myHelper::showInputBox(tr("设置%1号标准电压值0.0V").arg(number.toUInt()), ok);
             if (ok)
