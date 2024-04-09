@@ -1082,7 +1082,7 @@ QStringList bmuDebug::ConverBitToInfortring_WM(QString *arg, uint64_t data,int s
     for (int i = startPos; i < (startPos+bit_len); ++i) {
         if(((data>>i)&0x01) == isHValid)
         {
-            res.append(arg[i%bit_len]);
+            res.append(arg[i-startPos]);
         }
     }
     return res;
@@ -2015,27 +2015,27 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
         qWarning()<<"bmu_data.u64_BalStep"<<QString::number(bmu_data.u64_BalStep,16);
     }
     for (int k = 0; k < 4; ++k) {
-        uint8_t alert = (uint8_t)((bmu_data.u64_BalAlert>>(k*16))&0x00FF);
+        uint16_t alert = (bmu_data.u64_BalAlert>>(k*16))&0x01FF;
         if(alert == 0)continue;
         switch (k) {
         case 0:
-            qWarning()<<tr("当前正在均衡的通道为{%1}_A{%2}：").arg(BalAlarmChlLog[0]+1).arg(BalAlarmChlLog[0]%SYS_ModuleCellNum_WATER+1);
-            qWarning()<<tr("模块A产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,0,8,true);
+            qWarning()<<tr("当前正在均衡的通道为%1_A%2：").arg(BalAlarmChlLog[0]+1).arg(BalAlarmChlLog[0]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("模块A产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,0,9,true);
             qWarning()<<tr("模块A未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,0,16,false);
             break;
         case 1:
-            qWarning()<<tr("当前正在均衡的通道为{%1}_B{%2}：").arg(BalAlarmChlLog[1]).arg(BalAlarmChlLog[1]%SYS_ModuleCellNum_WATER+1);
-            qWarning()<<tr("模块B产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,16,8,true);
+            qWarning()<<tr("当前正在均衡的通道为%1_B%2：").arg(BalAlarmChlLog[1]+1).arg(BalAlarmChlLog[1]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("模块B产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,16,9,true);
             qWarning()<<tr("模块B未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,16,16,false);
             break;
         case 2:
-            qWarning()<<tr("当前正在均衡的通道为{%1}_C{%2}：").arg(BalAlarmChlLog[2]).arg(BalAlarmChlLog[2]%SYS_ModuleCellNum_WATER+1);
-            qWarning()<<tr("模块C产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,32,8,true);
+            qWarning()<<tr("当前正在均衡的通道为%1_C%2：").arg(BalAlarmChlLog[2]+1).arg(BalAlarmChlLog[2]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("模块C产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,32,9,true);
             qWarning()<<tr("模块C未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,32,16,false);
             break;
         case 3:
-            qWarning()<<tr("当前正在均衡的通道为{%1}_D{%2}：").arg(BalAlarmChlLog[3]).arg(BalAlarmChlLog[3]%SYS_ModuleCellNum_WATER+1);
-            qWarning()<<tr("模块D产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,48,8,true);
+            qWarning()<<tr("当前正在均衡的通道为%1_D%2：").arg(BalAlarmChlLog[3]+1).arg(BalAlarmChlLog[3]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("模块D产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,48,9,true);
             qWarning()<<tr("模块D未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,48,16,false);
             break;
         default:

@@ -26,8 +26,25 @@ frmSaveLog::frmSaveLog(QWidget *parent) : QWidget(parent), ui(new Ui::frmSaveLog
 
     LoadLogSettings();
 
+    if(ui->rb_LogtoFile->isChecked())emit ui->rb_LogtoFile->click();
+    if(ui->rb_LogtoForm->isChecked())emit ui->rb_LogtoForm->click();
+    if(ui->rb_LogtoNet->isChecked())emit ui->rb_LogtoNet->click();
+    if(ui->rb_LogCancel->isChecked())emit ui->rb_LogCancel->click();
+
+
+    //找到所有勾选的类型进行设置
+    quint8 types = 0;
+    int count = ui->listType->count();
+    for (int i = 0; i < count; ++i) {
+        QListWidgetItem *item = ui->listType->item(i);
+        if (item->checkState() == Qt::Checked) {
+            types += item->data(Qt::UserRole).toInt();
+        }
+    }
+    SaveLog::Instance()->setMsgType((MsgType)types);
+
     // 软件没有保存重定向的方向，这样每次打开软件需要手动使能重定向,方便开发
-    ui->rb_LogCancel->setChecked(true);
+    //ui->rb_LogCancel->setChecked(true);
 
     //设置是否开启日志上下文打印比如行号、函数等 此功能还未实现
     //SaveLog::Instance()->setUseContext(true);
@@ -55,6 +72,17 @@ void frmSaveLog::LoadLogSettings()
     ui->cboxViewRows->setCurrentIndex(settings->value("frmSaveLog/ViewRows","1").toInt()); // 设置窗口最多显示 300行
     ui->txtPort->setText(settings->value("frmSaveLog/port","6000").toString());            // 设置端口6000
 
+    ui->rb_LogtoFile->setChecked(settings->value("frmSaveLog/Dir_isLogtoFile","false").toBool());
+    ui->rb_LogtoForm->setChecked(settings->value("frmSaveLog/Dir_isLogtoForm","false").toBool());
+    ui->rb_LogtoNet->setChecked(settings->value("frmSaveLog/Dir_isLogtoNet","false").toBool());
+    ui->rb_LogCancel->setChecked(settings->value("frmSaveLog/Dir_isLogCancel","true").toBool());
+
+    for (int i = 0; i < ui->listType->count(); ++i) {
+        Qt::CheckState val;
+        val = (Qt::CheckState)(settings->value(tr("frmSaveLog/Type_%1").arg(i),"Unchecked").toInt());
+        ui->listType->item(i)->setCheckState(val);
+    }
+
     delete settings; 
 }
 
@@ -66,6 +94,17 @@ void frmSaveLog::SaveSettings()
     settings->setValue("frmSaveLog/LogFileSize", ui->cboxSize->currentIndex());
     settings->setValue("frmSaveLog/ViewRows", ui->cboxViewRows->currentIndex());
     settings->setValue("frmSaveLog/port", ui->txtPort->text().toInt());
+
+    settings->setValue("frmSaveLog/Dir_isLogtoFile", ui->rb_LogtoFile->isChecked());
+    settings->setValue("frmSaveLog/Dir_isLogtoForm", ui->rb_LogtoForm->isChecked());
+    settings->setValue("frmSaveLog/Dir_isLogtoNet", ui->rb_LogtoNet->isChecked());
+    settings->setValue("frmSaveLog/Dir_isLogCancel", ui->rb_LogCancel->isChecked());
+
+    for (int i = 0; i < ui->listType->count(); ++i) {
+        Qt::CheckState val;
+        val = ui->listType->item(i)->checkState();
+        settings->setValue(tr("frmSaveLog/Type_%1").arg(i), val);
+    }
 
     delete settings;
 }
