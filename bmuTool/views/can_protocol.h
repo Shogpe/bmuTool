@@ -198,7 +198,7 @@ typedef struct {
 #define SYS_MAX_BMU_PackTNum 64  // 最大模组温度个数
 #define SYS_MAX_BMU_PoleTNum 4   // 最大极柱温度个数
 #define SYS_Modules_WATER    4       // 液冷协议最大模块数
-#define SYS_ModuleCellNum_WATER  13  // 液冷协议模块内电池数
+#define SYS_ModuleCellNum_WATER  (bmu_data.u8_NcellU)  // 液冷协议模块内电池数
 #define SYS_MAX_BMU_TempNum  (SYS_MAX_BMU_PackTNum + SYS_MAX_BMU_PoleTNum)
 // 数据结构体
 typedef struct

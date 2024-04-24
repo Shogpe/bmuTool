@@ -665,7 +665,7 @@ void bmuDebug::uiChange() {
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->setNTcell << ui->setNUcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
+        hideList << ui->setNTcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
                  << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance<<ui->fanControl
                  << ui->pb_bomaCtrl<<ui->pb_StartPBalance_merge;
         foreach (QWidget* w, allList) {
@@ -1937,7 +1937,7 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
         if ((bmu_data.u64_BalanceStatus >> row) & 0x01) {
             if(bmu_data.bl_isWaterVersion){
                 index = row;
-                status<<tr("均衡")+QString::number(bmu_data.d_BalanceCurWater[row/SYS_ModuleCellNum_WATER],'f',1)+" A" ;
+                status<<tr("均衡")+QString::number(bmu_data.d_BalanceCurWater[row/(bmu_data.u8_NcellU/SYS_Modules_WATER)],'f',1)+" A" ;
             }else{
                 index = -1;
                 status<<tr("均衡")+QString::number(bmu_data.d_BalanceCur[row],'f',1) + " A" ;
@@ -1949,18 +1949,18 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
             QStringList row_data;
             QString str = "";
             // 显示单体序号
-            switch (index/SYS_ModuleCellNum_WATER) {
+            switch (index/(bmu_data.u8_NcellU/SYS_Modules_WATER)) {
             case 0:
-                str = " A_" + QString::number(index%SYS_ModuleCellNum_WATER+1);
+                str = " A_" + QString::number(index%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
                 break;
             case 1:
-                str = " B_" + QString::number(index%SYS_ModuleCellNum_WATER+1);
+                str = " B_" + QString::number(index%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
                 break;
             case 2:
-                str = " C_" + QString::number(index%SYS_ModuleCellNum_WATER+1);
+                str = " C_" + QString::number(index%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
                 break;
             case 3:
-                str = " D_" + QString::number(index%SYS_ModuleCellNum_WATER+1);
+                str = " D_" + QString::number(index%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
                 break;
             default:
                 break;
@@ -2019,22 +2019,22 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
         if(alert == 0)continue;
         switch (k) {
         case 0:
-            qWarning()<<tr("当前正在均衡的通道为%1_A%2：").arg(BalAlarmChlLog[0]+1).arg(BalAlarmChlLog[0]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("当前正在均衡的通道为%1_A%2：").arg(BalAlarmChlLog[0]+1).arg(BalAlarmChlLog[0]%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
             qWarning()<<tr("模块A产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,0,9,true);
             qWarning()<<tr("模块A未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,0,16,false);
             break;
         case 1:
-            qWarning()<<tr("当前正在均衡的通道为%1_B%2：").arg(BalAlarmChlLog[1]+1).arg(BalAlarmChlLog[1]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("当前正在均衡的通道为%1_B%2：").arg(BalAlarmChlLog[1]+1).arg(BalAlarmChlLog[1]%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
             qWarning()<<tr("模块B产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,16,9,true);
             qWarning()<<tr("模块B未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,16,16,false);
             break;
         case 2:
-            qWarning()<<tr("当前正在均衡的通道为%1_C%2：").arg(BalAlarmChlLog[2]+1).arg(BalAlarmChlLog[2]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("当前正在均衡的通道为%1_C%2：").arg(BalAlarmChlLog[2]+1).arg(BalAlarmChlLog[2]%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
             qWarning()<<tr("模块C产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,32,9,true);
             qWarning()<<tr("模块C未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,32,16,false);
             break;
         case 3:
-            qWarning()<<tr("当前正在均衡的通道为%1_D%2：").arg(BalAlarmChlLog[3]+1).arg(BalAlarmChlLog[3]%SYS_ModuleCellNum_WATER+1);
+            qWarning()<<tr("当前正在均衡的通道为%1_D%2：").arg(BalAlarmChlLog[3]+1).arg(BalAlarmChlLog[3]%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
             qWarning()<<tr("模块D产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,48,9,true);
             qWarning()<<tr("模块D未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,48,16,false);
             break;
@@ -2705,11 +2705,23 @@ void bmuDebug::pushButton_clicked() {
         {
             uint16_t cmd = v.toUInt(&ok);
             if (ok) {
-                uint16_t value[4] = {0x2207, cmd, 0, 0};
-                myHelper::SetAppValue("num_of_cell", cmd);
-                BMU_DATA_T* pBmuData = &m_bmu_data;
-                pBmuData->NcellU = cmd;
-                doCommand(value, 1);
+
+                if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE){
+                    uint16_t value[4] = {0x2207, cmd, 0, 0};
+                    myHelper::SetAppValue("num_of_cell", cmd);
+                    BMU_DATA_T* pBmuData = &m_bmu_data;
+                    pBmuData->NcellU = cmd;
+                    doCommand(value, 1);
+                }
+                else if(ui->cbProtoVer->currentIndex() == PRO_WATER){
+                    if(cmd == 48 || cmd == 52){
+                        uint8_t value[8] = {0xC9, 0x01, (uint8_t)cmd, 0, 0, 0, 0, 0};
+                        doCommandV2_0(value, PTPFlag,0xD0);
+                    }
+                    else{
+                        myHelper::ShowMessageBoxError(tr("只支持48串与52串"),tr("参数配置错误"));
+                    }
+                }
             }
         }
     }
