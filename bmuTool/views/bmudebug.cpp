@@ -1349,8 +1349,6 @@ void bmuDebug::uiUpdate() {
 
         bmuModel->setBmuData(m_bmu_data_WM);
         this->ReNewBalOverView(m_bmu_data_WM);
-        m_bmu_data_WM.d_Ucell[0] = 3.23;
-        m_bmu_data_WM.u8_NcellU = 52;
         ui->drawVolwidget->addData(m_bmu_data_WM.d_Ucell,m_bmu_data_WM.u8_NcellU);
 
         for (int i = 0; i < pBmuData->u8_NcellU; i++) {
