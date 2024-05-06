@@ -9,6 +9,7 @@
 #include <frmBalanceBox_WM.h>
 
 #include "ECANClass.h"
+#include "dataplot.h"
 #include "frmbalancebox/frmbalancebox.h"
 #include "extremumform.h"
 #include "localidsetform.h"
@@ -146,7 +147,6 @@ private:
     bool parseData_v2_0(can_message_t &msg);
     void ReNewBalOverView(WM_BMU_DATA_T &bmu_data);
     bool bl_ReNewBalOverViewPause = false;
-
 
     frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
     void writeBarCode_WM(QString v);

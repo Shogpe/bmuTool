@@ -17,6 +17,7 @@
 -ID:/whm/APP/bmuTool/bmuTool/models/maskwidget
 -ID:/whm/APP/bmuTool/bmuTool/models/SerialPortComboBox
 -ID:/whm/APP/bmuTool/bmuTool/models/ListView
+-ID:/whm/APP/bmuTool/bmuTool/models/DrawPlot
 -ID:/whm/APP/bmuTool/bmuTool/utils
 -ID:/whm/APP/bmuTool/bmuTool/bmuTool/views/frmbalancebox
 -ID:/whm/APP/bmuTool/bmuTool/bmuTool/views/frmbalancebox_WM
@@ -24,6 +25,7 @@
 -ID:/whm/APP/bmuTool/bmuTool/bmuTool/drivers
 -ID:/whm/APP/bmuTool/bmuTool/bmuTool/drivers/ECan
 -ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include
+-ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtCharts
 -ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtWidgets
 -ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtWinExtras
 -ID:/soft/Qt5.15.10/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtGui

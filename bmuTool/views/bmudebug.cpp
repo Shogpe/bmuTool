@@ -618,6 +618,8 @@ void bmuDebug::uiChange() {
     ui->sn->setText("");
     ui->tabWidget->setTabVisible(1,false);
     ui->tabWidget->setTabVisible(2,false);
+    ui->tabWidget->setTabVisible(3,false);
+
     if (can_proto_ver == PRO_ACTIVE_AND_PASSIVE) {
         //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
         ui->gInfo->setTitle(tr("均衡信息"));
@@ -647,6 +649,7 @@ void bmuDebug::uiChange() {
         #if ENABLE_DEBUG_CMD
         ui->tabWidget->setTabVisible(1,TRUE);
         ui->tabWidget->setTabVisible(2,TRUE);
+        ui->tabWidget->setTabVisible(3,TRUE);
         #endif
         //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
         //ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
@@ -678,7 +681,7 @@ void bmuDebug::uiChange() {
     }else if (can_proto_ver == PRO_MERGE) {
         //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
         //ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
-
+        ui->tabWidget->setTabVisible(3,TRUE);
         //ui->gInfo->setTitle(tr("其他信息"));
         ui->info->setText(tr("↓右键修改模式"));
         //ui->info->setText("");
@@ -1224,6 +1227,8 @@ void bmuDebug::uiUpdate() {
 
         bmuModel->setBmuData(m_bmu_data_WM);
 
+        ui->drawVolwidget->addData(m_bmu_data_WM.d_Ucell,m_bmu_data_WM.u8_NcellU);
+
         for (int i = 0; i < pBmuData->u8_NcellU; i++) {
             Usum += pBmuData->d_Ucell[i];
         }
@@ -1344,6 +1349,9 @@ void bmuDebug::uiUpdate() {
 
         bmuModel->setBmuData(m_bmu_data_WM);
         this->ReNewBalOverView(m_bmu_data_WM);
+        m_bmu_data_WM.d_Ucell[0] = 3.23;
+        m_bmu_data_WM.u8_NcellU = 52;
+        ui->drawVolwidget->addData(m_bmu_data_WM.d_Ucell,m_bmu_data_WM.u8_NcellU);
 
         for (int i = 0; i < pBmuData->u8_NcellU; i++) {
             Usum += pBmuData->d_Ucell[i];

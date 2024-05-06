@@ -1037,7 +1037,7 @@
         <bool>true</bool>
        </property>
        <property name="currentIndex">
-        <number>0</number>
+        <number>3</number>
        </property>
        <property name="usesScrollButtons">
         <bool>false</bool>
@@ -1629,6 +1629,16 @@
          </layout>
         </widget>
        </widget>
+       <widget class="QWidget" name="tab_draw">
+        <attribute name="title">
+         <string>电压波形</string>
+        </attribute>
+        <layout class="QGridLayout" name="gridLayout_4">
+         <item row="0" column="0">
+          <widget class="dataPlot" name="drawVolwidget" native="true"/>
+         </item>
+        </layout>
+       </widget>
       </widget>
      </item>
     </layout>
@@ -1672,6 +1682,14 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>dataPlot</class>
+   <extends>QWidget</extends>
+   <header location="global">dataplot.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

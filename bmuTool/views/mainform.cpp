@@ -535,7 +535,7 @@ void MainForm::RefreshAddrTimerOut()
             }else{
                 // 添加
                 if (var >= 0 && var <= 31) {
-                    add_device(var);
+                    add_device(var,TRUE);
                 }
             }
         }
@@ -1075,7 +1075,7 @@ void MainForm::btnClick() {
             int val = addr_str.toInt(&ok);
             if (ok) {
                 if (val >= 0 && val <= 31) {
-                    add_device(val);
+                    add_device(val,FALSE);
                 }else {
                     myHelper::ShowMessageBoxError(tr("输入设备编号不合法！"));
                 }
@@ -1118,7 +1118,7 @@ void MainForm::listMenuClick(const QPoint &pos) {  // Handle global position
     myMenu->setAttribute(Qt::WA_DeleteOnClose);
 }
 
-void MainForm::add_device(int addr) {
+void MainForm::add_device(int addr,bool needstart) {
 
     if ((addr < 0) || (addr > 31)) return;
 
@@ -1147,8 +1147,9 @@ void MainForm::add_device(int addr) {
 
     ui->stackedWidget->setCurrentIndex(index+1);
 
-    page->Start();
-
+    if(needstart){
+        page->Start();
+    }
 }
 
 

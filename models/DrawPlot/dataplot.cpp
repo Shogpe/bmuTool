@@ -1,0 +1,437 @@
+﻿#include "dataplot.h"
+#include "ui_dataplot.h"
+
+#pragma execution_character_set("utf-8")
+
+dataPlot::dataPlot(QWidget *parent) :
+    QWidget(parent),
+    ui(new Ui::dataPlot)
+{
+    ui->setupUi(this);
+
+    seriesMax = 0;
+    seriesChkLy = new QGridLayout(ui->chkW);
+
+    QVBoxLayout *layout = new QVBoxLayout(ui->widget);
+
+    xLine = new QGraphicsLineItem();
+    yLine = new QGraphicsLineItem();
+    cursorText = new QGraphicsTextItem();
+
+    cview = new ChartMod();
+    chart = new QChart();
+    axisX = new QValueAxis;
+    axisY = new QValueAxis;
+
+    cview->setChart(chart);
+
+    layout->addWidget(cview);
+
+    cview->setMouseTracking(true);
+    connect(cview, &ChartMod::move, this, &dataPlot::PlotMdfrMove);
+    connect(cview, &ChartMod::sizeX, this, &dataPlot::PlotMdfrSizeX);
+    connect(cview, &ChartMod::sizeY, this, &dataPlot::PlotMdfrSizeY);
+    connect(cview, &ChartMod::cursorMove, this, &dataPlot::PlotCursor);
+    connect(this, &dataPlot::cursorMoveAuto, this, &dataPlot::PlotCursorText);
+    chart->legend()->hide();
+    chart->scene()->addItem(xLine);
+    chart->scene()->addItem(yLine);
+    chart->scene()->addItem(cursorText);
+    xLine->hide();
+    yLine->hide();
+    cursorText->hide();
+}
+
+dataPlot::~dataPlot()
+{
+    delete ui;
+
+    for(int i = 0; i<MAX_SERIES_NUM; i++)
+    {
+        if(series[i]!=NULL)
+        {
+            qDebug()<<"series !=NULL"<<series[i];
+            series[i]->deleteLater();
+            //delete series[i];
+
+        }
+        if(chk[i]!= NULL)
+        {
+            qDebug()<<"chk !=NULL"<<series[i];
+            chk[i]->deleteLater();
+            //delete chk[i];
+
+        }
+    }
+
+    qDebug()<<"dataPlot is delete";
+}
+
+
+void dataPlot::setLabel(QString str)
+{
+    ui->label->setText(str);
+}
+
+
+void dataPlot::seriesStatChange(void)
+{
+    QCheckBox* chk = (QCheckBox*)sender();
+    QString name = chk->text();
+    int idx = name.remove("U").remove("T").toInt()-1;
+
+    if(chk->isChecked())
+    {
+        series[idx]->show();
+    }
+    else
+    {
+        series[idx]->hide();
+    }
+}
+
+
+void dataPlot::addData(const double* data, int num)
+{
+    if(num > MAX_SERIES_NUM||num <= 0)
+    {
+        return;
+    }
+
+    //新建新增的数据线条
+    if(seriesMax < num)
+    {
+        for(int i = 0; i < seriesMax; i++)
+        {
+            if(series[i]!=nullptr)
+            {
+                series[i]->deleteLater();
+            }
+            if(chk[i]!= nullptr)
+            {
+                chk[i]->deleteLater();
+            }
+        }
+        for(int i = 0; i<num; i++)
+        {
+            series[i] = new QLineSeries();
+            series[i]->setName(QString::number(i+1));
+            series[i]->setUseOpenGL (true);
+            chart->addSeries(series[i]);
+            chart->setAxisX(axisX,series[i]);
+            chart->setAxisY(axisY,series[i]);
+
+
+            chk[i] = new QCheckBox(QString::number(i+1),ui->chkW);
+            chk[i]->setCheckState(Qt::Checked);
+            seriesChkLy->addWidget(chk[i], i/16, i%16, Qt::AlignCenter);
+            connect(chk[i], &QCheckBox::stateChanged, this, &dataPlot::seriesStatChange);
+
+        }
+        seriesMax = num;
+    }
+
+
+//    for(int i = 0; i<num; i++)
+//    {
+//        series[i]->append(dataCacheNum,data[i]);
+//        dataHandle(data[i]);
+//    }
+
+
+
+    if(dataCacheNum > dataCacheNumMax)
+    {
+        dataCacheNum++;
+        for(int i = 0; i<num; i++)
+        {
+            series[i]->remove(0);
+            series[i]->append(dataCacheNum,data[i]);
+            dataHandle(data[i]);
+        }
+    }
+    else
+    {
+        for(int i = 0; i<num; i++)
+        {
+            if(series[i]->count() > dataCacheNum)
+            {
+                dataCacheNum = series[i]->count();//保持线条的时基一致，最大的作为最新的
+            }
+        }
+        for(int i = 0; i<num; i++)
+        {
+            series[i]->append(dataCacheNum,data[i]);
+            dataHandle(data[i]);
+        }
+    }
+
+    autoAxis();
+}
+
+void dataPlot::addData(const uint16_t* data, int num)
+{
+    if(num > MAX_SERIES_NUM||num <= 0)
+    {
+        return;
+    }
+
+    double dataTemp[MAX_SERIES_NUM];
+    for(int idx = 0; idx < num; idx++)
+    {
+        dataTemp[idx] = double(data[idx])/1000;
+    }
+    addData(dataTemp, num);
+}
+
+void dataPlot::addData(const uint32_t* data, int num)
+{
+    if(num > MAX_SERIES_NUM||num <= 0)
+    {
+        return;
+    }
+
+    double dataTemp[MAX_SERIES_NUM];
+    for(int idx = 0; idx < num; idx++)
+    {
+        dataTemp[idx] = double(data[idx])/1000;
+    }
+    addData(dataTemp, num);
+}
+
+void dataPlot::addData(const int* data, int num)
+{
+    if(num > MAX_SERIES_NUM||num <= 0)
+    {
+        return;
+    }
+
+    double dataTemp[MAX_SERIES_NUM];
+    for(int idx = 0; idx < num; idx++)
+    {
+        dataTemp[idx] = double(data[idx])/1000;
+    }
+    addData(dataTemp, num);
+}
+
+
+void dataPlot::autoAxis(void)
+{
+    emit cursorMoveAuto();
+    if(ui->chkRoll->isChecked())
+    {
+        rangeXMax = dataCacheNum;
+        rangeXMin = dataCacheNum - rangeXCache;
+        axisX->setRange(rangeXMin, rangeXMax);
+    }
+
+    if(ui->chkFix->isChecked())
+    {
+        double diff = fabs(dataMax-dataMin)/10;
+        double rMax,rMin;
+        if(diff < fabs(dataMax) * 0.02)
+        {
+            rMax = dataMax + fabs(dataMax) * 0.02;
+        }
+        else
+        {
+            rMax = dataMax + diff;
+        }
+
+        if(diff < fabs(dataMax) * 0.02)
+        {
+            rMin = dataMin - fabs(dataMin) * 0.02;
+        }
+        else
+        {
+            rMin = dataMin - diff;
+        }
+        rangeYMin = rMin;
+        rangeYMax = rMax;
+        axisY->setRange(rangeYMin, rangeYMax);
+    }
+
+
+
+
+
+
+}
+
+
+
+
+//鼠标事件--------------------------------
+
+void ChartMod::mousePressEvent(QMouseEvent *event)
+{
+    if(!this->underMouse())
+    {
+        return;
+    }
+    if(event->buttons() & Qt::LeftButton)
+    {
+        lastPos = new QPoint(event->pos());
+    }
+
+}
+
+void ChartMod::mouseReleaseEvent(QMouseEvent *event)
+{
+    lastPos = nullptr;
+}
+
+void ChartMod::mouseMoveEvent(QMouseEvent *event)
+{
+    if(!this->underMouse())
+    {
+        return;
+    }
+
+    cursorCache.setX(event->pos().x());
+    cursorCache.setY(event->pos().y());
+    emit cursorMove(event->pos().x(),event->pos().y());
+
+    if((event->buttons() & Qt::LeftButton)&&(lastPos!=nullptr))
+    {
+        int deltaX = event->pos().x() - lastPos->x();
+        int deltaY = event->pos().y() - lastPos->y();
+        lastPos->setX(event->pos().x());
+        lastPos->setY(event->pos().y());
+        emit move(deltaX,deltaY);
+
+
+    }
+}
+
+void ChartMod::wheelEvent(QWheelEvent *event)
+{
+    if(!this->underMouse())
+    {
+        return;
+    }
+
+    int delta = event->delta();
+    if(event->modifiers() == Qt::ControlModifier)
+    {
+        emit sizeY(delta);
+    }
+    else
+    {
+        emit sizeX(delta);
+    }
+
+}
+
+void dataPlot::PlotMdfrMove(int x, int y)
+{
+
+    if(cview->width() == 0) return;
+
+    double rangePerPixX = (rangeXMax-rangeXMin)/cview->width();
+    rangeXMin -= x*rangePerPixX;
+    rangeXMax -= x*rangePerPixX;
+    axisX->setRange(rangeXMin, rangeXMax);
+
+
+    double rangePerPixY = (rangeYMax-rangeYMin)/cview->height();
+    rangeYMin += y*rangePerPixY;
+    rangeYMax += y*rangePerPixY;
+    axisY->setRange(rangeYMin, rangeYMax);
+
+    //qDebug()<<"move "<< x << y;
+
+}
+
+void dataPlot::PlotMdfrSizeX(int n)
+{
+    double rate = double(n)/1200;
+
+    double mid = (rangeXMax + rangeXMin)/2;
+
+    rangeXMin = (rangeXMin-mid)*(1-rate)+mid;
+    rangeXMax = (rangeXMax-mid)*(1-rate)+mid;
+    axisX->setRange(rangeXMin, rangeXMax);
+
+    rangeXCache = rangeXMax - rangeXMin;
+    //qDebug()<<"size X "<< rate << rangeXMin << rangeXMax ;
+
+}
+
+void dataPlot::PlotMdfrSizeY(int n)
+{
+    double rate = double(n)/1200;
+
+    double mid = (rangeYMax + rangeYMin)/2;
+
+    rangeYMin = (rangeYMin-mid)*(1-rate)+mid;
+    rangeYMax = (rangeYMax-mid)*(1-rate)+mid;
+
+    axisY->setRange(rangeYMin, rangeYMax);
+
+    //qDebug()<<"size Y "<< rate << rangeYMin << rangeYMax ;
+
+}
+
+void dataPlot::PlotCursor(int curX, int curY)
+{
+    if(!ui->chkCursor->isChecked())
+    {
+        return;
+    }
+    QPointF plotP =  chart->mapToValue(QPoint(curX,curY));
+    xLine->setLine(curX,0,curX,this->height());
+    yLine->setLine(0,curY,this->width(),curY);
+    QString text = tr(" 点:  ")+QString::number(int(plotP.x()),10)+ "\n" + tr(" 值:  ")+QString::number(plotP.y(),'g',5);
+    cursorText->setPlainText(text);
+    cursorText->setPos(QPoint(curX+15,curY+15));
+    ui->chkCursor->setText(tr("光标") + text);
+}
+
+void dataPlot::PlotCursorText()
+{
+    if(!ui->chkCursor->isChecked())
+    {
+        return;
+    }
+    QPointF plotP =  chart->mapToValue(cview->cursorCache);
+    int curX = cview->cursorCache.x();
+    int curY = cview->cursorCache.y();
+    QString text = tr(" 点:  ")+QString::number(int(plotP.x()),10)+ "\n" + tr(" 值:  ")+QString::number(plotP.y(),'g',5);
+    cursorText->setPlainText(text);
+    cursorText->setPos(QPoint(curX+15,curY+15));
+    ui->chkCursor->setText(tr("光标") + text);
+}
+
+
+void dataPlot::on_chkSelAll_stateChanged(int arg1)
+{
+    bool b = ui->chkSelAll->isChecked();
+    for(int i = 0; i<MAX_SERIES_NUM; i++)
+    {
+        if(chk[i]!=nullptr)
+        {
+            chk[i]->setChecked(b);
+        }
+    }
+}
+
+
+void dataPlot::on_chkCursor_stateChanged(int arg1)
+{
+    if(!ui->chkCursor->isChecked())
+    {
+        xLine->setVisible(false);
+        yLine->setVisible(false);
+        cursorText->setVisible(false);
+        ui->chkCursor->setText(tr("光标"));
+        return;
+    }
+    else
+    {
+        xLine->setVisible(true);
+        yLine->setVisible(true);
+        cursorText->setVisible(true);
+    }
+}
+

@@ -197,7 +197,7 @@ private:
 
     QList<bmuDebug*>bmutestList;
 
-    void add_device(int deviceid);
+    void add_device(int addr,bool needstart);
     void remove_device(int device_id);
     void recvieCANData(can_message_t &msg);
     void RefreshDevList(void);
