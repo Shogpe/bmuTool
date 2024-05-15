@@ -42,6 +42,15 @@ void frmBalanceBox_WM::initStyle() {
     connect(ui->cb_auto_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
     connect(ui->cb_loop_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
     connect(ui->cb_manual_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
+    connect(ui->cb_Even_Odd,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
+    connect(ui->cb_Parity_Enabled,&QCheckBox::stateChanged,this,[=](){
+        if(ui->cb_Even_Odd->checkState() == Qt::Checked)
+        {
+            ui->cb_Even_Odd->setCheckState(Qt::Unchecked);
+        }else{
+            ui->cb_Even_Odd->setCheckState(Qt::Checked);
+        }
+    });
     connect(ui->pB_StartDoCmd,&QPushButton::clicked,this,&frmBalanceBox_WM::ScriptpBClicked);
 
     connect(ui->cb_man_timeA_water,SIGNAL(valueChanged(int)),this,SLOT(sPinBox_valueChangedSlot()));
@@ -77,7 +86,7 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gAuto->hide();
                 ui->gForce->show();
                 ui->gManual_Loop->hide();
-                ui->gb_DoScriptCmd->show();
+                ui->gb_DoScriptCmd->hide();
                 break;
             case BALANCE_MANUAL:
                 ui->gManual->show();
@@ -91,7 +100,7 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gManual->hide();
                 ui->gForce->hide();
                 ui->gManual_Loop->hide();
-                ui->gb_DoScriptCmd->show();
+                ui->gb_DoScriptCmd->hide();
                 break;
             case 0xFF:
                 ui->gAuto->hide();
@@ -113,6 +122,13 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gb_DoScriptCmd->hide();
                 break;
         }
+//        if(m_board == BalanceBoard::MergeCharge)
+//        {
+//            if(curMode == BALANCE_MANUAL)
+//                ui->cb_Parity_Enabled->show();
+//            if(curMode == BALANCE_AUTO)
+//                ui->cb_Parity_Enabled->hide();
+//        }
         this->adjustSize();
 //       ui->horizontalLayout->setSizeConstraint(QLayout::SetFixedSize);
     });
@@ -154,6 +170,7 @@ void frmBalanceBox_WM::open()
         ui->cbDirection->hide();
         ui->doubleI->hide();
         ui->time->hide();
+        ui->cb_Parity_Enabled->hide();
 
         // 液冷自动均衡UI处理
         ui->auto_1->show();
@@ -192,6 +209,7 @@ void frmBalanceBox_WM::open()
         ui->cbDirection->show();
         ui->doubleI->show();
         ui->time->show();
+        ui->cb_Parity_Enabled->show();
 
         // 并充自动均衡UI处理
         ui->auto_1->hide();
@@ -616,6 +634,8 @@ void frmBalanceBox_WM::cb_AllCheckStateChange()
         cblist = ui->gb_Auto_ChannelSelect_M->findChildren<QCheckBox *>();
     }else if(cbox->objectName() == "cb_loop_AllSelect"){
         cblist = ui->groupBox_loopChl->findChildren<QCheckBox *>();
+    }else if(cbox->objectName() == "cb_Even_Odd"){
+        cblist = ui->gb_Manual_Channel->findChildren<QCheckBox *>();
     }else{
         return;
     }
@@ -626,6 +646,27 @@ void frmBalanceBox_WM::cb_AllCheckStateChange()
         check_flag = false;
     }
 
+    if(cbox->objectName() == "cb_Even_Odd")
+    {
+        foreach (QCheckBox *item, cblist){
+            if(check_flag){
+                if(item->checkState() == Qt::Unchecked && (item->text().toInt()%2==1)){
+                    item->setCheckState(Qt::Checked);
+                }
+                if(item->checkState() == Qt::Checked && (item->text().toInt()%2==0)){
+                    item->setCheckState(Qt::Unchecked);
+                }
+            }else{
+                if(item->checkState() == Qt::Checked && (item->text().toInt()%2==1)){
+                    item->setCheckState(Qt::Unchecked);
+                }
+                if(item->checkState() == Qt::Unchecked && (item->text().toInt()%2==0)){
+                    item->setCheckState(Qt::Checked);
+                }
+            }
+        }
+            return;
+    }
     if(!cblist.empty()){
         foreach (QCheckBox *item, cblist){
             if(check_flag){
@@ -639,6 +680,7 @@ void frmBalanceBox_WM::cb_AllCheckStateChange()
             }
         }
     }
+
 }
 
 void frmBalanceBox_WM::ScriptpBClicked()
@@ -674,7 +716,6 @@ void frmBalanceBox_WM::ScriptpBClicked()
         default:
             break;
     }
-
     m_scriptTimer->start();
     ui->gb_DoScriptCmd->setEnabled(false);
 }
@@ -737,6 +778,18 @@ void frmBalanceBox_WM::ScriptTimerOut()
                                 ui->dsp_man_moduleD_Chl->setValue(ui->dsp_man_moduleD_Chl->maximum());
                             }else{
                                 ui->dsp_man_moduleD_Chl->stepDown();
+                            }
+                        }
+                    }
+                    else if(m_board == BalanceBoard::MergeCharge)
+                    {
+                        if(ui->cb_Parity_Enabled->checkState() == Qt::Checked)
+                        {
+                            if(ui->cb_Even_Odd->checkState() == Qt::Unchecked)
+                            {
+                                ui->cb_Even_Odd->setCheckState(Qt::Checked);
+                            }else{
+                                ui->cb_Even_Odd->setCheckState(Qt::Unchecked);
                             }
                         }
                     }
