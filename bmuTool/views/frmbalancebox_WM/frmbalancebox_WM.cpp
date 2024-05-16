@@ -42,13 +42,16 @@ void frmBalanceBox_WM::initStyle() {
     connect(ui->cb_auto_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
     connect(ui->cb_loop_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
     connect(ui->cb_manual_AllSelect,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
-    connect(ui->cb_Even_Odd,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
+    connect(ui->cb_Even_Odd_Manual,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
+    connect(ui->cb_Even_Odd_Auto,&QCheckBox::stateChanged,this,&frmBalanceBox_WM::cb_AllCheckStateChange);
     connect(ui->cb_Parity_Enabled,&QCheckBox::stateChanged,this,[=](){
-        if(ui->cb_Even_Odd->checkState() == Qt::Checked)
+        if(ui->cb_Even_Odd_Manual->checkState() == Qt::Checked)
         {
-            ui->cb_Even_Odd->setCheckState(Qt::Unchecked);
+            ui->cb_Even_Odd_Manual->setCheckState(Qt::Unchecked);
+            ui->cb_Even_Odd_Auto->setCheckState(Qt::Unchecked);
         }else{
-            ui->cb_Even_Odd->setCheckState(Qt::Checked);
+            ui->cb_Even_Odd_Manual->setCheckState(Qt::Checked);
+            ui->cb_Even_Odd_Auto->setCheckState(Qt::Checked);
         }
     });
     connect(ui->pB_StartDoCmd,&QPushButton::clicked,this,&frmBalanceBox_WM::ScriptpBClicked);
@@ -100,7 +103,7 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gManual->hide();
                 ui->gForce->hide();
                 ui->gManual_Loop->hide();
-                ui->gb_DoScriptCmd->hide();
+                ui->gb_DoScriptCmd->show();
                 break;
             case 0xFF:
                 ui->gAuto->hide();
@@ -634,8 +637,10 @@ void frmBalanceBox_WM::cb_AllCheckStateChange()
         cblist = ui->gb_Auto_ChannelSelect_M->findChildren<QCheckBox *>();
     }else if(cbox->objectName() == "cb_loop_AllSelect"){
         cblist = ui->groupBox_loopChl->findChildren<QCheckBox *>();
-    }else if(cbox->objectName() == "cb_Even_Odd"){
+    }else if(cbox->objectName() == "cb_Even_Odd_Manual"){
         cblist = ui->gb_Manual_Channel->findChildren<QCheckBox *>();
+    }else if(cbox->objectName() == "cb_Even_Odd_Auto"){
+        cblist = ui->gb_Auto_ChannelSelect_M->findChildren<QCheckBox *>();
     }else{
         return;
     }
@@ -646,7 +651,7 @@ void frmBalanceBox_WM::cb_AllCheckStateChange()
         check_flag = false;
     }
 
-    if(cbox->objectName() == "cb_Even_Odd")
+    if(cbox->objectName() == "cb_Even_Odd_Manual" || cbox->objectName() == "cb_Even_Odd_Auto")
     {
         foreach (QCheckBox *item, cblist){
             if(check_flag){
@@ -665,7 +670,7 @@ void frmBalanceBox_WM::cb_AllCheckStateChange()
                 }
             }
         }
-            return;
+        return;
     }
     if(!cblist.empty()){
         foreach (QCheckBox *item, cblist){
@@ -785,11 +790,11 @@ void frmBalanceBox_WM::ScriptTimerOut()
                     {
                         if(ui->cb_Parity_Enabled->checkState() == Qt::Checked)
                         {
-                            if(ui->cb_Even_Odd->checkState() == Qt::Unchecked)
+                            if(ui->cb_Even_Odd_Manual->checkState() == Qt::Unchecked)
                             {
-                                ui->cb_Even_Odd->setCheckState(Qt::Checked);
+                                ui->cb_Even_Odd_Manual->setCheckState(Qt::Checked);
                             }else{
-                                ui->cb_Even_Odd->setCheckState(Qt::Unchecked);
+                                ui->cb_Even_Odd_Manual->setCheckState(Qt::Unchecked);
                             }
                         }
                     }
@@ -797,8 +802,16 @@ void frmBalanceBox_WM::ScriptTimerOut()
                 }
 
                 break;
-            case BALANCE_AUTO:
-                emit ui->btnAuto->clicked();
+            case BALANCE_AUTO: {
+                    if (ui->cb_Parity_Enabled->checkState() == Qt::Checked) {
+                        if (ui->cb_Even_Odd_Auto->checkState() == Qt::Unchecked) {
+                            ui->cb_Even_Odd_Auto->setCheckState(Qt::Checked);
+                        } else {
+                            ui->cb_Even_Odd_Auto->setCheckState(Qt::Unchecked);
+                        }
+                    }
+                    emit ui->btnAuto->clicked();
+                }
                 break;
             default:
                 break;

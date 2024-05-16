@@ -9,8 +9,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>483</width>
-    <height>1046</height>
+    <width>584</width>
+    <height>1066</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -336,7 +336,7 @@
               </widget>
              </item>
              <item>
-              <widget class="QCheckBox" name="cb_Even_Odd">
+              <widget class="QCheckBox" name="cb_Even_Odd_Manual">
                <property name="text">
                 <string>奇偶交替</string>
                </property>
@@ -1248,6 +1248,13 @@
               <widget class="QLabel" name="label_23">
                <property name="text">
                 <string>Channel:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QCheckBox" name="cb_Even_Odd_Auto">
+               <property name="text">
+                <string>奇偶交替</string>
                </property>
               </widget>
              </item>
