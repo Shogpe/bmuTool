@@ -1993,7 +1993,7 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
         for (int r = 0; r < balInfor.count(); ++r) {
             for (int c = 0; c < ui->tw_BalOverView->columnCount(); ++c) {
                 QTableWidgetItem *wItem = new QTableWidgetItem(balInfor.values()[r][c]);
-                ui->tw_BalOverView->setItem(r,c,wItem);
+                ui->tw_BalOverView->setItem(balInfor.keys().at(r)/(bmu_data.u8_NcellU/SYS_Modules_WATER),c,wItem);
             }
             BalAlarmChlLog[r] = balInfor.keys().at(r);
 
