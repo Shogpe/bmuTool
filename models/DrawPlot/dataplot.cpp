@@ -278,6 +278,7 @@ void ChartMod::mousePressEvent(QMouseEvent *event)
 
 void ChartMod::mouseReleaseEvent(QMouseEvent *event)
 {
+    Q_UNUSED(event);
     lastPos = nullptr;
 }
 
@@ -406,6 +407,7 @@ void dataPlot::PlotCursorText()
 
 void dataPlot::on_chkSelAll_stateChanged(int arg1)
 {
+    Q_UNUSED(arg1);
     bool b = ui->chkSelAll->isChecked();
     for(int i = 0; i<MAX_SERIES_NUM; i++)
     {
@@ -419,6 +421,7 @@ void dataPlot::on_chkSelAll_stateChanged(int arg1)
 
 void dataPlot::on_chkCursor_stateChanged(int arg1)
 {
+    Q_UNUSED(arg1);
     if(!ui->chkCursor->isChecked())
     {
         xLine->setVisible(false);

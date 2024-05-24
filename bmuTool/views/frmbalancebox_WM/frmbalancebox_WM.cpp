@@ -1,4 +1,4 @@
-#include "ui_frmbalancebox_WM.h"
+﻿#include "ui_frmbalancebox_WM.h"
 #include "frmbalancebox_WM.h"
 //#include "iconhelper.h"
 #include "myhelper.h"
@@ -125,13 +125,6 @@ void frmBalanceBox_WM::initStyle() {
                 ui->gb_DoScriptCmd->hide();
                 break;
         }
-//        if(m_board == BalanceBoard::MergeCharge)
-//        {
-//            if(curMode == BALANCE_MANUAL)
-//                ui->cb_Parity_Enabled->show();
-//            if(curMode == BALANCE_AUTO)
-//                ui->cb_Parity_Enabled->hide();
-//        }
         this->adjustSize();
 //       ui->horizontalLayout->setSizeConstraint(QLayout::SetFixedSize);
     });
@@ -469,16 +462,16 @@ void frmBalanceBox_WM::on_btnAuto_clicked() {
     if(m_board == BalanceBoard::WaterCold)
     {
         uint8_t val[8] = {0};
-        uint16_t chl = 0;
+//        uint16_t chl = 0;
 
-        QList<QCheckBox*> cblist = ui->gb_Auto_ChannelSelect_M->findChildren<QCheckBox *>();
-        foreach (QCheckBox *item, cblist)
-        {
-            if(item->checkState() == Qt::Checked)
-            {
-                chl |= (1 << (item->text().toInt()-1));
-            }
-        }
+//        QList<QCheckBox*> cblist = ui->gb_Auto_ChannelSelect_M->findChildren<QCheckBox *>();
+//        foreach (QCheckBox *item, cblist)
+//        {
+//            if(item->checkState() == Qt::Checked)
+//            {
+//                chl |= (1 << (item->text().toInt()-1));
+//            }
+//        }
 
         val[0] = curMode;                       // Byte[0]:均衡模式
         val[1] = ui->chgUID_1->value();         // Byte[1]:充电BMUID

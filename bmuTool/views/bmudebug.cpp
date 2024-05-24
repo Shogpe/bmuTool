@@ -1,4 +1,4 @@
-#include "bmudebug.h"
+﻿#include "bmudebug.h"
 #include <QDebug>
 #include <QMenu>
 #include <QMetaType>
@@ -183,42 +183,19 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 {
                     inputBalance->CurrentID = ui->canDstAddr->currentData().toInt();
                     myMenu.addAction(tr("修改"), this, [=]() {
-                        int mode = this->m_bmu_data.BalanceMode;
-
-                        inputBalance->setMode(mode);
-                        inputBalance->open();
-                        inputBalance->activateWindow();
+                        emit ui->pb_StartPBalance->click();
                     });
                 }
                 else if(ui->cbProtoVer->currentIndex() == PRO_WATER)
-                {
-                    inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
-
+                {                    
                     myMenu.addAction(tr("液冷板卡均衡"), this, [=]() {
-//                        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
-
-//                        inputBalance_WM->setWindowTitle(tr("液冷板卡均衡"));
-//                        inputBalance_WM->m_board = BalanceBoard::WaterCold;
-//                        inputBalance_WM->setMode(mode);
-
-//                        inputBalance_WM->open();
-//                        inputBalance_WM->activateWindow();
-
-                        ui->pb_StartPBalance_water->click();
-
+                        emit ui->pb_StartPBalance_water->click();
                     });
                 }
                 else if(ui->cbProtoVer->currentIndex() == PRO_MERGE)
-                {
-                    inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
+                {                    
                     myMenu.addAction(tr("并充板卡均衡"), this, [=]() {
-                        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
-
-                        inputBalance_WM->setWindowTitle(tr("并充板卡均衡"));
-                        inputBalance_WM->m_board = BalanceBoard::MergeCharge;
-                        inputBalance_WM->setMode(mode);
-                        inputBalance_WM->open();
-                        inputBalance_WM->activateWindow();
+                        emit ui->pb_StartPBalance_merge->click();
                     });
                 }
                 // Show context menu at handling position
@@ -2838,6 +2815,7 @@ void bmuDebug::pushButton_clicked() {
     }
     else if(btn->objectName() == "pb_StartPBalance")
     {
+        inputBalance->CurrentID = ui->canDstAddr->currentData().toInt();
         int mode = this->m_bmu_data.BalanceMode;
 
         inputBalance->setMode(mode);

@@ -320,7 +320,7 @@
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
            </property>
-           <widget class="QWidget" name="layoutWidget">
+           <widget class="QWidget" name="layoutWidget2">
             <layout class="QVBoxLayout" name="verticalLayout">
              <property name="topMargin">
               <number>6</number>
@@ -1233,7 +1233,7 @@
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
            </property>
-           <widget class="QWidget" name="layoutWidget">
+           <widget class="QWidget" name="layoutWidget5">
             <layout class="QVBoxLayout" name="verticalLayout_5">
              <property name="spacing">
               <number>2</number>
@@ -2474,7 +2474,7 @@
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
            </property>
-           <widget class="QWidget" name="layoutWidget">
+           <widget class="QWidget" name="layoutWidget6">
             <layout class="QVBoxLayout" name="verticalLayout_6">
              <property name="topMargin">
               <number>6</number>
