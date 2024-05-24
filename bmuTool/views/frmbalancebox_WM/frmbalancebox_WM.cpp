@@ -356,6 +356,29 @@ bool frmBalanceBox_WM::setMode(uint8_t mode) {
     //ui->cbMode->blockSignals(false);
     return true;
 }
+
+bool frmBalanceBox_WM::setNcellU(uint8_t u8_NcellU)
+{
+    if(u8_NcellU == 48)
+    {
+        ui->dsp_man_moduleA_Chl->setMaximum(12.000000000000000);
+        ui->dsp_man_moduleB_Chl->setMaximum(12.000000000000000);
+        ui->dsp_man_moduleC_Chl->setMaximum(12.000000000000000);
+        ui->dsp_man_moduleD_Chl->setMaximum(12.000000000000000);
+
+        ui->chgCID_1->setMaximum(48.000000000000000);
+        ui->dischgCID_1->setMaximum(48.000000000000000);
+    }else if(u8_NcellU == 52){
+        ui->dsp_man_moduleA_Chl->setMaximum(13.000000000000000);
+        ui->dsp_man_moduleB_Chl->setMaximum(13.000000000000000);
+        ui->dsp_man_moduleC_Chl->setMaximum(13.000000000000000);
+        ui->dsp_man_moduleD_Chl->setMaximum(13.000000000000000);
+
+        ui->chgCID_1->setMaximum(52.000000000000000);
+        ui->dischgCID_1->setMaximum(52.000000000000000);
+    }
+    return true;
+}
 void frmBalanceBox_WM::on_btnForce_clicked() {
 //    uint16_t val[4] = {0};
 
@@ -803,12 +826,39 @@ void frmBalanceBox_WM::ScriptTimerOut()
 
                 break;
             case BALANCE_AUTO: {
+                    if(m_board == BalanceBoard::MergeCharge)
+                    {
                     if (ui->cb_Parity_Enabled->checkState() == Qt::Checked) {
                         if (ui->cb_Even_Odd_Auto->checkState() == Qt::Unchecked) {
                             ui->cb_Even_Odd_Auto->setCheckState(Qt::Checked);
                         } else {
                             ui->cb_Even_Odd_Auto->setCheckState(Qt::Unchecked);
                         }
+                    }
+                    }else if(m_board == BalanceBoard::WaterCold){
+                    if(ui->cb_CHInc->checkState() == Qt::Checked) {
+                        if(ui->chgCID_1->value() == ui->chgCID_1->maximum()) {
+                            ui->chgCID_1->setValue(ui->chgCID_1->minimum());
+                        }else{
+                            ui->chgCID_1->stepUp();
+                        }
+                        if(ui->dischgCID_1->value() == ui->dischgCID_1->maximum()) {
+                            ui->dischgCID_1->setValue(ui->dischgCID_1->minimum());
+                        }else{
+                            ui->dischgCID_1->stepUp();
+                        }
+                    }else if(ui->cb_CHDec->checkState() == Qt::Checked) {
+                        if(ui->chgCID_1->value() == ui->chgCID_1->minimum()) {
+                            ui->chgCID_1->setValue(ui->chgCID_1->maximum());
+                        }else{
+                            ui->chgCID_1->stepDown();
+                        }
+                        if(ui->dischgCID_1->value() == ui->dischgCID_1->minimum()) {
+                            ui->dischgCID_1->setValue(ui->dischgCID_1->maximum());
+                        }else{
+                            ui->dischgCID_1->stepDown();
+                        }
+                    }
                     }
                     emit ui->btnAuto->clicked();
                 }

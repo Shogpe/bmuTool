@@ -195,15 +195,16 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                     inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
 
                     myMenu.addAction(tr("液冷板卡均衡"), this, [=]() {
-                        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
+//                        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
 
-                        inputBalance_WM->setWindowTitle(tr("液冷板卡均衡"));
-                        inputBalance_WM->m_board = BalanceBoard::WaterCold;
-                        inputBalance_WM->setMode(mode);
+//                        inputBalance_WM->setWindowTitle(tr("液冷板卡均衡"));
+//                        inputBalance_WM->m_board = BalanceBoard::WaterCold;
+//                        inputBalance_WM->setMode(mode);
 
-                        inputBalance_WM->open();
-                        inputBalance_WM->activateWindow();
+//                        inputBalance_WM->open();
+//                        inputBalance_WM->activateWindow();
 
+                        ui->pb_StartPBalance_water->click();
 
                     });
                 }
@@ -2862,6 +2863,7 @@ void bmuDebug::pushButton_clicked() {
         inputBalance_WM->setWindowTitle(tr("液冷板卡均衡"));
         inputBalance_WM->m_board = BalanceBoard::WaterCold;
         inputBalance_WM->setMode(mode);
+        inputBalance_WM->setNcellU(m_bmu_data_WM.u8_NcellU);
         inputBalance_WM->open();
         inputBalance_WM->activateWindow();
     }

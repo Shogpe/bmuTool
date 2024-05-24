@@ -26,6 +26,7 @@ class frmBalanceBox_WM : public QDialog {
     QByteArray getValue() const { return Value; }
     uint8_t getMode() const { return curMode; }
     bool setMode(uint8_t mode);
+    bool setNcellU(uint8_t u8_NcellU);
     BalanceBoard m_board;
     int CurrentID;
 
