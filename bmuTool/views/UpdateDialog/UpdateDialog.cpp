@@ -1,4 +1,4 @@
-#include "UpdateDialog.h"
+﻿#include "UpdateDialog.h"
 #include <QDebug>
 #include <QFileDialog>
 #include <QMenu>
@@ -247,13 +247,13 @@ void UpdateDialog::timerUpdate() {
 
             break;
         case M_DATA: {  //数据帧，发1024k之后需要暂停500ms
-            loop_time = 10;
+            loop_time = 5;
             data = m_filedata.mid(m_fileoffset, 8);
             data.resize(8);
             m_fileoffset += 8;
             int cnt = 1;
             if (m_fileoffset % 1024 == 0) {
-                loop_time = 500;
+                loop_time = 200;
                 cnt = 0;
             }
             ui->transmitProgress->setValue(m_fileoffset * 100 / m_filedata.size());
