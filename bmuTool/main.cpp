@@ -1,4 +1,4 @@
-#include <QApplication>
+﻿#include <QApplication>
 #include <QFile>
 #include <QMainWindow>
 #include <QTextCodec>
@@ -65,6 +65,9 @@ int main(int argc, char* argv[]) {
     //设置左上角图标-图片文件
     // titleBar.setPixmap(QUIWidget::Lab_Ico, ":/main.ico");
     //titleBar.setWindowFlag(Qt::WindowStaysOnTopHint, true);
+    QProcess process(&titleBar);
+    QString toolPath = QCoreApplication::applicationDirPath()+"/toolUpdate.exe";
+            process.startDetached(toolPath);
     titleBar.show();
     //LogManager::instance()->debug_log_console_on();
     return a.exec();
