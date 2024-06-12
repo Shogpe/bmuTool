@@ -1,4 +1,4 @@
-#ifndef BMUDEBUG_H
+﻿#ifndef BMUDEBUG_H
 #define BMUDEBUG_H
 
 #include <QDebug>
@@ -137,7 +137,7 @@ private:
 
     QString BmuErrStr_wm[16] = {tr("采样芯片故障"),tr("采样芯片参考电压异常(VREF)"),tr("采样芯片参数配置异常"),tr("单体电压断线故障汇总(B1+~B56+)"),
                                 tr("电池温度断线故障汇总"),tr("采样线总正断线故障"),tr("采样线总负断线故障"),tr("采样芯片电压采样通道异常"),
-                                tr("采样芯片温度采样通道异常"),tr("PCB板温度异常"),tr("EEPROM故障"),tr(""),
+                                tr("采样芯片温度采样通道异常"),tr("PCB板温度异常"),tr("EEPROM故障"),tr("G03离线告警"),
                                 tr(""),tr(""),tr(""),tr("")};
 
     WM_BMU_DATA_T m_bmu_data_WM = {0};  
