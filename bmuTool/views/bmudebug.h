@@ -183,6 +183,7 @@ private:
     int  currentBMUID;
     bool PTPFlag;                  // 广播报文标志
 
+    uint16_t errStateCache = 0, balAlCache = 0, stateCache = 0;
 
 
     void uiChange();

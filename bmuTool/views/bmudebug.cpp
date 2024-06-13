@@ -213,7 +213,6 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     connect(this, &bmuDebug::balStatusTipsChanged, this,
             [=](){
             QString str;
-            qDebug()<<ui->BalStatus->text().split(':');
             uint16_t value = ui->BalStatus->text().split(':')[1].toInt(nullptr,16);
             for(int i =0;i<8;i++){
                 if((value>>i)&0x0001){
@@ -1072,8 +1071,6 @@ QStringList bmuDebug::ConverBitToInfortring_WM(QString *arg, uint64_t data,int s
 
 
 void bmuDebug::uiUpdate() {   
-
-    static uint16_t errStateCache = 0, balAlCache = 0, stateCache = 0;
     ui->statusCount->setText(QString("TX: %1,RX: %2").arg(m_tx_count).arg(m_rx_count));
 
     if (this->can_proto_ver == PRO_ACTIVE_AND_PASSIVE) {
@@ -1135,7 +1132,7 @@ void bmuDebug::uiUpdate() {
 
 
         ui->BalStatus->setText(tr("BMU状态:") + "0x"+QString("%1").arg((pBmuData->Status & 0x00FF),2,16,QChar('0')));
-        if(stateCache!=pBmuData->Status) emit this->balStatusTipsChanged();
+        if(stateCache!=pBmuData->Status)emit this->balStatusTipsChanged();
         stateCache = pBmuData->Status;
 
         balerr_status |= ((pBmuData->Status>>8) & 0x00FF);
