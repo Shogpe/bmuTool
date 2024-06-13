@@ -67,6 +67,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     //ui->gCommand->hide();
     ui->setupUi(this);
 
+    ui->drawVolwidget->setLabel(tr("单体电压："));
     ui->tableView->setContextMenuPolicy(Qt::CustomContextMenu);
     qRegisterMetaType<can_message_t>("can_message_t");
     //    ui->verticalLayout->setSizeConstraint(QLayout::SetFixedSize);
@@ -209,7 +210,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
 //            ui->BalStatus->setToolTip("asdsad");
 //    });
     //connect(ui->BalStatus, SIGNAL(cursorPositionChanged(int, int)), this, SLOT(slot_tooltip(int,int)));
-    connect(ui->BalStatus, &QLineEdit::cursorPositionChanged, this,
+    connect(this, &bmuDebug::balStatusTipsChanged, this,
             [=](){
             QString str;
             qDebug()<<ui->BalStatus->text().split(':');
@@ -242,7 +243,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
             ui->BalStatus->setToolTip(str);
             qDebug()<<tr("bmu状态信息解析")<<str<<" value="<<value;
     });
-    connect(ui->BalAlertInfor, &QLineEdit::cursorPositionChanged, this,
+    connect(this, &bmuDebug::balAlertInforTipsChanged, this,
             [=](){
             QString str;
 
@@ -265,7 +266,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
             ui->BalAlertInfor->setToolTip(str);
             qDebug()<<tr("bmu均衡告警信息解析")<<str<<" value="<<value;
     });
-    connect(ui->errStatus, &QLineEdit::cursorPositionChanged, this,
+    connect(this, &bmuDebug::errStatusTipsChanged, this,
             [=](){
             QString str;
 
@@ -1072,6 +1073,7 @@ QStringList bmuDebug::ConverBitToInfortring_WM(QString *arg, uint64_t data,int s
 
 void bmuDebug::uiUpdate() {   
 
+    static uint16_t errStateCache = 0, balAlCache = 0, stateCache = 0;
     ui->statusCount->setText(QString("TX: %1,RX: %2").arg(m_tx_count).arg(m_rx_count));
 
     if (this->can_proto_ver == PRO_ACTIVE_AND_PASSIVE) {
@@ -1130,10 +1132,17 @@ void bmuDebug::uiUpdate() {
         ui->FanStatus->setText(
             tr("风机:%1,干接点:%2").arg((pBmuData->Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->Status & 0b100) > 0 ? tr("开路") : tr("闭合")));            
 
+
+
         ui->BalStatus->setText(tr("BMU状态:") + "0x"+QString("%1").arg((pBmuData->Status & 0x00FF),2,16,QChar('0')));
+        if(stateCache!=pBmuData->Status) emit this->balStatusTipsChanged();
+        stateCache = pBmuData->Status;
 
         balerr_status |= ((pBmuData->Status>>8) & 0x00FF);
+
         ui->BalAlertInfor->setText(tr("均衡告警:") + "0x"+QString("%1").arg((balerr_status & 0x00FF),2,16,QChar('0')));
+        if(balerr_status!=balAlCache) emit this->balAlertInforTipsChanged();
+        balAlCache = balerr_status;
         if((pBmuData->Status>>8) & 0x00FF)
         {
             qInfo()<<tr("均衡告警:") + "0x"+QString("%1").arg(((pBmuData->Status>>8) & 0x00FF),2,16,QChar('0'));
@@ -1147,8 +1156,11 @@ void bmuDebug::uiUpdate() {
             ui->BalAlertInfor->setStyleSheet("color:black");
         }
 
+
         err_status |= (pBmuData->Err);
         ui->errStatus->setText(tr("BMU故障信息:") + "0x"+QString("%1").arg(err_status,4,16,QChar('0')));
+        if(err_status!=errStateCache) emit this->errStatusTipsChanged();
+        errStateCache = err_status;
         if(pBmuData->Err)
         {
             qInfo()<< tr("BMU故障信息:") + "0x"+QString("%1").arg(pBmuData->Err,4,16,QChar('0'));
@@ -1266,8 +1278,14 @@ void bmuDebug::uiUpdate() {
         }
 
         ui->BalStatus->setText("BMU状态:0x"+QString("%1").arg((pBmuData->u16_Status&0x00FF),2,16,QChar('0')).toUpper());
+        if(stateCache!=pBmuData->u16_Status) emit this->balStatusTipsChanged();
+        stateCache = pBmuData->u16_Status;
         balerr_status_wm |= (pBmuData->A_BlcInfo_1.u16_Alarm);
+
+
         ui->BalAlertInfor->setText("均衡告警:0x"+QString("%1").arg(balerr_status_wm&0x00FF,2,16,QChar('0')).toUpper());
+        if(balerr_status_wm!=balAlCache) emit this->balAlertInforTipsChanged();
+        balAlCache = balerr_status_wm;
         if((pBmuData->A_BlcInfo_1.u16_Alarm))
         {
             qInfo()<< tr("均衡告警:")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,2,16,QChar('0'));
@@ -1282,7 +1300,10 @@ void bmuDebug::uiUpdate() {
         }
 
         err_status_wm |= pBmuData->u16_BMUAlarm;
+
         ui->errStatus->setText("BMU告警:0x"+QString("%1").arg(err_status_wm,4,16,QChar('0')).toUpper());
+        if(err_status_wm!=errStateCache) emit this->errStatusTipsChanged();
+        errStateCache = err_status_wm;
         if(pBmuData->u16_BMUAlarm)
         {
             qInfo()<< tr("BMU告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BMUAlarm,4,16,QChar('0'));
@@ -1386,9 +1407,16 @@ void bmuDebug::uiUpdate() {
         {
             ui->BalErr->setStyleSheet("color:black");
         }
+
+
         ui->BalStatus->setText("BMU状态:0x"+QString("%1").arg((pBmuData->u16_Status&0x00FF),2,16,QChar('0')).toUpper());
+        if(stateCache!=pBmuData->u16_Status) emit this->balStatusTipsChanged();
+        stateCache = pBmuData->u16_Status;
         balerr_status_wm |= (pBmuData->A_BlcInfo_1.u16_Alarm);
+
         ui->BalAlertInfor->setText("均衡告警:0x"+QString("%1").arg(balerr_status_wm&0x00FF,2,16,QChar('0')).toUpper());
+        if(balerr_status_wm!=balAlCache) emit this->balAlertInforTipsChanged();
+        balAlCache = balerr_status_wm;
         if((pBmuData->A_BlcInfo_1.u16_Alarm))
         {
             qInfo()<< tr("均衡告警:")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,2,16,QChar('0'));
@@ -1403,7 +1431,10 @@ void bmuDebug::uiUpdate() {
         }
 
         err_status_wm |= pBmuData->u16_BMUAlarm;
+
         ui->errStatus->setText("BMU告警:0x"+QString("%1").arg(err_status_wm,4,16,QChar('0')).toUpper());
+        if(err_status_wm!=errStateCache) emit this->errStatusTipsChanged();
+        errStateCache = err_status_wm;
         if(pBmuData->u16_BMUAlarm)
         {
             qInfo()<< tr("BMU告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BMUAlarm,4,16,QChar('0'));

@@ -192,6 +192,10 @@ signals:
     void AskMCUID(int id, uint16_t &mcu_id);
     void AskClearAddrMap();
 
+    void errStatusTipsChanged();
+    void balAlertInforTipsChanged();
+    void balStatusTipsChanged();
+
 private slots:
     void btn_clicked();
     void timerUpdate();

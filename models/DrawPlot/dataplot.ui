@@ -86,8 +86,7 @@
      <item>
       <widget class="QLabel" name="label_2">
        <property name="text">
-        <string>说明：滚轮横向缩放，ctrl+滚轮纵向缩放
-开启滚动的时候不能调节纵向缩放</string>
+        <string>说明：滚轮横向缩放，ctrl+滚轮纵向缩放</string>
        </property>
       </widget>
      </item>
