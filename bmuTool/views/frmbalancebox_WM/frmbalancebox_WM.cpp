@@ -706,39 +706,59 @@ void frmBalanceBox_WM::cb_AllCheckStateChange()
 
 void frmBalanceBox_WM::ScriptpBClicked()
 {
-    bool  ok;
-    int cmdInterval;
+    if(ui->pB_StartDoCmd->text() == tr("执行脚本")){
+        ui->pB_StartDoCmd->setText(tr("停止脚本"));
 
+        bool  ok;
+        int cmdInterval;
 
-    cmdCount = ui->spb_CmdDoCount->text().toUInt(&ok);
-    if(!ok){
-        myHelper::ShowMessageBoxError(tr("脚本执行次数解析异常"));
-        return;
+        cmdCount = ui->spb_CmdDoCount->text().toUInt(&ok);
+        if(!ok){
+            myHelper::ShowMessageBoxError(tr("脚本执行次数解析异常"));
+            return;
+        }
+
+        cmdInterval = ui->le_DoCmdInterval->text().toDouble(&ok)*1000;
+        if(!ok){
+            myHelper::ShowMessageBoxError(tr("脚本执行间隔解析异常"));
+            return;
+        }
+
+        m_scriptTimer->setInterval(cmdInterval);
+
+        switch (curMode) {
+            case BALANCE_FORCE:
+                emit ui->btnForce->clicked();
+                break;
+            case BALANCE_MANUAL:
+                emit ui->btnManually->clicked();
+                break;
+            case BALANCE_AUTO:
+                emit ui->btnAuto->clicked();
+                break;
+            default:
+                break;
+        }
+        m_scriptTimer->start();
+
+        ui->spb_CmdDoCount->setEnabled(false);
+        ui->le_DoCmdInterval->setEnabled(false);
+        ui->cb_CHInc->setEnabled(false);
+        ui->cb_CHDec->setEnabled(false);
+        ui->cb_Parity_Enabled->setEnabled(false);
+
+    }else if(ui->pB_StartDoCmd->text() == tr("停止脚本")){
+        ui->pB_StartDoCmd->setText(tr("执行脚本"));
+        if(m_scriptTimer != NULL && m_scriptTimer->isActive())
+        {
+            m_scriptTimer->stop();
+        }
+        ui->spb_CmdDoCount->setEnabled(true);
+        ui->le_DoCmdInterval->setEnabled(true);
+        ui->cb_CHInc->setEnabled(true);
+        ui->cb_CHDec->setEnabled(true);
+        ui->cb_Parity_Enabled->setEnabled(true);
     }
-
-    cmdInterval = ui->le_DoCmdInterval->text().toDouble(&ok)*1000;
-    if(!ok){
-        myHelper::ShowMessageBoxError(tr("脚本执行间隔解析异常"));
-        return;
-    }
-
-    m_scriptTimer->setInterval(cmdInterval);
-
-    switch (curMode) {
-        case BALANCE_FORCE:
-            emit ui->btnForce->clicked();
-            break;
-        case BALANCE_MANUAL:
-            emit ui->btnManually->clicked();
-            break;
-        case BALANCE_AUTO:
-            emit ui->btnAuto->clicked();
-            break;
-        default:
-            break;
-    }
-    m_scriptTimer->start();
-    ui->gb_DoScriptCmd->setEnabled(false);
 }
 
 void frmBalanceBox_WM::ScriptTimerOut()
