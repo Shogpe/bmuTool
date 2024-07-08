@@ -13,6 +13,7 @@
 frmBalanceBox_WM::frmBalanceBox_WM(QWidget *parent) : QDialog(parent), ui(new Ui::frmBalanceBox_WM) {
     ui->setupUi(this);
     this->initStyle();
+    this->setAttribute(Qt::WA_QuitOnClose,false);
 }
 
 frmBalanceBox_WM::~frmBalanceBox_WM() {

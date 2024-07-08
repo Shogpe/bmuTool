@@ -1,4 +1,4 @@
-#include "frmbalancebox.h"
+﻿#include "frmbalancebox.h"
 //#include "iconhelper.h"
 #include "myhelper.h"
 #include "ui_frmbalancebox.h"
@@ -13,6 +13,7 @@ frmBalanceBox::frmBalanceBox(QWidget *parent) : QDialog(parent), ui(new Ui::frmB
     ui->setupUi(this);
     this->initStyle();
     //    myHelper::moveFormToCenter(this);
+    this->setAttribute(Qt::WA_QuitOnClose,false);
 }
 
 frmBalanceBox::~frmBalanceBox() {
