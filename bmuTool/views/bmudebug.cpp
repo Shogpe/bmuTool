@@ -3112,6 +3112,10 @@ void bmuDebug::on_tableView_customContextMenuRequested(const QPoint &pos)
     QAction *clear = menu.addAction(tr("刷新"));
     connect(clear, &QAction::triggered, [=](){
        memset(&m_bmu_data,0,sizeof(m_bmu_data));
+       uint16_t val = myHelper::GetAppValue("num_of_cell", 16).toUInt();
+       m_bmu_data.NcellU = val;
+       val = myHelper::GetAppValue("num_of_temp", 6).toUInt();
+       m_bmu_data.NcellT = val;
        memset(&m_bmu_data_WM,0,sizeof(m_bmu_data_WM));
     });
     can_proto_ver = ui->cbProtoVer->currentIndex();
@@ -3172,7 +3176,6 @@ void bmuDebug::SendCANAskDataForOnce()
                 break;
         }
         SynthesizeCmdIndex = SynthesizeCmdIndex % 3;
-        qDebug()<<"index:"<<SynthesizeCmdIndex;
 
         WriteCANMes(msg);
 

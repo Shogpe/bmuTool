@@ -1,4 +1,4 @@
-#ifndef MAINFORM_H
+﻿#ifndef MAINFORM_H
 #define MAINFORM_H
 
 #include <QWidget>
@@ -21,6 +21,7 @@ private:
     ECanClass *can;
     QMutex m_lock;
     bool m_isCanRun = true;
+    uint8_t ErrCnt = 0;
 
 public:
     bool reciveStatus = true;
@@ -44,15 +45,66 @@ public:
                 return;
             }
             can_message_t msg;
-            if (can->Read(msg, 2000) != 1) {                
+            if (can->Read(msg, 2000) != 1) {
                 ERR_INFO err_info;
                 can->GetErrorText(&err_info);
                 if (err_info.ErrCode == 0) continue;
-                //qDebug() << err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
+                qDebug()<< QString("err_info.ErrCode:0x%1").arg(err_info.ErrCode,4,16,QLatin1Char('0'));
+                qDebug()<< QString("err_info.ArLost_ErrData:0x%1").arg(err_info.ArLost_ErrData,4,16,QLatin1Char('0'));
+                qDebug()<< QString("err_info.Passive_ErrData[0]:0x%1").arg(err_info.Passive_ErrData[0],2,16,QLatin1Char('0'));
+                qDebug()<< QString("err_info.Passive_ErrData[1]:0x%1").arg(err_info.Passive_ErrData[1],2,16,QLatin1Char('0'));
+                qDebug()<< QString("err_info.Passive_ErrData[2]:0x%1").arg(err_info.Passive_ErrData[2],2,16,QLatin1Char('0'));
                 reciveStatus = false;
-                //qWarning() << tr("若此告警信息一直存在请重新进行CAN连接")<<err_info.ErrCode << err_info.ArLost_ErrData << err_info.Passive_ErrData;
-                //qDebug() << this->currentThreadId() << "exit on err.";
-                //break;
+                if(err_info.ErrCode){
+                    ErrCnt++;
+                    if(ErrCnt>=3){
+                        ErrCnt = 0;
+                        can->Reset();
+                    }
+                    if(err_info.ErrCode & 0x0001)qDebug() << QObject::tr("CAN控制器内部FIFO溢出");
+                    if(err_info.ErrCode & 0x0002)qDebug() << QObject::tr("CAN控制器错误报警");
+                    if(err_info.ErrCode & 0x0004)qDebug() << QObject::tr("CAN控制器消极错误");
+                    if(err_info.ErrCode & 0x0008)qDebug() << QObject::tr("CAN控制器仲裁丢失");
+
+                    if(err_info.ErrCode & 0x0010)qDebug() << QObject::tr("CAN控制器总线错误");
+                    if(err_info.ErrCode & 0x0020)qDebug() << QObject::tr("CAN接收寄存器满");
+                    if(err_info.ErrCode & 0x0040)qDebug() << QObject::tr("CAN接收寄存器溢出");
+                    if(err_info.ErrCode & 0x0080)qDebug() << QObject::tr("CAN控制器主动错误");
+
+                    if(err_info.ErrCode & 0x0100)qDebug() << QObject::tr("设备已经打开");
+                    if(err_info.ErrCode & 0x0200)qDebug() << QObject::tr("打开设备错误");
+                    if(err_info.ErrCode & 0x0400)qDebug() << QObject::tr("设备没有打开");
+                    if(err_info.ErrCode & 0x0800)qDebug() << QObject::tr("缓冲区溢出");
+
+                    if(err_info.ErrCode & 0x1000)qDebug() << QObject::tr("此设备不存在");
+                    if(err_info.ErrCode & 0x2000)qDebug() << QObject::tr("装载动态库失败");
+                    if(err_info.ErrCode & 0x4000)qDebug() << QObject::tr("表示为执行命令失败错误");
+                    if(err_info.ErrCode & 0x8000)qDebug() << QObject::tr("内存不足");
+
+                    if(err_info.ErrCode&0x0004){
+                        QStringList PassiveErrInfor;
+                        PassiveErrInfor.clear();
+                        PassiveErrInfor<<QObject::tr("消极错误类型:");
+                        switch((err_info.Passive_ErrData[0]>>6)&0x03){
+                            case 0x00: PassiveErrInfor << QObject::tr("位错误");break;
+                            case 0x01: PassiveErrInfor << QObject::tr("格式错误");break;
+                            case 0x02: PassiveErrInfor << QObject::tr("填充错误");break;
+                            case 0x03: PassiveErrInfor << QObject::tr("其它错误");break;
+                            default:break;
+                        }
+                        PassiveErrInfor<<QObject::tr("消极错误属性:");
+                        switch((err_info.Passive_ErrData[0]>>5)&0x01){
+                            case 0x00: PassiveErrInfor << QObject::tr("发送时错误");break;
+                            case 0x01: PassiveErrInfor << QObject::tr("接收时错误");break;
+                            default:break;
+                        }
+                        PassiveErrInfor<<QObject::tr("消极错误位段码:0x%1").arg(err_info.Passive_ErrData[0]&0x3F,2,16,QLatin1Char('0'));
+                        qDebug()<<PassiveErrInfor;
+                    }
+                    if(err_info.ErrCode&0x0008){
+                        qDebug() << QObject::tr("仲裁丢失码:0x%1").arg(err_info.ArLost_ErrData,2,16,QLatin1Char('0'));
+                    }
+                }
             } else {
                 reciveStatus = true;
                 emit receive_data(msg);

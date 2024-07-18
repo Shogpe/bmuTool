@@ -1,4 +1,4 @@
-#ifdef _WIN32
+﻿#ifdef _WIN32
 #include <windows.h>
 #endif
 #include <QDebug>
@@ -132,12 +132,65 @@ TPCANStatus ECanClass::Initialize(DWORD DeviceType, DWORD DeviceInd, DWORD CANIn
     m_deviceType = DeviceType;
     m_deviceInd = DeviceInd;
     m_channel = CANInd;
-    qDebug() << m_deviceType << m_deviceInd << m_channel;
-    qDebug() << pOpenDevice(m_deviceType, m_deviceInd, m_channel);
-    qDebug() << pInitCAN(DeviceType, DeviceInd, CANInd, &config);
+
+    bool opStatus = false;
+
+    qDebug() << QObject::tr("设备类型:") << m_deviceType << QObject::tr("设备ID:") << m_deviceInd<< QObject::tr("设备通道:") << m_channel;
+    opStatus = pOpenDevice(m_deviceType, m_deviceInd, m_channel)?(true):(false);
+    if(opStatus == false) qDebug() << QObject::tr("设备打开%1:").arg(opStatus?(QObject::tr("成功")):(QObject::tr("失败")));
+    opStatus = pInitCAN(DeviceType, DeviceInd, CANInd, &config)?(true):(false);
+    if(opStatus == false) qDebug() << QObject::tr("设备初始化%1:").arg(opStatus?(QObject::tr("成功")):(QObject::tr("失败")));
+
     ERR_INFO msg;
     pReadErrInfo(m_deviceType, m_deviceInd, m_channel, &msg);
-    qDebug() << msg.ErrCode << msg.ArLost_ErrData << msg.Passive_ErrData;
+    if(msg.ErrCode){
+        if(msg.ErrCode & 0x0001)qDebug() << QObject::tr("CAN控制器内部FIFO溢出");
+        if(msg.ErrCode & 0x0002)qDebug() << QObject::tr("CAN控制器错误报警");
+        if(msg.ErrCode & 0x0004)qDebug() << QObject::tr("CAN控制器消极错误");
+        if(msg.ErrCode & 0x0008)qDebug() << QObject::tr("CAN控制器仲裁丢失");
+
+        if(msg.ErrCode & 0x0010)qDebug() << QObject::tr("CAN控制器总线错误");
+        if(msg.ErrCode & 0x0020)qDebug() << QObject::tr("CAN接收寄存器满");
+        if(msg.ErrCode & 0x0040)qDebug() << QObject::tr("CAN接收寄存器溢出");
+        if(msg.ErrCode & 0x0080)qDebug() << QObject::tr("CAN控制器主动错误");
+
+        if(msg.ErrCode & 0x0100)qDebug() << QObject::tr("设备已经打开");
+        if(msg.ErrCode & 0x0200)qDebug() << QObject::tr("打开设备错误");
+        if(msg.ErrCode & 0x0400)qDebug() << QObject::tr("设备没有打开");
+        if(msg.ErrCode & 0x0800)qDebug() << QObject::tr("缓冲区溢出");
+
+        if(msg.ErrCode & 0x1000)qDebug() << QObject::tr("此设备不存在");
+        if(msg.ErrCode & 0x2000)qDebug() << QObject::tr("装载动态库失败");
+        if(msg.ErrCode & 0x4000)qDebug() << QObject::tr("表示为执行命令失败错误");
+        if(msg.ErrCode & 0x8000)qDebug() << QObject::tr("内存不足");
+
+        if(msg.ErrCode&0x0004){
+            QStringList PassiveErrInfor;
+            PassiveErrInfor.clear();
+            PassiveErrInfor<<QObject::tr("消极错误类型:");
+            switch((msg.Passive_ErrData[0]>>6)&0x03){
+                case 0x00: PassiveErrInfor << QObject::tr("位错误");break;
+                case 0x01: PassiveErrInfor << QObject::tr("格式错误");break;
+                case 0x02: PassiveErrInfor << QObject::tr("填充错误");break;
+                case 0x03: PassiveErrInfor << QObject::tr("其它错误");break;
+                default:break;
+            }
+            PassiveErrInfor<<QObject::tr("消极错误属性:");
+            switch((msg.Passive_ErrData[0]>>5)&0x01){
+                case 0x00: PassiveErrInfor << QObject::tr("发送时错误");break;
+                case 0x01: PassiveErrInfor << QObject::tr("接收时错误");break;
+                default:break;
+            }
+            PassiveErrInfor<<QObject::tr("消极错误位段码:0x%1").arg(msg.Passive_ErrData[0]&0x3F,2,16,QLatin1Char('0'));
+
+            for (int i = 0; i < PassiveErrInfor.count(); ++i) {
+                qDebug()<<PassiveErrInfor.at(i);
+            }
+        }
+        if(msg.ErrCode&0x0008){
+            qDebug() << QObject::tr("仲裁丢失码:0x%1").arg(msg.ArLost_ErrData,2,16,QLatin1Char('0'));
+        }
+    }
     return pStartCAN(m_deviceType, m_deviceInd, m_channel);
 }
 
