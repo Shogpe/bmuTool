@@ -2384,7 +2384,17 @@ void bmuDebug::menuClicked() {
     {
         if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
         {
-            myHelper::ShowMessageBoxInfo(tr("此协议不支持此操作"));
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置标准电压值0.0V"), ok);
+            if (ok)
+            {
+                uint16_t cmd = v.toDouble(&ok) * 1000;
+                if (ok)
+                {
+                    uint16_t value[4] = {0x2306, cmd, 0, 0};
+                    doCommand(value, 1);
+                }
+            }
         }
         else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
@@ -2406,7 +2416,15 @@ void bmuDebug::menuClicked() {
     {
         if(ui->cbProtoVer->currentIndex() == PRO_ACTIVE_AND_PASSIVE)
         {
-            myHelper::ShowMessageBoxInfo(tr("此协议不支持此操作"));
+            bool ok;
+            QString v = myHelper::showInputBox(tr("设置标准温度值0.0℃"), ok);
+            if (ok) {
+                uint16_t cmd = v.toDouble(&ok)*10 + 500;
+                if (ok) {
+                    uint16_t value[4] = {0x2307, cmd, 0, 0};
+                    doCommand(value, 1);
+                }
+            }
         }
         else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER)
         {
