@@ -76,6 +76,9 @@ public:
 
     int getDataCacheNum(void){ return dataCacheNum;}//当前缓存点数
 
+    void clearAllData();
+
+
 public:
 
 
@@ -128,6 +131,7 @@ signals:
 private slots:
     void on_chkSelAll_stateChanged(int arg1);
     void on_chkCursor_stateChanged(int arg1);
+    void on_clearAll_clicked();
 };
 
 #endif // DATAPLOT_H

@@ -405,6 +405,22 @@ void dataPlot::PlotCursorText()
 }
 
 
+void dataPlot::clearAllData()
+{
+    for(int i = 0; i < MAX_SERIES_NUM; i++)
+    {
+        if(series[i] != NULL)
+        {
+            series[i]->clear();
+        }
+    }
+    dataCacheNum = 0;
+    dataMax = -999999999;
+    dataMin = 999999999;
+    autoAxis();
+}
+
+
 void dataPlot::on_chkSelAll_stateChanged(int arg1)
 {
     Q_UNUSED(arg1);
@@ -436,5 +452,11 @@ void dataPlot::on_chkCursor_stateChanged(int arg1)
         yLine->setVisible(true);
         cursorText->setVisible(true);
     }
+}
+
+
+void dataPlot::on_clearAll_clicked()
+{
+    clearAllData();
 }
 

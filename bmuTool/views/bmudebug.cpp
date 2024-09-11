@@ -296,8 +296,6 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                         currentBMUID = ui->canDstAddr->currentData().toInt();
     });
 
-
-
     fanStatus.status = 0x00;
     fanStatus.pwmValue = 0x00;
 
@@ -600,6 +598,7 @@ void bmuDebug::uiChange() {
     ui->tabWidget->setTabVisible(3,false);
 
     if (can_proto_ver == PRO_ACTIVE_AND_PASSIVE) {
+        ui->tabWidget->setTabVisible(3,TRUE);
         //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
         ui->gInfo->setTitle(tr("均衡信息"));
         ui->info->setText(tr("↓右键修改模式"));
@@ -1089,6 +1088,9 @@ void bmuDebug::uiUpdate() {
 
         ui->UdcSUM->setValue(Usum);
         bmuModel->setBmuData(m_bmu_data);
+
+        ui->drawVolwidget->addData(m_bmu_data.Ucell,m_bmu_data.NcellU);
+
         ui->Udc->setValue(pBmuData->Udc);
         ui->Tpole_1->setValue(pBmuData->Tpole[0]);
         ui->Tpole_2->setValue(pBmuData->Tpole[1]);
