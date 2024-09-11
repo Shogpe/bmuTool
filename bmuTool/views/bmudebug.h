@@ -20,6 +20,7 @@
 struct BMUInfor
 {
     bool GetALLAddrFlag;
+    uint32_t RxCnt;// 当前bmu数据接收通信计数器，当接收到数据，此计数器会被清0，当长时间未被清0，则认为离线
 };
 
 namespace Ui {
@@ -81,6 +82,7 @@ public:
     bool GetAutoSendState(void);
     int  GetBmuID(void);
     void tab_Export();
+    void UpdataBmuReciveState(bool state);
     ExtremumForm *extremunmform = NULL;
 
 

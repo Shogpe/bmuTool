@@ -1,4 +1,4 @@
-#include "mainform.h"
+﻿#include "mainform.h"
 #include "ui_mainform.h"
 #include "views/bmudebug.h"
 #include "views/UpdateDialog/UpdateDialog.h"
@@ -907,6 +907,12 @@ void MainForm::RefreshUITimerOut()
 
                 if(bmuMapIter.value()->GetAutoSendState()){
                     bmuMapIter.value()->SendCANAskData();
+                    if(bmuMapIter.value()->BmuInfor.RxCnt++ >= 10){
+                        bmuMapIter.value()->UpdataBmuReciveState(false);
+                    }
+                    else{
+                        bmuMapIter.value()->UpdataBmuReciveState(true);
+                    }
                     ++bmuMapIter;
                     break;
                 }else{

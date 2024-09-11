@@ -474,6 +474,7 @@ bool bmuDebug::ReciveCANData(int addr,can_message_t &msg,bool isPasMes)
     bool result = false;
     if( addr == currentBMUID){
         m_rx_count++;
+        BmuInfor.RxCnt = 0;
         if(isPasMes){
             switch (can_proto_ver) {
                 case PRO_WATER:
@@ -687,11 +688,9 @@ void bmuDebug::uiChange() {
 bool bmuDebug::WriteCANMes(can_message_t &msg)
 {
     if (m_can->Write(msg) == STATUS_OK) {
-        ui->com->setStyleSheet(green_Style);
         m_tx_count++;
         return true;
     } else {
-        ui->com->setStyleSheet(red_Style);
         return false;
     }
 }
@@ -3278,4 +3277,15 @@ void bmuDebug::tab_Export(void)
     csvfile->close();
     delete csvfile;
     csvfile = nullptr;
+}
+
+void bmuDebug::UpdataBmuReciveState(bool state)
+{
+    if (state) {
+        ui->com->setStyleSheet(green_Style);
+    } else {
+        ui->com->setStyleSheet(red_Style);
+        memset(&m_bmu_data.Ucell,0,sizeof(m_bmu_data.Ucell));
+        memset(&m_bmu_data_WM.d_Ucell,0,sizeof(m_bmu_data_WM.d_Ucell));
+    }
 }

@@ -24,7 +24,7 @@ private:
     uint8_t ErrCnt = 0;
 
 public:
-    bool reciveStatus = true;
+    bool reciveStatus = false;
 
     void run() {
         qDebug() << "Recive THread is run";
