@@ -1,4 +1,4 @@
-#ifndef UPDATE_DIALOG_H
+﻿#ifndef UPDATE_DIALOG_H
 #define UPDATE_DIALOG_H
 
 #include <QDialog>
@@ -30,6 +30,7 @@ class UpdateDialog : public QDialog {
     void transmitProgress(int progress);
     void timerUpdate();
     void isBoadcastChanged(int arg);
+    void calSpeed();
 
     void on_cb_UpTypte_currentIndexChanged(int index);
 
@@ -57,6 +58,9 @@ signals:
     uint32_t m_crc32_send;
     uint32_t m_filelen;
     uint32_t m_fileoffset;
+    QTimer* speedCalTimer;
+    uint32_t dataSendSum = 0;
+
     //
     int m_bmu_type;
     int m_bmu_id;

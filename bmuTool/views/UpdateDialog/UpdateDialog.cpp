@@ -33,9 +33,14 @@ UpdateDialog::UpdateDialog(QWidget *parent) : QDialog(parent), ui(new Ui::Update
     // remove question mark from the title bar
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
     timer = new QTimer();
-    timer->setInterval(500);
+    timer->setInterval(200);
     connect(timer, &QTimer::timeout, this, &UpdateDialog::timerUpdate);
     connect(ui->isBoadcast,&QCheckBox::stateChanged,this,&UpdateDialog::isBoadcastChanged);
+
+    speedCalTimer = new QTimer();
+    speedCalTimer->setInterval(1000);
+    connect(speedCalTimer, &QTimer::timeout, this, &UpdateDialog::calSpeed);
+    speedCalTimer->start();
 
     if(ui->isBoadcast->checkState() == Qt::Checked){
         ui->label_DstAddr->hide();
@@ -148,11 +153,12 @@ void UpdateDialog::timerUpdate() {
     //    qDebug() << "timer..." << state;
     timer->stop();
     if (!transmitButtonStatus) state = M_EXIT;  //取消后退出升级
+
     QByteArray data;
     switch (state) {
         case M_BOOTLOADR:  //进入BOOT
             timecost.start();
-            loop_time = 2000;
+            loop_time = 1000;
             state = M_TRIGER;
             m_fileoffset = 0;
 
@@ -172,7 +178,7 @@ void UpdateDialog::timerUpdate() {
 
             break;
         case M_TRIGER:  //协议触发升级
-            loop_time = 2000;
+            loop_time = 1000;
             state = M_INFO1;
 
             if(m_bmu_type == UP_ACTIVE_APP || m_bmu_type == UP_WATER_APP){
@@ -220,7 +226,7 @@ void UpdateDialog::timerUpdate() {
 
             break;
         case M_INFO2:  //信息2帧
-            loop_time = 6000;
+            loop_time = 2000;
             state = M_DATA;
 
             if(m_bmu_type == UP_ACTIVE_APP || m_bmu_type == UP_WATER_APP){
@@ -247,20 +253,21 @@ void UpdateDialog::timerUpdate() {
 
             break;
         case M_DATA: {  //数据帧，发1024k之后需要暂停500ms
-            loop_time = 5;
+            loop_time = 1;
             data = m_filedata.mid(m_fileoffset, 8);
             data.resize(8);
             m_fileoffset += 8;
+            dataSendSum += 8;
             int cnt = 1;
             if (m_fileoffset % 1024 == 0) {
-                loop_time = 200;
+                loop_time = 110;
                 cnt = 0;
             }
             ui->transmitProgress->setValue(m_fileoffset * 100 / m_filedata.size());
             //            qDebug() << m_fileoffset << m_filedata.size() << timecost.elapsed();
             if (m_fileoffset >= m_filelen) {
                 ui->transmitProgress->setValue(100);
-                loop_time = 2000;
+                loop_time = 200;
                 cnt = 0;
                 state = M_EXIT;
             }
@@ -314,7 +321,8 @@ void UpdateDialog::on_cb_UpTypte_currentIndexChanged(int index)
     Q_UNUSED(index);
     m_bmu_type = ui->cb_UpTypte->currentData().toInt();
     qDebug()<<m_bmu_type;
-}void UpdateDialog::isBoadcastChanged(int arg)
+}
+void UpdateDialog::isBoadcastChanged(int arg)
 {
     if(arg == Qt::Checked){
         ui->label_DstAddr->hide();
@@ -323,4 +331,19 @@ void UpdateDialog::on_cb_UpTypte_currentIndexChanged(int index)
         ui->label_DstAddr->show();
         ui->le_DstAddr->show();
     }
+}
+
+void UpdateDialog::calSpeed(void)
+{
+    double speed = 0;
+    if(dataSendSum > 1000000){
+        speed = double(dataSendSum)/1000000;
+        ui->lbspeed->setText(tr("%1MBytes/s").arg(QString::number(speed,'f',2)));
+    }else if(dataSendSum > 1000){
+        speed = double(dataSendSum)/1000;
+        ui->lbspeed->setText(tr("%1KBytes/s").arg(QString::number(speed,'f',2)));
+    }else{
+        ui->lbspeed->setText(tr("%1Bytes/s").arg(dataSendSum));
+    }
+    dataSendSum = 0;
 }
