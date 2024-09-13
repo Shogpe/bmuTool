@@ -231,9 +231,6 @@ private:
     QList<int>bmuIDList;
     QTimer timerForReadAddr;
     QTimer timerForUI;
-
-    int proVersion;
-
     bool _canOpenIsOk;
     bool autoAddrTriggerFlag;//自动寻址触发标志
 
@@ -248,6 +245,8 @@ private:
 
 
     QList<bmuDebug*>bmutestList;
+
+    int can_proto_ver = 0;
 
     void add_device(int addr,bool needstart);
     void remove_device(int device_id);

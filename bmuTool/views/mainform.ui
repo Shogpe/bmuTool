@@ -251,6 +251,11 @@
                  <string>BMU液冷</string>
                 </property>
                </item>
+               <item>
+                <property name="text">
+                 <string>BMU液冷PLUS</string>
+                </property>
+               </item>
               </widget>
              </item>
              <item>

@@ -86,7 +86,7 @@ MainForm::MainForm(QWidget *parent) :
     connect(&timerForUI,&QTimer::timeout,this,&MainForm::RefreshUITimerOut);
 
     ui->cbProtoVer->setCurrentIndex(QSettings("config.ini", QSettings::IniFormat).value("bmu/protover", "0").toInt());
-    proVersion = ui->cbProtoVer->currentIndex();
+    can_proto_ver = ui->cbProtoVer->currentIndex();
     uiChange();
 
     Init_dv_BMSProtocol();
@@ -156,12 +156,12 @@ void MainForm::SendMesGetALLAddr(int proVersion)
     msg.IDE = 1;
     memset(msg.data, 0, msg.dlc);
 
-    if(proVersion == PRO_ACTIVE_AND_PASSIVE){
+    if(BMUPRO_IS_V1()){
         msg.id = (((0x60 & 0xFF) << 21) | ((0 & 0x01) << 17) | ((0xF0 & 0xFF) << 8) | (0xFF & 0xFF));
 
         msg.data[0] = 0x3F;
         msg.data[1] = 0xE0;
-    }else if(ui->cbProtoVer->currentIndex() == PRO_MERGE || ui->cbProtoVer->currentIndex() == PRO_WATER){
+    }else if(BMUPRO_IS_V2()){
         msg.id = 0x18FEF1FF;
         msg.data[0] = 0xC1;
     }
@@ -325,8 +325,7 @@ void MainForm::deal_msg(const QString& msg) {
             myHelper::ShowMessageBoxError(tr("请打开接口!"));
             return;
         }
-        if ((ui->cbProtoVer->currentIndex() != PRO_ACTIVE_AND_PASSIVE) && (ui->cbProtoVer->currentIndex() != PRO_MERGE) &&
-            (ui->cbProtoVer->currentIndex() != PRO_WATER)) {
+        if ((!BMUPRO_IS_V2())&&(!BMUPRO_IS_V1())) {
             myHelper::ShowMessageBoxError(tr("不支持该类型BMU远程升级！"));
             return;
         }
@@ -367,7 +366,7 @@ void MainForm::recvieCANData(can_message_t &msg)
     bool goOn = false;
     int addr = 0;
 
-    if(proVersion == PRO_ACTIVE_AND_PASSIVE){
+    if(BMUPRO_IS_V1()){
         Packet_Typedef CanPacket;
         if (true == dv_BMSProtocol.packet_unpack(&msg, &CanPacket)){
 
@@ -430,7 +429,7 @@ void MainForm::recvieCANData(can_message_t &msg)
                 boot_auto_dic[addr]->bl_initFlag = false;
             }
         }
-    }else if(proVersion == PRO_MERGE || proVersion == PRO_WATER){
+    }else if(BMUPRO_IS_V2()){
         J1939_Packet_Typedef CanPacket;
 
         uint8_t BmuAddr;      // BMU偏移地址
@@ -819,14 +818,14 @@ void MainForm::UpDateBMUStatusUI_WM()
 
 void MainForm::on_pb_update_app_status_clicked()
 {
-    if (this->proVersion == PRO_ACTIVE_AND_PASSIVE)
+    if (BMUPRO_IS_V1())
     {
         foreach (BMU_STATUS_T* var, app_auto_dic)
         {
             var->bl_initFlag = true;
         }
     }
-    else if(this->proVersion == PRO_MERGE || this->proVersion == PRO_WATER)
+    else if(BMUPRO_IS_V2())
     {
         foreach (APP_AutoUPLoad_WM* var, app_auto_dic_wm)
         {
@@ -838,7 +837,7 @@ void MainForm::on_pb_update_app_status_clicked()
 void MainForm::on_pb_update_boot_status_clicked()
 {
 
-    if (this->proVersion == PRO_ACTIVE_AND_PASSIVE)
+    if (BMUPRO_IS_V1())
     {
         QMap<int,BMU_BOOT_T*>::Iterator ditem;
         for (ditem = boot_auto_dic.begin(); ditem != boot_auto_dic.end(); ++ditem)
@@ -846,7 +845,7 @@ void MainForm::on_pb_update_boot_status_clicked()
             ditem.value()->bl_initFlag = true;
         }
     }
-    else if(this->proVersion == PRO_MERGE || this->proVersion == PRO_WATER)
+    else if(BMUPRO_IS_V2())
     {
         QMap<int,BOOT_AutoUPLoad_WM*>::Iterator ditem;
         for (ditem = boot_auto_dic_wm.begin(); ditem != boot_auto_dic_wm.end(); ++ditem)
@@ -858,31 +857,33 @@ void MainForm::on_pb_update_boot_status_clicked()
 
 void MainForm::uiChange()
 {
-    proVersion = ui->cbProtoVer->currentIndex();
     ui->statusBar->setText("");
 
-    if (proVersion == PRO_ACTIVE_AND_PASSIVE) {
+    if (BMUPRO(PRO_ACTIVE_AND_PASSIVE)) {
         if(ui->tb_BMUStatus->columnCount() == 6){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("MCU_ID(H)")};
             ui->tb_BMUStatus->setColumnCount(5);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
         ui->pb_autoAddr->hide();
-    }else if (proVersion == PRO_MERGE){
+    }else if (BMUPRO(PRO_MERGE)){
         if(ui->tb_BMUStatus->columnCount() == 5){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
             ui->tb_BMUStatus->setColumnCount(6);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
         ui->pb_autoAddr->hide();
-    }else if(proVersion == PRO_WATER){
+    }else if(BMUPRO(PRO_WATER)){
         if(ui->tb_BMUStatus->columnCount() == 5){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
             ui->tb_BMUStatus->setColumnCount(6);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
         ui->pb_autoAddr->show();
+    }else if(BMUPRO(PRO_WATER_PLUS)){
+        //并充液冷特殊的地方
     }
+
 }
 
 void MainForm::RefreshUITimerOut()
@@ -970,11 +971,11 @@ void MainForm::RefreshUITimerOut()
         }
 
         // 定时刷新主动上传到的信息
-        if (this->proVersion == PRO_ACTIVE_AND_PASSIVE){
+        if (BMUPRO_IS_V1()){
             UpDateBootStatusUI();
             UpDateBMUStatusUI();
         }
-        else if (this->proVersion == PRO_MERGE || this->proVersion == PRO_WATER){
+        else if (BMUPRO_IS_V2()){
             UpDateBootStatusUI_WM();
             UpDateBMUStatusUI_WM();
         }
@@ -1180,10 +1181,12 @@ void MainForm::on_cbProtoVer_currentIndexChanged(int index)
 {
     qDebug()<<"index:"<<index;
     QSettings("config.ini", QSettings::IniFormat).setValue("bmu/protover", index);
+    can_proto_ver = index;
     uiChange();
     foreach (auto var, bmuMap) {
         var->ChangeUI(index);
     }
+
 }
 
 void MainForm::GetMCUID(int id, uint16_t &mcu_id)

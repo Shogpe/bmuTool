@@ -52,13 +52,19 @@ class bmuDebug : public QWidget {
         bool reserve;
     };
 
-
+//------PRO-V1------
 #define PRO_ACTIVE_AND_PASSIVE 0 // 主动与被动均衡
-#define PRO_MERGE    1 // 并充
-#define PRO_WATER    2 // 液冷
-#define ENABLE_DEBUG_CMD 1
 
+//------PRO-V2------
+#define PRO_MERGE              1 // 并充
+#define PRO_WATER              2 // 液冷
+#define PRO_WATER_PLUS         3 // 52串并充
+#define ENABLE_DEBUG_CMD       1
 
+//can_proto_ver变量在每一个会用到的类里同名，所以放心用宏
+#define BMUPRO(NUM)     (can_proto_ver == NUM)
+#define BMUPRO_IS_V2()    (can_proto_ver == PRO_MERGE || can_proto_ver == PRO_WATER || can_proto_ver == PRO_WATER_PLUS)
+#define BMUPRO_IS_V1()    (can_proto_ver == PRO_ACTIVE_AND_PASSIVE)
 
 public:
     explicit bmuDebug(QWidget *parent = nullptr);
