@@ -239,6 +239,11 @@ private:
 
     QMap<int,APP_AutoUPLoad_WM*>app_auto_dic_wm;       // 接收所有板卡主动上传的app报文
     QMap<int,BOOT_AutoUPLoad_WM*>boot_auto_dic_wm;     // 接收所有板卡主动上传的boot报文
+    bool dicHandledFlag = false;                       // 是否已经处理过主动上传报文
+    void addAutoDicHandleRequest() {dicHandledFlag = true;};
+    bool isAutoDicHandleRequest()   {return dicHandledFlag;};
+    void clearAutoDicHandleRequest() {dicHandledFlag = false;};
+
     QMap<uint,board_addr_t*>addrDic;
     uint8_t rxSearchIdTemp[8];
     //QMap<uint,board_addr_t*>addrDic_wm;

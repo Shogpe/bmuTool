@@ -231,7 +231,7 @@ TPCANStatus ECanClass::Read(can_message_t& msg, INT WaitTime) {
     CAN_OBJ obj;
     TPCANStatus rc = (TPCANStatus)pReceive(m_deviceType, m_deviceInd, m_channel, &obj, 1, WaitTime);
     if (rc == STATUS_OK) {
-        canobj2msg(&obj, msg);        
+        canobj2msg(&obj, msg);
         qDebug() << "<< " << generateDataString(&msg);
     }
     return rc;

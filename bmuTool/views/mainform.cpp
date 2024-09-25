@@ -177,13 +177,16 @@ void MainForm::menuClicked() {
     QAction* act = (QAction*)sender();
     qDebug() << act->objectName();
     if(act->objectName() == "auto_addr"){
-        autoAddrTriggerFlag = true;
-
+        if(myHelper::ShowMessageBoxQuesion(tr("是否进行自动寻址？")) == QDialog::Accepted){
+            autoAddrTriggerFlag = true;
+        }
     }else if(act->objectName() == "reset_addr")
     {
-        uint8_t value[8] = {0xA5,0xAA,0x55,0xAA};
-        // 仅广播写
-        SendCANMes_WM(0xFF,value,0,0xD0);
+        if(myHelper::ShowMessageBoxQuesion(tr("是否重置地址？")) == QDialog::Accepted){
+            uint8_t value[8] = {0xA5,0xAA,0x55,0xAA};
+            // 仅广播写
+            SendCANMes_WM(0xFF,value,0,0xD0);
+        }
     }
 }
 
@@ -381,6 +384,7 @@ void MainForm::recvieCANData(can_message_t &msg)
                 }else{
                     if(CanPacket.u8MsgType == BMSP_MSGTYPE_AUTO_LOAD){
                         // 主动均衡版本APP主动上传报文
+                        addAutoDicHandleRequest();
                         if(!app_auto_dic.keys().contains(addr))
                         {
                             BMU_STATUS_T *app_status = new BMU_STATUS_T;
@@ -411,6 +415,7 @@ void MainForm::recvieCANData(can_message_t &msg)
                 }
             }else if (CanPacket.id.ProtoNo == ATUP_PROTNO){
                 // 主动均衡版本BOOT主动上传报文
+                addAutoDicHandleRequest();
                 if(!boot_auto_dic.keys().contains(addr))
                 {
                     BMU_BOOT_T *boot_status = new BMU_BOOT_T;
@@ -448,6 +453,7 @@ void MainForm::recvieCANData(can_message_t &msg)
                 if (BmuAddr < SYS_MAX_BmuNum){
                     if(value_type == 0xFE){
                         // 并充APP主动上传报文
+                        addAutoDicHandleRequest();
                         if(!app_auto_dic_wm.contains(BmuAddr))
                         {
                             APP_AutoUPLoad_WM *status = new APP_AutoUPLoad_WM;
@@ -467,6 +473,7 @@ void MainForm::recvieCANData(can_message_t &msg)
 
                     }else if(value_type == 0xC2 && EDP == 1 && DP == 1){
                         // Boot主动上传的数据0x1BC2xxxx;APP协议里不能存在EDP=1,DP=1,value_type == 0xC2的情况，会造成上位机误解
+                        addAutoDicHandleRequest();
                         if(!boot_auto_dic_wm.contains(BmuAddr))
                         {
                             BOOT_AutoUPLoad_WM *status = new BOOT_AutoUPLoad_WM;
@@ -607,11 +614,11 @@ void MainForm::UpDateBootStatusUI()
         {
             ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("否")));
         }
-        ui->tb_BootStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
 
         // 进入boot计数
         ui->tb_BootStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(data->EnterBootCnt)));
-        ui->tb_BootStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
 
         // boot版本
         QString bigpv   = QString::number((data->PrjNum>>8), 10).rightJustified(2,'0');
@@ -619,7 +626,15 @@ void MainForm::UpDateBootStatusUI()
         QString bigsv   = QString::number((data->BootVersion>>8), 10).rightJustified(2,'0');
         QString smallsv = QString::number((uint8_t)data->BootVersion, 10).rightJustified(2,'0');
         ui->tb_BootStatus->setItem(currentRow,2,new QTableWidgetItem("V"+bigpv+"."+smallpv +"." +bigsv+"." +smallsv));
-        ui->tb_BootStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        //这里的设置有可能操作nullptr，不清楚为什么，如果在设置文本后马上操作对齐有概率闪退,(setItem本质上是个委托？猜的)
+        for(int col = 0; col < ui->tb_BMUStatus->columnCount(); col++)
+        {
+            if(ui->tb_BMUStatus->item(currentRow,col)!=nullptr)
+            {
+                ui->tb_BMUStatus->item(currentRow,col)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+            }
+        }
 
         currentRow++;
     }
@@ -667,21 +682,28 @@ void MainForm::UpDateBMUStatusUI()
 
         // ID 地址
         ui->tb_BMUStatus->setItem(currentRow,0,new QTableWidgetItem(tr("%1").arg(item.key())));
-        ui->tb_BMUStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
         // 拨码地址
         ui->tb_BMUStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(data->u8_CurrentBomaAddr)));
-        ui->tb_BMUStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
         // 通信地址
         ui->tb_BMUStatus->setItem(currentRow,2,new QTableWidgetItem(tr("%1").arg(data->u8_CurrentConnectAddr)));
-        ui->tb_BMUStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
         // 状态信息
         //ui->tb_BMUStatus->setItem(i,3,new QTableWidgetItem(tr("%1").arg(app_status_dic[i]->u16_StatusInfor,16,2,QChar('0')).insert(4,' ').insert(9,' ').insert(14,' ')));
         ui->tb_BMUStatus->setItem(currentRow,3,new QTableWidgetItem(tr("0x%1").arg(data->u16_StatusInfor,4,16,QChar('0'))));
-        ui->tb_BMUStatus->item(currentRow,3)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
         // MCU_ID
         ui->tb_BMUStatus->setItem(currentRow,4,new QTableWidgetItem(tr("0x%1").arg(data->u16_MCU_ID,4,16,QChar('0'))));
-        ui->tb_BMUStatus->item(currentRow,4)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
 
+        //这里的设置有可能操作nullptr，不清楚为什么，如果在设置文本后马上操作对齐有概率闪退,(setItem本质上是个委托？猜的)
+        for(int col = 0; col < ui->tb_BMUStatus->columnCount(); col++)
+        {
+            if(ui->tb_BMUStatus->item(currentRow,col)!=nullptr)
+            {
+                ui->tb_BMUStatus->item(currentRow,col)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+            }
+        }
         currentRow++;
     }
 
@@ -735,11 +757,9 @@ void MainForm::UpDateBootStatusUI_WM()
         {
             ui->tb_BootStatus->setItem(currentRow,0,new QTableWidgetItem(tr("否")));
         }
-        ui->tb_BootStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
 
         // 进入boot计数
         ui->tb_BootStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(item.value()->u8_EnterBootCnt)));
-        ui->tb_BootStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
 
         // boot版本
         QString bigpv   = QString::number((item.value()->u16_PrjNum>>8), 10).rightJustified(2,'0');
@@ -747,8 +767,15 @@ void MainForm::UpDateBootStatusUI_WM()
         QString bigsv   = QString::number((item.value()->u16_BootVersion>>8), 10).rightJustified(2,'0');
         QString smallsv = QString::number((uint8_t)item.value()->u16_BootVersion, 10).rightJustified(2,'0');
         ui->tb_BootStatus->setItem(currentRow,2,new QTableWidgetItem("V"+bigpv+"."+smallpv +"." +bigsv+"." +smallsv));
-        ui->tb_BootStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
 
+        //这里的设置有可能操作nullptr，不清楚为什么，如果在设置文本后马上操作对齐有概率闪退,(setItem本质上是个委托？猜的)
+        for(int col = 0; col < ui->tb_BMUStatus->columnCount(); col++)
+        {
+            if(ui->tb_BMUStatus->item(currentRow,col)!=nullptr)
+            {
+                ui->tb_BMUStatus->item(currentRow,col)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+            }
+        }
         currentRow++;
     }
 }
@@ -792,26 +819,40 @@ void MainForm::UpDateBMUStatusUI_WM()
         {
             continue;
         }
-
+        qDebug()<< item.key()
+                << item.value()->u8_BomaAddr
+                << item.value()->u8_ConnectAddr
+                << tr("0x%1").arg(item.value()->u16_StatusInfor,4,16,QChar('0')).toUpper()
+                << tr("0x%1").arg(item.value()->u16_AlarmInfor,4,16,QChar('0')).toUpper()
+                << tr("0x%1").arg(item.value()->u16_MCU_ID,4,16,QChar('0')).toUpper();
         // ID 地址
         ui->tb_BMUStatus->setItem(currentRow,0,new QTableWidgetItem(tr("%1").arg(item.key())));
-        ui->tb_BMUStatus->item(currentRow,0)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
         // 拨码地址
         ui->tb_BMUStatus->setItem(currentRow,1,new QTableWidgetItem(tr("%1").arg(item.value()->u8_BomaAddr)));
-        ui->tb_BMUStatus->item(currentRow,1)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
         // 通信地址
         ui->tb_BMUStatus->setItem(currentRow,2,new QTableWidgetItem(tr("%1").arg(item.value()->u8_ConnectAddr)));
-        ui->tb_BMUStatus->item(currentRow,2)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
         // 状态信息
         //ui->tb_BMUStatus->setItem(i,3,new QTableWidgetItem(tr("%1").arg(app_status_dic[i]->u16_StatusInfor,16,2,QChar('0')).insert(4,' ').insert(9,' ').insert(14,' ')));
         ui->tb_BMUStatus->setItem(currentRow,3,new QTableWidgetItem(tr("0x%1").arg(item.value()->u16_StatusInfor,4,16,QChar('0')).toUpper()));
-        ui->tb_BMUStatus->item(currentRow,3)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
         // 告警信息
         ui->tb_BMUStatus->setItem(currentRow,4,new QTableWidgetItem(tr("0x%1").arg(item.value()->u16_AlarmInfor,4,16,QChar('0')).toUpper()));
-        ui->tb_BMUStatus->item(currentRow,4)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
         // MCU_ID
         ui->tb_BMUStatus->setItem(currentRow,5,new QTableWidgetItem(tr("0x%1").arg(item.value()->u16_MCU_ID,4,16,QChar('0')).toUpper()));
-        ui->tb_BMUStatus->item(currentRow,5)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+
+        //这里的设置有可能操作nullptr，不清楚为什么，如果在设置文本后马上操作对齐有概率闪退,(setItem本质上是个委托？猜的)
+        for(int col = 0; col < ui->tb_BMUStatus->columnCount(); col++)
+        {
+            if(ui->tb_BMUStatus->item(currentRow,col)!=nullptr)
+            {
+                ui->tb_BMUStatus->item(currentRow,col)->setTextAlignment(Qt::AlignHCenter|Qt::AlignVCenter);
+            }
+        }
+
         currentRow++;
     }
 }
@@ -881,7 +922,11 @@ void MainForm::uiChange()
         }
         ui->pb_autoAddr->show();
     }else if(BMUPRO(PRO_WATER_PLUS)){
-        //并充液冷特殊的地方
+        if(ui->tb_BMUStatus->columnCount() == 5){
+            QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
+            ui->tb_BMUStatus->setColumnCount(6);
+            ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
+        }
     }
 
 }
@@ -971,14 +1016,19 @@ void MainForm::RefreshUITimerOut()
         }
 
         // 定时刷新主动上传到的信息
-        if (BMUPRO_IS_V1()){
-            UpDateBootStatusUI();
-            UpDateBMUStatusUI();
+        if(isAutoDicHandleRequest())
+        {
+            if (BMUPRO_IS_V1()){
+                UpDateBootStatusUI();
+                UpDateBMUStatusUI();
+            }
+            else if (BMUPRO_IS_V2()){
+                UpDateBootStatusUI_WM();
+                UpDateBMUStatusUI_WM();
+            }
+            clearAutoDicHandleRequest();
         }
-        else if (BMUPRO_IS_V2()){
-            UpDateBootStatusUI_WM();
-            UpDateBMUStatusUI_WM();
-        }
+
 
         if (m_thread->reciveStatus) {
             ui->com->setStyleSheet(green_Style);

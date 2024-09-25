@@ -12,8 +12,11 @@
 #include "dataplot.h"
 #include "frmbalancebox/frmbalancebox.h"
 #include "extremumform.h"
+#include "frmbalancebox_WP.h"
 #include "localidsetform.h"
 #include "singlebmumodel.h"
+#include "views/balviewblock.h"
+#include "views/debugrw.h"
 
 
 
@@ -148,6 +151,25 @@ private:
                                 tr("采样芯片温度采样通道异常"),tr("PCB板温度异常"),tr("EEPROM故障"),tr("G03离线告警"),
                                 tr(""),tr(""),tr(""),tr("")};
 
+    QString BmuStateStr_wp[32] = {tr("bit0 √"),tr("bit1 √"),tr("bit2 √"),tr("bit3 √"),
+                                  tr("bit4 √"),tr("bit5 √"),tr("bit6 √"),tr("bit7 √"),
+                                  tr("bit8 √"),tr("bit9 √"),tr("bit10√"),tr("bit11√"),
+                                  tr("bit12√"),tr("bit13√"),tr("bit14√"),tr("bit15√"),
+                                  tr("bit0 X"),tr("bit1 X"),tr("bit2 X"),tr("bit3 X"),
+                                  tr("bit4 X"),tr("bit5 X"),tr("bit6 X"),tr("bit7 X"),
+                                  tr("bit8 X"),tr("bit9 X"),tr("bit10X"),tr("bit11X"),
+                                  tr("bit12X"),tr("bit13X"),tr("bit14X"),tr("bit15X")};
+
+    QString BmuBalErrStr_wp[16] = {tr("bit0 "),tr("bit1 "),tr("bit2 "),tr("bit3 "),
+                                   tr("bit4 "),tr("bit5 "),tr("bit6 "),tr("bit7 "),
+                                   tr("bit8 "),tr("bit9 "),tr("bit10"),tr("bit11"),
+                                   tr("bit12"),tr("bit13"),tr("bit14"),tr("bit15")};
+
+    QString BmuErrStr_wp[16] =   {tr("bit0 "),tr("bit1 "),tr("bit2 "),tr("bit3 "),
+                                  tr("bit4 "),tr("bit5 "),tr("bit6 "),tr("bit7 "),
+                                  tr("bit8 "),tr("bit9 "),tr("bit10"),tr("bit11"),
+                                  tr("bit12"),tr("bit13"),tr("bit14"),tr("bit15")};
+
     WM_BMU_DATA_T m_bmu_data_WM = {0};  
     void doCommandV2_0(uint16_t value[4], uint8_t cmd, int ptp, uint8_t pf);
     void doCommandV2_0(uint8_t value[8],int ptp, uint8_t pf);
@@ -156,7 +178,8 @@ private:
     void ReNewBalOverView(WM_BMU_DATA_T &bmu_data);
     bool bl_ReNewBalOverViewPause = false;
 
-    frmBalanceBox_WM *inputBalance_WM;// 液冷与并充协议的主动均衡对象
+    frmBalanceBox_WM *inputBalance_WM = nullptr;;// 液冷与并充协议的主动均衡对象
+    frmBalanceBox_WP *inputBalance_WP = nullptr;// 液冷PLUS协议的主动均衡对象
     void writeBarCode_WM(QString v);
     void ParseBootVer_WM(WM_BMU_DATA_T* pBmuData);
     void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
@@ -165,7 +188,9 @@ private:
     uint16_t err_status_wm = 0;
     uint16_t balerr_status_wm = 0;
 
+    int testCntDebug = 0;//---测试用的计数器
 
+    DebugRW* debugRWWidget = nullptr;
 
     #if ENABLE_DEBUG_CMD
     QList<int>BalAlarmChlLog = {0,0,0,0};
@@ -193,6 +218,10 @@ private:
 
     uint16_t errStateCache = 0, balAlCache = 0, stateCache = 0;
 
+    //均衡小窗口相关
+    QList<BalViewBlock*>* balViewBlockList = nullptr;
+    void balViewBlockListRefresh(int cellNum);
+    void balViewBlockListCurrRefresh(WM_BMU_DATA_T *pBmuData);
 
     void uiChange();
     bool WriteCANMes(can_message_t& msg);

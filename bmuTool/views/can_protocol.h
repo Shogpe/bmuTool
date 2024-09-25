@@ -219,6 +219,7 @@ typedef struct
 }BMU_BOOT_T;
 
 
+
 typedef struct {
     // 1.0协议数据
     double Udc;                                 // 总电压
@@ -289,6 +290,11 @@ typedef struct
     bool     bl_initFlag;            // 字典初始化标志
 }BOOT_AutoUPLoad_WM;
 
+
+#define CHG_Module_IDLE 0U
+#define CHG_Module_DSG 1U
+#define CHG_Module_CHG 2U
+#define CHG_Module_ERR 3U
 typedef struct
 {
     double d_TotalVol;                            // 总电压V
@@ -297,6 +303,7 @@ typedef struct
 
     uint16_t u16_Status;                          // BMU状态
     uint16_t u16_BMUAlarm;                        // BMU告警
+    uint16_t u16_BalAlarm;                        // 均衡告警
 
     double   d_PCBT1;                             // PCB均衡温度1
     double   d_PCBT2;                             // PCB均衡温度2
@@ -338,6 +345,12 @@ typedef struct
     double d_BalanceCur[SYS_MAX_BMU_PackTNum];    // 均衡电流
     double d_BalanceCurWater[SYS_Modules_WATER];  // 液冷版本均衡电流
 
+
+    struct
+    {
+        uint8_t stat;
+        double curr;
+    }chgModuleInfo[SYS_Modules_WATER];//0-A,1-B,2-C,3-D
 
     double d_Ucell[SYS_MAX_BMU_CellNum];          // 单体电压
 

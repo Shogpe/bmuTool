@@ -50,14 +50,14 @@ dataPlot::~dataPlot()
     {
         if(series[i]!=NULL)
         {
-            qDebug()<<"series !=NULL"<<series[i];
+            //qDebug()<<"series !=NULL"<<series[i];
             series[i]->deleteLater();
             //delete series[i];
 
         }
         if(chk[i]!= NULL)
         {
-            qDebug()<<"chk !=NULL"<<series[i];
+            //qDebug()<<"chk !=NULL"<<series[i];
             chk[i]->deleteLater();
             //delete chk[i];
 

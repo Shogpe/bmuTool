@@ -5,8 +5,11 @@
 #include <QSettings>
 #include "can_protocol.h"
 #include "frmaddrbox.h"
+#include "frmbalancebox_WP.h"
 #include "myhelper.h"
+#include "qglobal.h"
 #include "ui_bmudebug.h"
+#include "views/balviewblock.h"
 #include "views/mainform.h"
 
 #ifndef MIN
@@ -161,6 +164,34 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
         }
     });
 
+    inputBalance_WP = new frmBalanceBox_WP();
+    connect(inputBalance_WP, &frmBalanceBox_WP::valueChange, this, [this](QByteArray b) {
+
+        uint8_t value[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+        uint8_t mode = b[0];
+
+        // qDebug() << mode << b.toHex();
+
+        if (b.size() > 0){
+            memcpy(value, b.data(), sizeof(value));
+        }
+
+        switch (mode){
+            case 0x00:// 停止均衡
+                doCommandV2_0(value,0,0xD4);
+                break;
+            case 0x55:// 模组外均衡
+                doCommandV2_0(value,1,0xD4);
+                break;
+            case 0xAA:// 模组内均衡
+                doCommandV2_0(value,1,0xD4);
+                break;
+
+            default:
+                break;
+        }
+    });
+
     connect(&localIDSetForm, &LocalIDSetForm::valueChange, this, [this](QByteArray b) {
         //qDebug() << inputBalance->getMode() << b.toHex();
         uint16_t value[4] = {0x2206, 0, 0, 0};
@@ -201,7 +232,9 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 }
                 else if(BMUPRO(PRO_WATER_PLUS))
                 {
-                    //并充液冷特殊的地方
+                    myMenu.addAction(tr("液冷PLUS板卡均衡"), this, [=]() {
+                        emit ui->pb_StartPBalance_waterPlus->click();
+                    });
                 }
                 // Show context menu at handling position
                 myMenu.exec(globalPos);
@@ -226,9 +259,6 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                     else if(BMUPRO(PRO_MERGE)){
                         str.append(BmuStateStr_m[i]);
                     }
-                    else if(BMUPRO(PRO_WATER_PLUS)){
-                        //并充液冷特殊的地方
-                    }
                     else if(BMUPRO(PRO_ACTIVE_AND_PASSIVE)){
                         str.append(BmuStateStr_a[i]);
                     }
@@ -240,14 +270,21 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                     else if(BMUPRO(PRO_MERGE)){
                         str.append(BmuStateStr_m[i+8]);
                     }
-                    else if(BMUPRO(PRO_WATER_PLUS)){
-                        //并充液冷特殊的地方
-                    }
                     else if(BMUPRO(PRO_ACTIVE_AND_PASSIVE)){
                         str.append(BmuStateStr_a[i+8]);
                     }
                 }
                 str.append("\n");
+            }
+            if(BMUPRO(PRO_WATER_PLUS)){
+                for(int i =0;i<16;i++){
+                    if((value>>i)&0x0001){
+                        str.append(BmuStateStr_wp[i]);
+                    }else{
+                        str.append(BmuStateStr_wp[i+16]);
+                    }
+                    str.append("\n");
+                }
             }
             ui->BalStatus->setToolTip(str);
             qDebug()<<tr("bmu状态信息解析")<<str<<" value="<<value;
@@ -266,17 +303,22 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                     else if(BMUPRO(PRO_MERGE)){
                         str.append(BmuBalErrStr_m[i]);
                     }
-                    else if(BMUPRO(PRO_WATER_PLUS)){
-                        //并充液冷特殊的地方
-                    }
                     else if(BMUPRO(PRO_ACTIVE_AND_PASSIVE)){
                         str.append(BmuBalErrStr_a[i]);
                     }
                     str.append("\n");
                 }
             }
+            if(BMUPRO(PRO_WATER_PLUS)){
+                for(int i =0;i<16;i++){
+                    if((value>>i)&0x0001){
+                        str.append(BmuBalErrStr_wp[i]);
+                    }
+                    str.append("\n");
+                }
+            }
             ui->BalAlertInfor->setToolTip(str);
-            qDebug()<<tr("bmu均衡告警信息解析")<<str<<" value="<<value;
+            // qDebug()<<tr("bmu均衡告警信息解析")<<str<<" value="<<value;
     });
     connect(this, &bmuDebug::errStatusTipsChanged, this,
             [=](){
@@ -292,7 +334,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                         str.append(BmuErrStr_wm[i]);
                     }
                     else if(BMUPRO(PRO_WATER_PLUS)){
-                        //并充液冷特殊的地方
+                        str.append(BmuErrStr_wp[i]);
                     }
                     else if(BMUPRO(PRO_ACTIVE_AND_PASSIVE)){
                         str.append(BmuErrStr_a[i]);
@@ -301,7 +343,7 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
                 }
             }
             ui->errStatus->setToolTip(str);
-            qDebug()<<tr("bmu告警信息解析");
+            // qDebug()<<tr("bmu告警信息解析");
     });
     ui->canDstAddr->setCurrentText(QSettings("config.ini", QSettings::IniFormat).value("bmu/dstaddr", "1").toString());
 
@@ -445,6 +487,8 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     ui->tableView->setSelectionBehavior(QAbstractItemView::SelectRows);
     ui->tableView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tableView->setAlternatingRowColors(true);
+
+    balViewBlockList = new QList<BalViewBlock*>();
     // 标题勾选-全选
     //    QCheckBox* checkBox = new QCheckBox();
     //    QWidget* headerWidget = new QWidget();
@@ -464,7 +508,19 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     //            this->bmuModel->setData(index, state, Qt::CheckStateRole);
     //            qDebug() << index.row() << index.column() << "new" << state;
     //        }
-    //    });      
+    //    });
+
+    debugRWWidget = new DebugRW();
+    connect(debugRWWidget, &DebugRW::cmdSend, this, [this](QByteArray b, uint8_t msgType) {
+
+        uint8_t value[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+
+        if (b.size() > 0){
+            memcpy(value, b.data(), sizeof(value));
+        }
+
+        doCommandV2_0(value,1,msgType);
+    });
 }
 
 bmuDebug::~bmuDebug() {  
@@ -477,6 +533,7 @@ bmuDebug::~bmuDebug() {
     delete bmuModel;
     delete inputBalance;
     delete inputBalance_WM;
+    delete inputBalance_WP;
     delete m_timer;
 
 
@@ -584,6 +641,7 @@ void bmuDebug::deal_msg(const QString& msg) {
             if ((pf == 0xD0 || pf == 0xFE) && (uid != 0)) {
                 if (dlg) dlg->setList(uid, addr);
             }
+
         });
         dlg->exec();
         disconnect(dlg);
@@ -619,6 +677,11 @@ void bmuDebug::uiChange() {
         ui->info->setText(tr("↓右键修改模式"));
         ui->ld_BalanceBusState->hide();
         ui->tw_BalOverView->hide();
+        ui->tw_WPBalOverView->hide();
+        ui->Tpole_1->setPrefix(tr("正极柱温度"));
+        ui->Tpole_2->setPrefix(tr("负极柱温度"));
+        ui->Tpole_3->hide();
+        ui->Tpole_4->hide();
 
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
@@ -627,7 +690,8 @@ void bmuDebug::uiChange() {
         QList<QWidget*> hideList;
         hideList << ui->setBalanceMode<< ui->dSetBanlanceU << ui->dSetBanlanceUdiff
                  << ui->dSetBanlanceT << ui->setBalance << ui->setAddr<<ui->PCBBalT1<<ui->PCBBalT2
-                 << ui->pb_StartPBalance_merge << ui->pb_StartPBalance_water << ui->pb_Extremum;
+                 << ui->pb_StartPBalance_merge << ui->pb_StartPBalance_water << ui->pb_Extremum
+                 << ui->pb_StartPBalance_waterPlus;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -654,7 +718,11 @@ void bmuDebug::uiChange() {
         ui->tw_BalOverView->show();
         ui->tw_BalOverView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         ui->tw_BalOverView->setAlternatingRowColors(true);
-
+        ui->tw_WPBalOverView->hide();
+        ui->Tpole_1->setPrefix(tr("正极柱温度"));
+        ui->Tpole_2->setPrefix(tr("负极柱温度"));
+        ui->Tpole_3->hide();
+        ui->Tpole_4->hide();
 
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
@@ -663,7 +731,7 @@ void bmuDebug::uiChange() {
         QList<QWidget*> hideList;
         hideList << ui->setNTcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
                  << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance<<ui->fanControl
-                 << ui->pb_bomaCtrl<<ui->pb_StartPBalance_merge;
+                 << ui->pb_bomaCtrl<<ui->pb_StartPBalance_merge << ui->pb_StartPBalance_waterPlus;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -680,6 +748,11 @@ void bmuDebug::uiChange() {
         //ui->info->setText("");
         ui->ld_BalanceBusState->show();
         ui->tw_BalOverView->hide();
+        ui->tw_WPBalOverView->hide();
+        ui->Tpole_1->setPrefix(tr("正极柱温度"));
+        ui->Tpole_2->setPrefix(tr("负极柱温度"));
+        ui->Tpole_3->hide();
+        ui->Tpole_4->hide();
 
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
@@ -688,7 +761,7 @@ void bmuDebug::uiChange() {
         QList<QWidget*> hideList;
         hideList << ui->setNTcell << ui->setNUcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
                  << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance
-                 << ui->pb_StartPBalance_water;
+                 << ui->pb_StartPBalance_water << ui->pb_StartPBalance_waterPlus;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -697,7 +770,39 @@ void bmuDebug::uiChange() {
             }
         }
     }else if (BMUPRO(PRO_WATER_PLUS)) {
-         //并充液冷特殊的地方
+        ui->tabWidget->setTabVisible(3,TRUE);
+
+        ui->tw_WPBalOverView->show();
+        ui->tw_BalOverView->hide();
+
+        ui->info->setText(tr("↓右键修改模式"));
+
+        ui->tw_WPBalOverView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+        ui->tw_WPBalOverView->setAlternatingRowColors(true);
+
+        ui->Tpole_1->setPrefix(tr("A极柱温度"));
+        ui->Tpole_2->setPrefix(tr("B极柱温度"));
+        ui->Tpole_3->show();
+        ui->Tpole_4->show();
+        ui->ld_BalanceBusState->hide();
+
+        QList<QWidget*> allList;
+        allList.append(ui->gCommand->findChildren<QWidget*>());
+        allList.append(ui->gInfo->findChildren<QWidget*>());
+
+        QList<QWidget*> hideList;
+        hideList << ui->setNTcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
+                 << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance<<ui->fanControl
+                 << ui->pb_bomaCtrl << ui->pb_StartPBalance_merge << ui->BalIa << ui->PCBBalT1 << ui->PCBBalT2
+                 << ui->pb_StartPBalance_water;
+        foreach (QWidget* w, allList) {
+            if (hideList.contains(w))
+                w->hide();
+            else {
+                w->show();
+            }
+        }
     }
 }
 
@@ -782,9 +887,9 @@ void bmuDebug::doCommandV2_0(uint8_t value[8],int ptp, uint8_t pf)
     uint8_t bmu_id = ui->canDstAddr->currentData().toUInt();
     can_message_t msg;
     if (ptp) {
-        msg.id = 0x18D0F100 | bmu_id | ((uint32_t)pf << 16);
+        msg.id = 0x1800F100 | bmu_id | ((uint32_t)pf << 16);
     } else {
-        msg.id = 0x18D0F1FF | ((uint32_t)pf << 16);
+        msg.id = 0x1800F1FF | ((uint32_t)pf << 16);
     }
     msg.dlc = 8;
     msg.RTR = 0;
@@ -843,6 +948,14 @@ enum BALANCE_MODE {
     BALANCE_MANUAL = 0x88,
     BALANCE_AUTO = 0xAA,
 };
+
+enum BALANCE_MODE_WP {
+    BALANCE_ALL_STOP        = 0x0,
+    BALANCE_MODULE_ONLY     = 0x55,
+    BALANCE_MULTIPLE        = 0xFF,
+    BALANCE_CHANNELS_ONLY   = 0xAA,
+};
+
 QString GetBalanceValue(uint8_t mode, int8_t i) {
     double Ib = i;
     Ib *= 0.1;
@@ -869,6 +982,27 @@ QString GetBalanceValue(uint8_t mode, int8_t i) {
     }
     return QString("ERR:0x%1,%2").arg(QString::number(mode, 16).arg(Ib));
 }
+
+QString GetBalanceValue(uint8_t mode) {
+    switch (mode) {
+        case BALANCE_ALL_STOP:
+            return "STOP";
+
+        case BALANCE_MODULE_ONLY:
+            return "MODULE_ONLY";
+
+        case BALANCE_CHANNELS_ONLY:
+            return "CHANNELS_ONLY";
+
+        case BALANCE_MULTIPLE:
+            return "MULTIPLE";
+
+        default:
+            return QString("ERR:0x%1").arg(QString::number(mode, 16));
+    }
+
+}
+
 QString GetBalanceStatus(uint16_t status) {
     QStringList statusList;
     if ((((status >> 0) & 0x01) > 0)) statusList << "1";
@@ -1084,9 +1218,111 @@ QStringList bmuDebug::ConverBitToInfortring_WM(QString *arg, uint64_t data,int s
     return res;
 }
 
+void bmuDebug::balViewBlockListRefresh(int cellNum)
+{
+    ui->tw_WPBalOverView->setRowCount(0);
+    ui->tw_WPBalOverView->setRowCount(cellNum/4);
+
+    balViewBlockList->clear();
+
+    for(int idx = 0; idx < cellNum; idx++)
+    {
+        BalViewBlock* pBVB = new BalViewBlock();
+        balViewBlockList->append(pBVB);
+        // qDebug()<<"new "<<balViewBlockList->count();
+        int iRow = idx%(cellNum/4);
+        int jCol = idx/(cellNum/4);
+        if(ui->tw_WPBalOverView->cellWidget(iRow,jCol) == nullptr)
+        {
+            // qDebug()<<"+++"<<idx;
+            ui->tw_WPBalOverView->setCellWidget(iRow,jCol,pBVB);
+        }
+        ((BalViewBlock*)ui->tw_WPBalOverView->cellWidget(iRow,jCol))->setId(idx + 1);
+
+    }
+}
+
+void bmuDebug::balViewBlockListCurrRefresh(WM_BMU_DATA_T* pBmuData)
+{
+    if(pBmuData == nullptr)
+    {
+        return;
+    }
+
+    double modVolt[4];
+    for(int idx = 0; idx < 4; idx++)
+    {
+        double tempSum = 0;
+        for(int i = 0; i < pBmuData->u8_NcellU/4; i++)
+        {
+            tempSum += pBmuData->d_Ucell[idx*(pBmuData->u8_NcellU/4) + i];
+        }
+        modVolt[idx] = tempSum;
+    }
+
+    //模块外总电流更新
+    for(int i = 0; i < SYS_Modules_WATER; i++)
+    {
+        double currM = pBmuData->chgModuleInfo[i].curr;
+        switch(pBmuData->chgModuleInfo[i].stat)
+        {
+            case CHG_Module_DSG:
+                ui->tw_WPBalOverView->horizontalHeaderItem(i)->setText(tr("%1 %2 [%3]\n%4")
+                                                                           .arg(QString(i+'A'))
+                                                                           .arg(QString::number(currM,'f',1)+"A")
+                                                                           .arg("放电")
+                                                                           .arg(QString::number(modVolt[i],'f',3)+"V"));
+                break;
+
+            case CHG_Module_CHG:
+                ui->tw_WPBalOverView->horizontalHeaderItem(i)->setText(tr("%1 %2 [%3]\n%4")
+                                                                           .arg(QString(i+'A'))
+                                                                           .arg(QString::number(currM,'f',1)+"A")
+                                                                           .arg("充电")
+                                                                           .arg(QString::number(modVolt[i],'f',3)+"V"));
+                break;
+
+            case CHG_Module_ERR:
+                ui->tw_WPBalOverView->horizontalHeaderItem(i)->setText(tr("%1 %2 [%3]\n%4")
+                                                                           .arg(QString(i+'A'))
+                                                                           .arg(QString::number(currM,'f',1)+"A")
+                                                                           .arg("告警")
+                                                                           .arg(QString::number(modVolt[i],'f',3)+"V"));
+                break;
+
+            case CHG_Module_IDLE:
+            default:
+                ui->tw_WPBalOverView->horizontalHeaderItem(i)->setText(tr("%1\n%2").arg(QString(i+'A')).arg(QString::number(modVolt[i],'f',3)+"V"));
+                break;
+        }
+
+    }
+
+    //模块内电压电流总览
+    if(pBmuData->u8_NcellU == balViewBlockList->count())
+    {
+        for(int idx = 0; idx < pBmuData->u8_NcellU; idx++)
+        {
+            balViewBlockList->at(idx)->setVolt(pBmuData->d_Ucell[idx]);
+            if(pBmuData->u64_ChlLockStatus >> idx & 0x01)
+            {
+                balViewBlockList->at(idx)->setStat(BalViewBlock::BAL_ERR);
+            }
+            else if(pBmuData->u64_BalanceStatus >> idx & 0x01)
+            {
+                balViewBlockList->at(idx)->setStat(BalViewBlock::BAL_CHG,pBmuData->d_BalanceCur[idx]);
+            }
+            else
+            {
+                balViewBlockList->at(idx)->setStat(BalViewBlock::BAL_IDL);
+            }
+        }
+    }
+}
 
 void bmuDebug::uiUpdate() {   
     ui->statusCount->setText(QString("TX: %1,RX: %2").arg(m_tx_count).arg(m_rx_count));
+
 
     if (BMUPRO(PRO_ACTIVE_AND_PASSIVE)) {
 
@@ -1160,7 +1396,7 @@ void bmuDebug::uiUpdate() {
         balAlCache = balerr_status;
         if((pBmuData->Status>>8) & 0x00FF)
         {
-            qInfo()<<tr("均衡告警:") + "0x"+QString("%1").arg(((pBmuData->Status>>8) & 0x00FF),2,16,QChar('0'));
+            // qInfo()<<tr("均衡告警:") + "0x"+QString("%1").arg(((pBmuData->Status>>8) & 0x00FF),2,16,QChar('0'));
         }
         if(balerr_status)
         {
@@ -1303,7 +1539,7 @@ void bmuDebug::uiUpdate() {
         balAlCache = balerr_status_wm;
         if((pBmuData->A_BlcInfo_1.u16_Alarm))
         {
-            qInfo()<< tr("均衡告警:")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,2,16,QChar('0'));
+            // qInfo()<< tr("均衡告警:")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,2,16,QChar('0'));
         }
         if(balerr_status_wm)
         {
@@ -1321,7 +1557,7 @@ void bmuDebug::uiUpdate() {
         errStateCache = err_status_wm;
         if(pBmuData->u16_BMUAlarm)
         {
-            qInfo()<< tr("BMU告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BMUAlarm,4,16,QChar('0'));
+            // qInfo()<< tr("BMU告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BMUAlarm,4,16,QChar('0'));
         }
         if(err_status_wm)
         {
@@ -1434,7 +1670,7 @@ void bmuDebug::uiUpdate() {
         balAlCache = balerr_status_wm;
         if((pBmuData->A_BlcInfo_1.u16_Alarm))
         {
-            qInfo()<< tr("均衡告警:")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,2,16,QChar('0'));
+            // qInfo()<< tr("均衡告警:")<<"0x"+QString("%1").arg(pBmuData->A_BlcInfo_1.u16_Alarm,2,16,QChar('0'));
         }
         if(balerr_status_wm)
         {
@@ -1452,7 +1688,7 @@ void bmuDebug::uiUpdate() {
         errStateCache = err_status_wm;
         if(pBmuData->u16_BMUAlarm)
         {
-            qInfo()<< tr("BMU告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BMUAlarm,4,16,QChar('0'));
+            // qInfo()<< tr("BMU告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BMUAlarm,4,16,QChar('0'));
         }
         if(err_status_wm)
         {
@@ -1552,7 +1788,147 @@ void bmuDebug::uiUpdate() {
         ui->statusBar->setText(statusBarText);
 
     }else if (BMUPRO(PRO_WATER_PLUS)) {
-        //并充液冷特殊的地方
+        double Usum    = 0;
+
+        int    UMaxId  = 0;
+        double UMax    = 0;
+        int    UMinId  = 0;
+        double UMin    = 0;
+
+        WM_BMU_DATA_T* pBmuData = &m_bmu_data_WM;
+
+        bmuModel->setBmuData(m_bmu_data_WM);
+
+        ui->drawVolwidget->addData(m_bmu_data_WM.d_Ucell,m_bmu_data_WM.u8_NcellU);
+
+        for (int i = 0; i < pBmuData->u8_NcellU; i++) {
+            Usum += pBmuData->d_Ucell[i];
+        }
+
+
+        UMax = pBmuData->d_Ucell[0];
+        UMin = pBmuData->d_Ucell[0];
+        for (int i = 0; i < pBmuData->u8_NcellU; i++) {
+            if (pBmuData->d_Ucell[i] > UMax) {
+                UMaxId = i;
+                UMax = pBmuData->d_Ucell[i];
+            }
+            if (pBmuData->d_Ucell[i] < UMin) {
+                UMinId = i;
+                UMin = pBmuData->d_Ucell[i];
+            }
+            if (pBmuData->d_UcellMaxHis < UMax || pBmuData->d_UcellMaxHis < 0.5f) {
+                pBmuData->d_UcellMaxHis = UMax;
+                pBmuData->u8_UcellMaxHisId = UMaxId;
+            }
+            if (pBmuData->d_UcellMinHis > UMin || pBmuData->d_UcellMinHis < 0.5f) {
+                pBmuData->d_UcellMinHis = UMin;
+                pBmuData->u8_UcellMinHisId = UMinId;
+            }
+        }
+        ui->UcellMaxHis->setText(tr("历史最高电压(%1): %2V").arg(pBmuData->u8_UcellMaxHisId + 1).arg(pBmuData->d_UcellMaxHis));
+        ui->UcellMinHis->setText(tr("历史最低电压(%1): %2V").arg(pBmuData->u8_UcellMinHisId + 1).arg(pBmuData->d_UcellMinHis));
+        ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(UMaxId + 1).arg(UMax));
+        ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(UMinId + 1).arg(UMin));
+
+        ui->Udc->setValue(pBmuData->d_TotalVol);
+        ui->UdcSUM->setValue(Usum);
+
+        ui->Tpole_1->setValue(pBmuData->d_Tpole[0]);
+        ui->Tpole_2->setValue(pBmuData->d_Tpole[1]);
+        ui->Tpole_3->setValue(pBmuData->d_Tpole[2]);
+        ui->Tpole_4->setValue(pBmuData->d_Tpole[3]);
+        ui->Trise->setText(tr("最高极柱温度: %1℃").arg(pBmuData->d_TpoleMax));
+        ui->SleepStatus->setText(QString("%1,%2").arg(GET_BIT(pBmuData->u16_Status, 0) ? tr("寻址中") : tr("寻址完成"), GET_BIT(pBmuData->u16_Status, 1) ? tr("地址锁定") : tr("地址未锁")));
+        ui->FanStatus->setText(
+            tr("地址:%1,干接点:%2").arg((pBmuData->u16_Status & 0b1000) > 0 ? tr("H") : tr("L"), (pBmuData->u16_Status & 0b100) > 0 ? tr("开路") : tr("闭合")));
+
+        ui->ld_BalanceBusState->setText(tr("均衡总线状态: %1").arg(GET_BIT(pBmuData->u16_Status, 4) ? tr("关闭") : tr("打开")));
+
+        ui->BalSet->setText(GetBalanceValue(pBmuData->A_BlcInfo_1.u8_Mode));
+        ui->BalNchg->setText(tr("充电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_ChgChlN));
+        ui->BalNdischg->setText(tr("放电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_DisChlN));
+        ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
+        ui->BalErr->setText(tr("均衡断线: 0x%1").arg(pBmuData->u64_OpenLineCH,0,16).toUpper());
+
+        if(pBmuData->u64_OpenLineCH)
+        {
+            ui->BalErr->setStyleSheet("color:red");
+        }
+        else
+        {
+            ui->BalErr->setStyleSheet("color:black");
+        }
+
+        //液冷plus的均衡总览窗口
+        if(balViewBlockList->count() != pBmuData->u8_NcellU)
+        {
+            balViewBlockListRefresh(pBmuData->u8_NcellU);
+        }
+        balViewBlockListCurrRefresh(pBmuData);
+
+        ui->BalStatus->setText("BMU状态:0x"+QString("%1").arg(pBmuData->u16_Status,4,16,QChar('0')).toUpper());
+        if(stateCache!=pBmuData->u16_Status) emit this->balStatusTipsChanged();
+        stateCache = pBmuData->u16_Status;
+
+        balerr_status_wm |= pBmuData->u16_BalAlarm;
+        ui->BalAlertInfor->setText("均衡告警:0x"+QString("%1").arg(balerr_status_wm,4,16,QChar('0')).toUpper());
+        if(balerr_status_wm!=balAlCache) emit this->balAlertInforTipsChanged();
+        balAlCache = balerr_status_wm;
+        if(pBmuData->u16_BalAlarm)
+        {
+            // qInfo()<< tr("均衡告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BalAlarm,4,16,QChar('0'));
+        }
+        if(balerr_status_wm)
+        {
+            ui->BalAlertInfor->setStyleSheet("color:red");
+        }
+        else
+        {
+            ui->BalAlertInfor->setStyleSheet("color:black");
+        }
+
+        err_status_wm |= pBmuData->u16_BMUAlarm;
+
+        ui->errStatus->setText("BMU告警:0x"+QString("%1").arg(err_status_wm,4,16,QChar('0')).toUpper());
+        if(err_status_wm!=errStateCache) emit this->errStatusTipsChanged();
+        errStateCache = err_status_wm;
+        if(pBmuData->u16_BMUAlarm)
+        {
+            // qInfo()<< tr("BMU告警:")<<"0x"+QString("%1").arg(pBmuData->u16_BMUAlarm,4,16,QChar('0'));
+        }
+        if(err_status_wm)
+        {
+            ui->errStatus->setStyleSheet("QLabel { color : red; }");
+        }
+        else
+        {
+            ui->errStatus->setStyleSheet("QLabel { color : black; }");
+        }
+
+        //状态栏
+        if(statusBarMulChl == ch_BMUVersion)
+        {
+            ParseBMUVer_WM(pBmuData);
+        }
+        else if(statusBarMulChl == ch_BootVersion)
+        {
+            ParseBootVer_WM(pBmuData);
+        }
+        else if(statusBarMulChl == ch_BarCode)
+        {
+            ParseBarCode_WM(pBmuData);
+        }
+        else
+        {
+            statusBarText = "";
+        }
+        ui->statusBar->setText(statusBarText);
+
+        if(inputBalance_WP != nullptr)
+        {
+            inputBalance_WP->updateVoltData(pBmuData->d_Ucell);
+        }
 
     }
 
@@ -1743,20 +2119,43 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
 
     uint16_t value_type = CanPacket.id.PF;
 
+
+
     switch (value_type)
     {
         case 0x00:  // 总电压,极柱温度
-            pBmuData->d_TotalVol = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;        // 总电压，单位V
-            pBmuData->d_Tpole[0] = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0;   // 极柱温度1，单位℃
-            pBmuData->d_Tpole[1] = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;   // 极柱温度2，单位℃
-            pBmuData->d_TpoleMax = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;   // 最高极柱温度，单位℃
+            if(BMUPRO(PRO_WATER_PLUS))
+            {
+                pBmuData->d_TotalVol = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;        // 总电压，单位V
+                pBmuData->u16_BalAlarm = pu8ToU16(&CanPacket.u8Data[2]);              // 均衡告警信息
+                pBmuData->u16_BMUAlarm = pu8ToU16(&CanPacket.u8Data[4]);              // BMU告警信息
+                pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[6]);                // BMU状态信息
+            }
+            else
+            {
+                pBmuData->d_TotalVol = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;        // 总电压，单位V
+                pBmuData->d_Tpole[0] = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0;   // 极柱温度1，单位℃
+                pBmuData->d_Tpole[1] = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;   // 极柱温度2，单位℃
+                pBmuData->d_TpoleMax = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;   // 最高极柱温度，单位℃
+            }
+
             break;
         case 0x01: // 状态信息
-            pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[0]);              // 状态信息
-            pBmuData->u16_BMUAlarm = pu8ToU16(&CanPacket.u8Data[2]);            // 告警信息
-            pBmuData->d_PCBT1 = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;    // PCB均衡温度1，单位℃
-            pBmuData->d_PCBT2 = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;    // PCB均衡温度2，单位℃
-            pBmuData->A_BlcInfo_1.u16_Alarm = (pBmuData->u16_Status&0xFF00)>>8; //均衡告警信息
+            if(BMUPRO(PRO_WATER_PLUS))
+            {
+                pBmuData->d_Tpole[0] = (pu8ToU16(&CanPacket.u8Data[0])-500) / 10.0;   // 极柱温度1，单位℃
+                pBmuData->d_Tpole[1] = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0;   // 极柱温度2，单位℃
+                pBmuData->d_Tpole[2] = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;   // 极柱温度3，单位℃
+                pBmuData->d_Tpole[3] = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;   // 极柱温度4，单位℃
+            }
+            else
+            {
+                pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[0]);              // 状态信息
+                pBmuData->u16_BMUAlarm = pu8ToU16(&CanPacket.u8Data[2]);            // 告警信息
+                pBmuData->d_PCBT1 = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;    // PCB均衡温度1，单位℃
+                pBmuData->d_PCBT2 = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;    // PCB均衡温度2，单位℃
+                pBmuData->A_BlcInfo_1.u16_Alarm = (pBmuData->u16_Status&0xFF00)>>8; //均衡告警信息
+            }
             break;
         case 0x02:  // 单体概要信息
             pBmuData->u8_UMaxId = CanPacket.u8Data[0];                   //最高单体编号
@@ -1781,11 +2180,27 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             pBmuData->P_BlcInfo.u16_Alarm    = pu8ToU16(&CanPacket.u8Data[6]);              //均衡告警信息
             break;
         case 0x08:  // 主动均衡概要信息1
-            pBmuData->A_BlcInfo_1.u8_Mode     = CanPacket.u8Data[0];                         //均衡模式
-            pBmuData->A_BlcInfo_1.d_TotalCur  = (CanPacket.u8Data[1]-100) / 10.0;            //均衡电流A
-            pBmuData->A_BlcInfo_1.d_Vol       = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;     //均衡电压V
-            pBmuData->A_BlcInfo_1.u8_DisChlN  = CanPacket.u8Data[4];                         //放电通道数
-            pBmuData->A_BlcInfo_1.u8_ChgChlN  = CanPacket.u8Data[5];                         //充电通道数
+            if(BMUPRO(PRO_WATER_PLUS))
+            {
+                pBmuData->A_BlcInfo_1.u8_Mode     = CanPacket.u8Data[0];                         //均衡模式
+                pBmuData->A_BlcInfo_1.d_Vol       = pu8ToU16(&CanPacket.u8Data[1]) / 1000.0;     //均衡电压V
+                pBmuData->chgModuleInfo[0].stat   = (CanPacket.u8Data[3] >> 0) & 0x3;            //A模块外均衡状态
+                pBmuData->chgModuleInfo[1].stat   = (CanPacket.u8Data[3] >> 2) & 0x3;            //B模块外均衡状态
+                pBmuData->chgModuleInfo[2].stat   = (CanPacket.u8Data[3] >> 4) & 0x3;            //C模块外均衡状态
+                pBmuData->chgModuleInfo[3].stat   = (CanPacket.u8Data[3] >> 6) & 0x3;            //D模块外均衡状态
+                pBmuData->chgModuleInfo[0].curr   = (CanPacket.u8Data[4]-100) / 10.0;            //A模块外均衡电流
+                pBmuData->chgModuleInfo[1].curr   = (CanPacket.u8Data[5]-100) / 10.0;            //B模块外均衡电流
+                pBmuData->chgModuleInfo[2].curr   = (CanPacket.u8Data[6]-100) / 10.0;            //C模块外均衡电流
+                pBmuData->chgModuleInfo[3].curr   = (CanPacket.u8Data[7]-100) / 10.0;            //D模块外均衡电流
+            }
+            else
+            {
+                pBmuData->A_BlcInfo_1.u8_Mode     = CanPacket.u8Data[0];                         //均衡模式
+                pBmuData->A_BlcInfo_1.d_TotalCur  = (CanPacket.u8Data[1]-100) / 10.0;            //均衡电流A
+                pBmuData->A_BlcInfo_1.d_Vol       = pu8ToU16(&CanPacket.u8Data[2]) / 1000.0;     //均衡电压V
+                pBmuData->A_BlcInfo_1.u8_DisChlN  = CanPacket.u8Data[4];                         //放电通道数
+                pBmuData->A_BlcInfo_1.u8_ChgChlN  = CanPacket.u8Data[5];                         //充电通道数
+            }
             break;
         case 0x09:  // 主动均衡概要信息2
            pBmuData->u64_ChlLockStatus = pu8ToU64(&CanPacket.u8Data[0]);                     //通道56-1故障/闭锁状态
@@ -1807,8 +2222,7 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                 pBmuData->d_BalanceCurWater[2] = (CanPacket.u8Data[2]-100) / 10.0;  //模块C均衡电流
                 pBmuData->d_BalanceCurWater[3] = (CanPacket.u8Data[3]-100) / 10.0;  //模块D均衡电流
                 pBmuData->bl_isWaterVersion = true;
-            }
-
+            }else
             break;
         case 0x0B:  // 主动均衡概要信息4
             if(BMUPRO(PRO_MERGE)){
@@ -1823,9 +2237,10 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                 pBmuData->bl_isWaterVersion = false;
             }else if(BMUPRO(PRO_WATER)){
                 pBmuData->bl_isWaterVersion = true;
-            }
+            }else
 
             break;
+
         case 0x10: // 单体电压信息
         case 0x11:
         case 0x12:
@@ -1873,6 +2288,16 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             } break;
         case 0x40:  // 单体均衡状态
             pBmuData->u64_BalanceStatus = pu8ToU64(CanPacket.u8Data);
+            if(BMUPRO(PRO_WATER_PLUS))
+            {
+                pBmuData->A_BlcInfo_1.u8_DisChlN = 0;
+                int chgSum = 0;
+                for(int idx = 0; idx < 64; idx++)
+                {
+                    chgSum += (pBmuData->u64_BalanceStatus>>idx)&0x01;
+                }
+                pBmuData->A_BlcInfo_1.u8_ChgChlN = chgSum;
+            }
             break;
         case 0x41: {  // 电压采样线束状态
             uint64_t status = pu8ToU64(CanPacket.u8Data);
@@ -1932,6 +2357,25 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                     pBmuData->u16_DisCcell[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2*i]);
                 };
             } break;
+        case 0x80:
+        case 0x81:
+        case 0x82:
+        case 0x83:
+        case 0x84:
+        case 0x85:
+        case 0x86:
+        case 0x87:
+            if(BMUPRO(PRO_WATER_PLUS))
+            {
+                uint8_t group = value_type - 0x80;
+                for(int i = 0; i < 8 && group*8 + i < pBmuData->u8_NcellU; i++)
+                {
+                    pBmuData->d_BalanceCur[group*8 + i] = (CanPacket.u8Data[i]-100) / 10.0;                     //通道16均衡电流
+                }
+                pBmuData->bl_isWaterVersion = false;
+            }
+            break;
+
         #if ENABLE_DEBUG_CMD
         case 0xA0: {  //
             //调试信息 均衡阶段信息
@@ -1952,6 +2396,10 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             break;
     }
 
+    if((value_type & 0xF8) == 0xE0)//E0 E1 E2 E3 E4 E5 E6 E7
+    {
+        debugRWWidget->dealReceiveMsg(value_type,msg.data);
+    }
     return false;
 }
 
@@ -2774,7 +3222,13 @@ void bmuDebug::pushButton_clicked() {
                     }
                 }
                 else if(BMUPRO(PRO_WATER_PLUS)){
-                    //并充液冷特殊的地方
+                    if(cmd == 48 || cmd == 52){
+                        uint8_t value[8] = {0xC9, 0x01, (uint8_t)cmd, 0, 0, 0, 0, 0};
+                        doCommandV2_0(value, PTPFlag,0xD0);
+                    }
+                    else{
+                        myHelper::ShowMessageBoxError(tr("只支持48串与52串"),tr("参数配置错误"));
+                    }
                 }
             }
         }
@@ -2914,6 +3368,28 @@ void bmuDebug::pushButton_clicked() {
         inputBalance_WM->setNcellU(m_bmu_data_WM.u8_NcellU);
         inputBalance_WM->open();
         inputBalance_WM->activateWindow();
+    }
+    else if(btn->objectName() == "pb_StartPBalance_waterPlus")
+    {
+        inputBalance_WP->setWindowTitle(tr("液冷PLUS板卡均衡"));
+        if(inputBalance_WP->setNcellU(m_bmu_data_WM.u8_NcellU))
+        {
+            inputBalance_WP->open();
+            inputBalance_WP->activateWindow();
+        }
+        else
+        {
+            inputBalance_WP->close();
+            myHelper::ShowMessageBoxError(tr("液冷并充的均衡逻辑较为特殊\n在接收到来自BMU的正确信息前无法开启均衡选择卡"));
+        }
+
+    }
+    else if(btn->objectName() == "pb_debugRW")
+    {
+        debugRWWidget->setWindowTitle(tr("读写数据"));
+        debugRWWidget->setWindowFlags(debugRWWidget->windowFlags() |Qt::Dialog);
+        debugRWWidget->activateWindow();
+        debugRWWidget->show();
     }
     #if ENABLE_DEBUG_CMD
     else if(btn->objectName() == "pb_ModuleA_CH_EN")
@@ -3298,7 +3774,7 @@ void bmuDebug::tab_Export(void)
         data_buf << "\n";
     }
 
-    data_buf << endl;
+    data_buf << "\n";
     csvfile->close();
     delete csvfile;
     csvfile = nullptr;
@@ -3314,3 +3790,5 @@ void bmuDebug::UpdataBmuReciveState(bool state)
         memset(&m_bmu_data_WM.d_Ucell,0,sizeof(m_bmu_data_WM.d_Ucell));
     }
 }
+
+

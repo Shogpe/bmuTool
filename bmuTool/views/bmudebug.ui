@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1046</width>
-    <height>851</height>
+    <width>1043</width>
+    <height>829</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -88,6 +88,11 @@
        <item>
         <property name="text">
          <string>BMU液冷</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>BMU液冷PLUS</string>
         </property>
        </item>
       </widget>
@@ -284,6 +289,50 @@
           </property>
           <property name="maximum">
            <double>10000.000000000000000</double>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QDoubleSpinBox" name="Tpole_3">
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+          <property name="buttonSymbols">
+           <enum>QAbstractSpinBox::NoButtons</enum>
+          </property>
+          <property name="prefix">
+           <string>C极柱温度</string>
+          </property>
+          <property name="suffix">
+           <string>℃</string>
+          </property>
+          <property name="decimals">
+           <number>1</number>
+          </property>
+          <property name="minimum">
+           <double>-100.000000000000000</double>
+          </property>
+          <property name="maximum">
+           <double>1000.000000000000000</double>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QDoubleSpinBox" name="Tpole_4">
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+          <property name="buttonSymbols">
+           <enum>QAbstractSpinBox::NoButtons</enum>
+          </property>
+          <property name="prefix">
+           <string>D极柱温度</string>
+          </property>
+          <property name="suffix">
+           <string>℃</string>
+          </property>
+          <property name="decimals">
+           <number>1</number>
           </property>
          </widget>
         </item>
@@ -738,70 +787,24 @@
         <string>控制命令</string>
        </property>
        <layout class="QGridLayout" name="gridLayout">
-        <item row="16" column="0">
-         <widget class="QPushButton" name="pb_bomaCtrl">
-          <property name="text">
-           <string>拨码地址操作</string>
-          </property>
-         </widget>
-        </item>
-        <item row="3" column="0">
-         <widget class="QDoubleSpinBox" name="dSetBanlanceUdiff">
-          <property name="toolTip">
-           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;修改后请点击“设置均衡参数”&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-          </property>
-          <property name="prefix">
-           <string>开启压差</string>
-          </property>
-          <property name="suffix">
-           <string>mV</string>
-          </property>
-          <property name="decimals">
-           <number>1</number>
-          </property>
-          <property name="minimum">
-           <double>5.000000000000000</double>
-          </property>
-          <property name="maximum">
-           <double>100.000000000000000</double>
-          </property>
-          <property name="value">
-           <double>30.000000000000000</double>
-          </property>
-         </widget>
-        </item>
-        <item row="17" column="0">
-         <widget class="QPushButton" name="sleep">
-          <property name="text">
-           <string>低功耗控制</string>
-          </property>
-         </widget>
-        </item>
-        <item row="8" column="0">
-         <widget class="QPushButton" name="pb_StartPBalance_merge">
-          <property name="text">
-           <string>启动并充主动均衡</string>
-          </property>
-         </widget>
-        </item>
         <item row="12" column="0">
-         <widget class="QPushButton" name="readID">
+         <widget class="QPushButton" name="readBootVer">
           <property name="text">
-           <string>读地址</string>
+           <string>读Boot版本</string>
           </property>
          </widget>
         </item>
-        <item row="21" column="0">
-         <widget class="QPushButton" name="pb_Adjusting">
+        <item row="7" column="0">
+         <widget class="QPushButton" name="pb_StartPBalance">
           <property name="text">
-           <string>校准</string>
+           <string>启动主动均衡</string>
           </property>
          </widget>
         </item>
-        <item row="10" column="0">
-         <widget class="QPushButton" name="readVer">
+        <item row="9" column="0">
+         <widget class="QPushButton" name="pb_StartPBalance_water">
           <property name="text">
-           <string>读版本</string>
+           <string>启动液冷主动均衡</string>
           </property>
          </widget>
         </item>
@@ -830,6 +833,127 @@
           </property>
          </widget>
         </item>
+        <item row="13" column="0">
+         <widget class="QPushButton" name="readID">
+          <property name="text">
+           <string>读地址</string>
+          </property>
+         </widget>
+        </item>
+        <item row="19" column="0">
+         <widget class="QPushButton" name="setNUcell">
+          <property name="text">
+           <string>设置电压数</string>
+          </property>
+         </widget>
+        </item>
+        <item row="22" column="0">
+         <widget class="QPushButton" name="pb_Adjusting">
+          <property name="text">
+           <string>校准</string>
+          </property>
+         </widget>
+        </item>
+        <item row="5" column="0">
+         <widget class="QPushButton" name="setBalance">
+          <property name="text">
+           <string>设置均衡参数</string>
+          </property>
+         </widget>
+        </item>
+        <item row="23" column="0">
+         <widget class="QPushButton" name="pb_WRBarCode">
+          <property name="text">
+           <string>条码</string>
+          </property>
+         </widget>
+        </item>
+        <item row="15" column="0">
+         <widget class="QPushButton" name="pb_localIDSet">
+          <property name="text">
+           <string>本机地址设定</string>
+          </property>
+         </widget>
+        </item>
+        <item row="18" column="0">
+         <widget class="QPushButton" name="sleep">
+          <property name="text">
+           <string>低功耗控制</string>
+          </property>
+         </widget>
+        </item>
+        <item row="24" column="0">
+         <widget class="QPushButton" name="pb_Extremum">
+          <property name="text">
+           <string>取极值</string>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="0">
+         <widget class="QDoubleSpinBox" name="dSetBanlanceUdiff">
+          <property name="toolTip">
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;修改后请点击“设置均衡参数”&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+          <property name="prefix">
+           <string>开启压差</string>
+          </property>
+          <property name="suffix">
+           <string>mV</string>
+          </property>
+          <property name="decimals">
+           <number>1</number>
+          </property>
+          <property name="minimum">
+           <double>5.000000000000000</double>
+          </property>
+          <property name="maximum">
+           <double>100.000000000000000</double>
+          </property>
+          <property name="value">
+           <double>30.000000000000000</double>
+          </property>
+         </widget>
+        </item>
+        <item row="11" column="0">
+         <widget class="QPushButton" name="readVer">
+          <property name="text">
+           <string>读版本</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="Line" name="line">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </widget>
+        </item>
+        <item row="20" column="0">
+         <widget class="QPushButton" name="setNTcell">
+          <property name="text">
+           <string>设置温度数</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="0">
+         <widget class="QDoubleSpinBox" name="dISet">
+          <property name="prefix">
+           <string>电流</string>
+          </property>
+          <property name="suffix">
+           <string>A</string>
+          </property>
+          <property name="decimals">
+           <number>1</number>
+          </property>
+          <property name="minimum">
+           <double>-10000.000000000000000</double>
+          </property>
+          <property name="maximum">
+           <double>10000.000000000000000</double>
+          </property>
+         </widget>
+        </item>
         <item row="6" column="0">
          <widget class="QToolButton" name="setBalanceMode">
           <property name="sizePolicy">
@@ -855,38 +979,31 @@
           </property>
          </widget>
         </item>
-        <item row="23" column="0">
-         <widget class="QPushButton" name="pb_Extremum">
+        <item row="17" column="0">
+         <widget class="QPushButton" name="pb_bomaCtrl">
           <property name="text">
-           <string>取极值</string>
+           <string>拨码地址操作</string>
           </property>
          </widget>
         </item>
-        <item row="18" column="0">
-         <widget class="QPushButton" name="setNUcell">
+        <item row="21" column="0">
+         <widget class="QPushButton" name="clearBalErr">
           <property name="text">
-           <string>设置电压数</string>
+           <string>清除均衡故障</string>
           </property>
          </widget>
         </item>
-        <item row="5" column="0">
-         <widget class="QPushButton" name="setBalance">
+        <item row="10" column="0">
+         <widget class="QPushButton" name="pb_StartPBalance_waterPlus">
           <property name="text">
-           <string>设置均衡参数</string>
+           <string>启动液冷Plus均衡</string>
           </property>
          </widget>
         </item>
-        <item row="1" column="0">
-         <widget class="Line" name="line">
-          <property name="orientation">
-           <enum>Qt::Horizontal</enum>
-          </property>
-         </widget>
-        </item>
-        <item row="9" column="0">
-         <widget class="QPushButton" name="pb_StartPBalance_water">
+        <item row="8" column="0">
+         <widget class="QPushButton" name="pb_StartPBalance_merge">
           <property name="text">
-           <string>启动液冷主动均衡</string>
+           <string>启动并充主动均衡</string>
           </property>
          </widget>
         </item>
@@ -915,14 +1032,34 @@
           </property>
          </widget>
         </item>
-        <item row="22" column="0">
-         <widget class="QPushButton" name="pb_WRBarCode">
+        <item row="16" column="0">
+         <widget class="QPushButton" name="fanControl">
           <property name="text">
-           <string>条码</string>
+           <string>风扇控制</string>
+          </property>
+         </widget>
+        </item>
+        <item row="14" column="0">
+         <widget class="QPushButton" name="setAddr">
+          <property name="text">
+           <string>设置当前板卡地址</string>
           </property>
          </widget>
         </item>
         <item row="25" column="0">
+         <spacer name="verticalSpacer_7">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item row="26" column="0">
          <widget class="QToolButton" name="resetPar">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
@@ -947,84 +1084,10 @@
           </property>
          </widget>
         </item>
-        <item row="24" column="0">
-         <spacer name="verticalSpacer_7">
-          <property name="orientation">
-           <enum>Qt::Vertical</enum>
-          </property>
-          <property name="sizeHint" stdset="0">
-           <size>
-            <width>20</width>
-            <height>40</height>
-           </size>
-          </property>
-         </spacer>
-        </item>
-        <item row="19" column="0">
-         <widget class="QPushButton" name="setNTcell">
+        <item row="27" column="0">
+         <widget class="QPushButton" name="pb_debugRW">
           <property name="text">
-           <string>设置温度数</string>
-          </property>
-         </widget>
-        </item>
-        <item row="11" column="0">
-         <widget class="QPushButton" name="readBootVer">
-          <property name="text">
-           <string>读Boot版本</string>
-          </property>
-         </widget>
-        </item>
-        <item row="7" column="0">
-         <widget class="QPushButton" name="pb_StartPBalance">
-          <property name="text">
-           <string>启动主动均衡</string>
-          </property>
-         </widget>
-        </item>
-        <item row="20" column="0">
-         <widget class="QPushButton" name="clearBalErr">
-          <property name="text">
-           <string>清除均衡故障</string>
-          </property>
-         </widget>
-        </item>
-        <item row="13" column="0">
-         <widget class="QPushButton" name="setAddr">
-          <property name="text">
-           <string>设置当前板卡地址</string>
-          </property>
-         </widget>
-        </item>
-        <item row="14" column="0">
-         <widget class="QPushButton" name="pb_localIDSet">
-          <property name="text">
-           <string>本机地址设定</string>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="0">
-         <widget class="QDoubleSpinBox" name="dISet">
-          <property name="prefix">
-           <string>电流</string>
-          </property>
-          <property name="suffix">
-           <string>A</string>
-          </property>
-          <property name="decimals">
-           <number>1</number>
-          </property>
-          <property name="minimum">
-           <double>-10000.000000000000000</double>
-          </property>
-          <property name="maximum">
-           <double>10000.000000000000000</double>
-          </property>
-         </widget>
-        </item>
-        <item row="15" column="0">
-         <widget class="QPushButton" name="fanControl">
-          <property name="text">
-           <string>风扇控制</string>
+           <string>调试读写</string>
           </property>
          </widget>
         </item>
@@ -1037,7 +1100,7 @@
         <bool>true</bool>
        </property>
        <property name="currentIndex">
-        <number>3</number>
+        <number>0</number>
        </property>
        <property name="usesScrollButtons">
         <bool>false</bool>
@@ -1052,9 +1115,15 @@
         <attribute name="title">
          <string>单体讯息</string>
         </attribute>
-        <layout class="QVBoxLayout" name="verticalLayout_2">
+        <layout class="QVBoxLayout" name="verticalLayout">
          <item>
           <widget class="QSplitter" name="splitter_2">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
            <property name="orientation">
             <enum>Qt::Vertical</enum>
            </property>
@@ -1145,6 +1214,31 @@
             <column>
              <property name="text">
               <string>BalanceStatus</string>
+             </property>
+            </column>
+           </widget>
+           <widget class="QTableWidget" name="tw_WPBalOverView">
+            <property name="rowCount">
+             <number>0</number>
+            </property>
+            <column>
+             <property name="text">
+              <string>A</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>B</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>C</string>
+             </property>
+            </column>
+            <column>
+             <property name="text">
+              <string>D</string>
              </property>
             </column>
            </widget>
