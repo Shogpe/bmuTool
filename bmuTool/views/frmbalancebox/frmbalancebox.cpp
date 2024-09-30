@@ -396,3 +396,18 @@ void frmBalanceBox::on_cb_loop_AllSelect_stateChanged(int arg1)
     }
 }
 
+
+void frmBalanceBox::on_chk_keepTop_stateChanged(int arg1)
+{
+    if(ui->chk_keepTop->isChecked())
+    {
+        this->setWindowFlags(this->windowFlags() | Qt::WindowStaysOnTopHint);
+        this->open();
+    }
+    else
+    {
+        this->setWindowFlags(this->windowFlags() &(~Qt::WindowStaysOnTopHint));
+        this->open();
+    }
+}
+

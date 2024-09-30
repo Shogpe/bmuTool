@@ -1,5 +1,6 @@
 #include "balviewblock.h"
 #include "qdebug.h"
+#include "qevent.h"
 #include "ui_balviewblock.h"
 
 BalViewBlock::BalViewBlock(QWidget *parent) : QWidget(parent), ui(new Ui::BalViewBlock)
@@ -71,6 +72,10 @@ void BalViewBlock::clear()
 
 void BalViewBlock::resizeEvent(QResizeEvent *event)
 {
+    if(event->size() == event->oldSize())
+    {
+        return;
+    }
     int tempFontSizeVolt = ui->lb_volt->width()/5 + 1;
     int tempFontSizeStat = ui->lb_stat->width()/7;
     if(tempFontSizeVolt > 11) tempFontSizeVolt = 11;

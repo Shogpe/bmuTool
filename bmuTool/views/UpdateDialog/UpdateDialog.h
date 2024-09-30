@@ -22,7 +22,7 @@ class UpdateDialog : public QDialog {
    public:
     explicit UpdateDialog(QWidget* parent = nullptr);
     ~UpdateDialog();
-    void ShowWriteStatus(const QString& styleSheet);
+    void ShowWriteStatusError(bool err);
 
    private slots:
     void on_transmitBrowse_clicked();
@@ -61,6 +61,7 @@ signals:
     QTimer* speedCalTimer;
     uint32_t dataSendSum = 0;
 
+    bool comErrorFlag = false;
     //
     int m_bmu_type;
     int m_bmu_id;

@@ -222,7 +222,9 @@ private slots:
 //    void on_pushButton_clicked();
 //    void on_pushButton_2_clicked();
 
-private:
+    void on_cb_ListenOnly_stateChanged(int arg1);
+
+   private:
     Ui::MainForm *ui;
     frmSaveLog savelog;
 

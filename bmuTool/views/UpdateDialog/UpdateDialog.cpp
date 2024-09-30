@@ -12,6 +12,9 @@
 #define UP_ACTIVE_BOOT 2 // 升级主动均衡板卡BOOT
 #define UP_WATER_BOOT  3 // 升级液冷并从板卡BOOT
 
+#define red_Style   "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:red"
+#define green_Style "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:green"
+
 static uint32_t gen_id(uint32_t proto_no = 0x60, uint8_t saddr = 0xF0, uint8_t daddr = 0, uint8_t err_type = 0x0, bool cnt = 0x0, bool ptp = 0x1) {
     daddr = ptp == 0 ? 0xFF : daddr;
     return (((proto_no & 0xFF) << 21) | ((err_type & 0x07) << 18) | ((ptp & 0x01) << 17) | ((cnt & 0x01) << 16) | ((saddr & 0xFF) << 8) | (daddr & 0xFF));
@@ -21,10 +24,10 @@ UpdateDialog::UpdateDialog(QWidget *parent) : QDialog(parent), ui(new Ui::Update
     state = 0;
     ui->setupUi(this);
 
-    ui->cb_UpTypte->addItem(tr("主动均衡APP"),0);
-    ui->cb_UpTypte->addItem(tr("并充液冷APP"),1);
-    ui->cb_UpTypte->addItem(tr("主动均衡Boot"),2);
-    ui->cb_UpTypte->addItem(tr("并充液冷Boot"),3);
+    ui->cb_UpTypte->addItem(tr("主动均衡 APP"),0);
+    ui->cb_UpTypte->addItem(tr("液冷PLUS、并充、液冷 APP"),1);
+    ui->cb_UpTypte->addItem(tr("主动均衡 Boot"),2);
+    ui->cb_UpTypte->addItem(tr("液冷PLUS、并充、液冷 Boot"),3);
     ui->cb_UpTypte->setCurrentIndex(0);
     m_bmu_type = ui->cb_UpTypte->currentData().toInt();
 
@@ -56,9 +59,21 @@ UpdateDialog::~UpdateDialog() {
     delete timer;
 }
 
-void UpdateDialog::ShowWriteStatus(const QString& styleSheet)
+void UpdateDialog::ShowWriteStatusError(bool err)
 {
-    ui->com->setStyleSheet(styleSheet);
+    if(err)
+    {
+        ui->com->setStyleSheet(red_Style);
+        comErrorFlag = true;
+    }
+    else
+    {
+        if(comErrorFlag)
+        {
+            ui->com->setStyleSheet(red_Style);
+            comErrorFlag = false;
+        }
+    }
 }
 //
 
@@ -111,15 +126,23 @@ void UpdateDialog::on_transmitButton_clicked() {
 
         bool ok;
         m_bmu_id = ui->le_DstAddr->text().toInt(&ok);
-        if(ok){
-            if(0<=m_bmu_id && m_bmu_id<=31){
-                timer->start(loop_time);
+        if(!ui->isBoadcast->isChecked())
+        {
+            if(ok){
+                if(0<=m_bmu_id && m_bmu_id<=31){
+                    timer->start(loop_time);
+                }else{
+                    myHelper::ShowMessageBoxError(tr("目标地址设置错误"),tr("目标地址范围为(0-31)"));
+                }
             }else{
-                myHelper::ShowMessageBoxError(tr("目标地址设置错误"),tr("目标地址范围为(0-31)"));
+                myHelper::ShowMessageBoxError(tr("目标地址设置错误"),tr("目标地址范围为解析失败"));
             }
-        }else{
-            myHelper::ShowMessageBoxError(tr("目标地址设置错误"),tr("目标地址范围为解析失败"));
         }
+        else
+        {
+            timer->start(loop_time);
+        }
+
     } else {
         transmitButtonStatus = false;
         ui->transmitProgress->setValue(0);
@@ -153,7 +176,7 @@ void UpdateDialog::timerUpdate() {
     //    qDebug() << "timer..." << state;
     timer->stop();
     if (!transmitButtonStatus) state = M_EXIT;  //取消后退出升级
-
+    // qDebug() << QTime::currentTime();
     QByteArray data;
     switch (state) {
         case M_BOOTLOADR:  //进入BOOT

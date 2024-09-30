@@ -124,10 +124,6 @@ void CHchker::setIncrease(int n)
             }
 
             bool flagSet = ((tmpBit >> (gp*groupNum + srcIdx))&0x1) == 0x01;
-            if(flagSet)
-            {
-                qDebug() << "idx" << idx << "srcIdx" << srcIdx;
-            }
 
             chk->setChecked(flagSet);
         }
@@ -166,14 +162,6 @@ void CHchker::on_btn_AllSel_clicked()
         ui->chk_AllSelD->setCheckState(Qt::Checked);
     }
     bAllSel = !bAllSel;
-    if(bAllSel)
-    {
-        qDebug()<<"选择所有通道";
-    }
-    else
-    {
-        qDebug()<<"取消所有通道";
-    }
 }
 
 
@@ -193,14 +181,6 @@ void CHchker::on_btn_OddEvenSel_clicked()
     chkListStatChangeOE(chkList[1]);
     chkListStatChangeOE(chkList[2]);
     chkListStatChangeOE(chkList[3]);
-    if(bOddEvenSel)
-    {
-        qDebug()<<"选择所有奇数通道";
-    }
-    else
-    {
-        qDebug()<<"选择所有偶数通道";
-    }
 }
 
 void CHchker::chkListStatChangeAll(QList<QCheckBox*> list, bool ischked)

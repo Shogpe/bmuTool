@@ -37,7 +37,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
-include(./3rdParty.pri)
+include(../3rdParty/3rdParty.pri)
 include(../models/models.pri)
 include(../utils/utils.pri)
 #include(protocol/protocol.pri)
@@ -45,15 +45,15 @@ include(views/views.pri)
 include(drivers/drivers.pri)
 QMAKE_CFLAGS += "-rpath,\'\$$PWD\\lib\'"
 SOURCES += appinit.cpp \
-    form/notes.cpp \
-    iconhelper.cpp
+    form/notes.cpp #\
+    #iconhelper.cpp
 SOURCES += main.cpp    \
             form/frmmain.cpp \
             form/titlebar.cpp
 
 HEADERS += appinit.h \
-    form/notes.h \
-    iconhelper.h
+    form/notes.h #\
+    #iconhelper.h
 HEADERS +=  \
             form/frmmain.h \
             form/titlebar.h

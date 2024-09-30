@@ -20,7 +20,7 @@ frmBalanceBox_WP::frmBalanceBox_WP(QWidget *parent) : QDialog(parent), ui(new Ui
     ui->gp_balCfgOutside->hide();
     ui->gp_balCfgLoop->hide();
 
-    ui->btnExpend->setText(">");
+    ui->btn_expend->setText(">");
     ui->cmdOutput->hide();
 
     ui->gp_loopVolt->hide();
@@ -576,16 +576,16 @@ void frmBalanceBox_WP::on_chk_balCfgLoop_stateChanged(int arg1)
     }
 }
 
-void frmBalanceBox_WP::on_btnExpend_clicked()
+void frmBalanceBox_WP::on_btn_expend_clicked()
 {
-    if(ui->btnExpend->text() == ">")
+    if(ui->btn_expend->text() == ">")
     {
-        ui->btnExpend->setText("<");
+        ui->btn_expend->setText("<");
         ui->cmdOutput->show();
     }
     else
     {
-        ui->btnExpend->setText(">");
+        ui->btn_expend->setText(">");
         ui->cmdOutput->hide();
     }
 }

@@ -61,7 +61,7 @@ private slots:
 
  void on_chk_balCfgLoop_stateChanged(int arg1);
 
- void on_btnExpend_clicked();
+ void on_btn_expend_clicked();
 
  void on_sp_gapTime_textChanged(const QString &arg1);
 

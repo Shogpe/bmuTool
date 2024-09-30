@@ -4,9 +4,11 @@
 #include "views/UpdateDialog/UpdateDialog.h"
 
 #include <myHelper.h>
+#include <iconhelper.h>
 
 #define red_Style   "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:red"
 #define green_Style "min-width: 16px; min-height: 16px;max-width:16px; max-height: 16px;border-radius: 8px;  border:none;background:green"
+#define DEVICE_OP_TIME_MS 5
 
 static uint16_t pu8ToU16(uint8_t* u8data) {
     uint16_t v = 0;
@@ -155,6 +157,7 @@ void MainForm::SendMesGetALLAddr(int proVersion)
     msg.RTR = 0;
     msg.IDE = 1;
     memset(msg.data, 0, msg.dlc);
+    can_proto_ver = proVersion;
 
     if(BMUPRO_IS_V1()){
         msg.id = (((0x60 & 0xFF) << 21) | ((0 & 0x01) << 17) | ((0xF0 & 0xFF) << 8) | (0xFF & 0xFF));
@@ -332,8 +335,15 @@ void MainForm::deal_msg(const QString& msg) {
             myHelper::ShowMessageBoxError(tr("不支持该类型BMU远程升级！"));
             return;
         }
+        QList <int> deviceId;
         foreach (bmuDebug *var ,bmuMap) {
             var->EnableAutoSend(false);//关闭每个设备的定时发送
+            deviceId.append(var->GetBmuID());
+        }
+        while(bmuMap.count() >= 1)
+        {
+            remove_device(ui->stackedWidget->currentIndex()-1);
+            myHelper::Sleep(DEVICE_OP_TIME_MS);
         }
         //
         auto dlg = new UpdateDialog();
@@ -348,15 +358,24 @@ void MainForm::deal_msg(const QString& msg) {
                 memset(msg.data, 0, msg.dlc);
                 memcpy(msg.data, b.data(), 8);
                 if (m_can->Write(msg) == STATUS_OK) {
-                    dlg->ShowWriteStatus(green_Style);
+                    dlg->ShowWriteStatusError(false);
                 } else {
-                    dlg->ShowWriteStatus(red_Style);
+                    dlg->ShowWriteStatusError(true);
                 }
             },
             Qt::UniqueConnection);
+
+
         dlg->exec();
+
+        m_thread->setCan(m_can);
         disconnect(id);
         m_can->ClearBuf();
+
+        foreach (int id ,deviceId) {
+            add_device(id, true);
+            myHelper::Sleep(DEVICE_OP_TIME_MS);
+        }
         //        dlg->deleteLater();
     }else if(msg == "action_LogView")
     {
@@ -927,6 +946,7 @@ void MainForm::uiChange()
             ui->tb_BMUStatus->setColumnCount(6);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
+        ui->pb_autoAddr->show();
     }
 
 }
@@ -947,7 +967,7 @@ void MainForm::RefreshUITimerOut()
         // 200ms 轮询请求一个板卡的概述信息
         // 每一次发送成功一个bmu请求数据,则退出for循环,若遇到不需要自动发送的bmu,则跳过,然后发送下一个需要自动发送的bmu
         for (bmuMapIter = bmuMap.constBegin(); bmuMapIter!=bmuMap.constEnd(); ) {
-            //qDebug()<<"id:"<<bmuMapIter.key()<<"last id:"<<bmuMap.lastKey();         
+            // qDebug()<<"id:"<<bmuMapIter.key()<<"last id:"<<bmuMap.lastKey();
             if(bmuMapIter.value()->SendAskDataIsOk == loopFlag){
                 bmuMapIter.value()->SendAskDataIsOk = !loopFlag;
 
@@ -1127,12 +1147,45 @@ void MainForm::btnClick() {
         }
 
         bool ok = false;
+
         QString addr_str = myHelper::showInputBox(tr("请输入设备地址 ") + "[0,31]", ok);
+
+        addr_str.remove(" ");
         if (ok) {
-            int val = addr_str.toInt(&ok);
-            if (ok) {
-                if (val >= 0 && val <= 31) {
-                    add_device(val,FALSE);
+            QList<int> idList;
+            if(addr_str.contains("-"))
+            {
+                //ID范围
+                QRegExp reg("([0-9+])-([0-9]+)");
+                int min = -1;
+                int max = -1;
+
+                reg.indexIn(addr_str);
+
+                min = reg.cap(1).toInt();
+                max = reg.cap(2).toInt();
+
+                for(int id = 0; id <= 31; id++)
+                {
+                    if(id >= min && id <= max)
+                    {
+                        qDebug()<< "+" << id;
+                        idList.append(id);
+                    }
+                }
+            }
+            else
+            {
+                idList.append(addr_str.toInt(&ok));
+            }
+
+            //添加
+            qDebug()<<idList;
+            foreach(int id, idList)
+            {
+                if (id >= 0 && id <= 31) {
+                    add_device(id,FALSE);
+                    myHelper::Sleep(DEVICE_OP_TIME_MS);
                 }else {
                     myHelper::ShowMessageBoxError(tr("输入设备编号不合法！"));
                 }
@@ -1216,14 +1269,21 @@ void MainForm::remove_device(int page_id) {
     if(page_id <= -1)return;
 
     // pagelist是从0开时操作的，其0对应stackedWidget的1，因为stackedWidget的0是主页面
-    auto page = ui->stackedWidget->widget(page_id + 1);
+    bmuDebug* page = (bmuDebug*)ui->stackedWidget->widget(page_id + 1);
 
     if (page) {
 
+            disconnect(page,&bmuDebug::AskMCUID,this,&MainForm::GetMCUID);
+            disconnect(page,&bmuDebug::AskClearAddrMap,this,&MainForm::ClearAddrMap);
             bmuMap.remove(bmuMap.keys()[page_id]);
 
             ui->stackedWidget->removeWidget(page);
-            page->deleteLater();        
+            //page->deleteLater();
+            delete page;
+    }
+    else
+    {
+        qDebug()<< "page not found" << page_id;
     }
 }
 
@@ -1279,4 +1339,21 @@ void MainForm::ClearAddrMap()
 //    }
 //    qDebug()<<"Dev :"<<bmutestList.count();
 //}
+
+
+void MainForm::on_cb_ListenOnly_stateChanged(int arg1)
+{
+    foreach (bmuDebug* tempVar, bmuMap)
+    {
+        if(arg1 && tempVar != nullptr)
+        {
+            tempVar->setPoll(false);
+        }
+        else
+        {
+            tempVar->setPoll(true);
+        }
+    }
+
+}
 

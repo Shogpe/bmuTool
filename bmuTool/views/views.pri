@@ -11,7 +11,8 @@ $$PWD/bmudebug.ui     $$PWD/frmaddrbox.ui \
     $$PWD/debugrw.ui \
     $$PWD/extremumform.ui \
     $$PWD/localidsetform.ui \
-    $$PWD/mainform.ui
+    $$PWD/mainform.ui \
+    $$PWD/resoveform.ui
 
 HEADERS += \
     $$PWD/balviewblock.h \
@@ -21,6 +22,7 @@ HEADERS += \
     $$PWD/extremumform.h \
     $$PWD/localidsetform.h \
     $$PWD/mainform.h \
+    $$PWD/resoveform.h \
     $$PWD/singlebmumodel.h $$PWD/frmaddrbox.h
 
 SOURCES += \
@@ -32,5 +34,6 @@ SOURCES += \
     $$PWD/extremumform.cpp \
     $$PWD/localidsetform.cpp \
     $$PWD/mainform.cpp \
+    $$PWD/resoveform.cpp \
     $$PWD/singlebmumodel.cpp $$PWD/frmaddrbox.cpp
 

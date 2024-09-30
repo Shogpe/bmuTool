@@ -107,7 +107,7 @@ void DebugRW::logOut(QString str)
 
 void DebugRW::on_chk_wBytes_stateChanged(int arg1)
 {
-    if(ui->chk_wBytes->isChecked())
+    if(arg1)
     {
         ui->gp_wBytes->show();
         ui->gp_wBits->hide();
@@ -123,7 +123,7 @@ void DebugRW::on_chk_wBytes_stateChanged(int arg1)
 
 void DebugRW::on_chk_wBits_stateChanged(int arg1)
 {
-    if(ui->chk_wBits->isChecked())
+    if(arg1)
     {
         ui->gp_wBytes->hide();
         ui->gp_wBits->show();

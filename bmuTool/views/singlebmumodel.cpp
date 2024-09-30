@@ -235,7 +235,6 @@ void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
             }else{
                 status<<QString::number(bmu_data.d_BalanceCur[row],'f',1)+" A" ;
             }
-
         }
 
         // 显示概述状态，主要针对液冷52串

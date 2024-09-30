@@ -45,7 +45,9 @@ private slots:
 
     void on_cb_loop_AllSelect_stateChanged(int arg1);
 
-signals:
+    void on_chk_keepTop_stateChanged(int arg1);
+
+   signals:
     void valueChange(QByteArray b);
 
    private:

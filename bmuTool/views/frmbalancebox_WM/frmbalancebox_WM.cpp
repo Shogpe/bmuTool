@@ -921,3 +921,18 @@ void frmBalanceBox_WM::sPinBox_valueChangedSlot()
         ui->le_DoCmdInterval->setText(tr("%1").arg(interval));
     }
 }
+
+void frmBalanceBox_WM::on_chk_keepTop_stateChanged(int arg1)
+{
+    if(ui->chk_keepTop->isChecked())
+    {
+        this->setWindowFlags(this->windowFlags() | Qt::WindowStaysOnTopHint);
+        this->open();
+    }
+    else
+    {
+        this->setWindowFlags(this->windowFlags() &(~Qt::WindowStaysOnTopHint));
+        this->open();
+    }
+}
+

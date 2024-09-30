@@ -59,7 +59,9 @@ private slots:
     void ScriptTimerOut();
     void sPinBox_valueChangedSlot();
 
-signals:
+    void on_chk_keepTop_stateChanged(int arg1);
+
+   signals:
     void valueChange(QByteArray b);
 
    private:

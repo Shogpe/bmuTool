@@ -339,6 +339,7 @@ typedef struct
         uint16_t u16_Alarm;              // 均衡告警信息
     }A_BlcInfo_1;
 
+    uint16_t u16_BalAlarm_Mod[4];
     // windows是小端模式bit56-1对应ch56_1
     uint64_t u64_ChlLockStatus;                   // 通道故障状态
 
