@@ -9,7 +9,7 @@
 
 #define MAX_SERIES_NUM          64
 #define DATE_MAX_NUM_DEFAULT   50000
-
+#define MAX_MIN_DATA_NUM       5
 
 //----------------------------------------------------------------------------------------------
 //Chart Class
@@ -90,6 +90,7 @@ private:
     void PlotMdfrSizeY(int n);
     void PlotCursor(int curX, int curY);
     void PlotCursorText();
+    void cursorDataLoad(QPointF p);
 
     int seriesMax;
 
@@ -120,6 +121,11 @@ private:
     QGraphicsLineItem* xLine;
     QGraphicsLineItem* yLine;
     QGraphicsTextItem* cursorText;
+
+    QVBoxLayout* labelLayOut = nullptr;
+    QLabel* dataLabel[MAX_MIN_DATA_NUM*2] = {nullptr};
+    QLabel* xLabel = nullptr;
+    QLabel* cLabel = nullptr;
 
     void autoAxis(void);
     void seriesStatChange(void);
