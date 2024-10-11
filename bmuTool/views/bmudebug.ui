@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1043</width>
-    <height>887</height>
+    <height>911</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -223,7 +223,7 @@
            <enum>QAbstractSpinBox::NoButtons</enum>
           </property>
           <property name="prefix">
-           <string>电压和 </string>
+           <string>电压和(PC) </string>
           </property>
           <property name="suffix">
            <string> V</string>
@@ -752,6 +752,13 @@
            </size>
           </property>
          </spacer>
+        </item>
+        <item>
+         <widget class="QCheckBox" name="cb_currView">
+          <property name="text">
+           <string>电流实时解析</string>
+          </property>
+         </widget>
         </item>
         <item>
          <widget class="QCheckBox" name="cb_refreashStat">

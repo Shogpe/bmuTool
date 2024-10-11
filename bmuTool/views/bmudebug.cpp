@@ -1208,7 +1208,19 @@ void bmuDebug::balViewBlockListCurrRefresh(WM_BMU_DATA_T* pBmuData)
 
             case CHG_Module_IDLE:
             default:
-                ui->tw_WPBalOverView->horizontalHeaderItem(i)->setText(tr("%1\n%2").arg(QString(i+'A')).arg(QString::number(modVolt[i],'f',3)+"V"));
+                if(ui->cb_currView->isChecked())
+                {
+                    ui->tw_WPBalOverView->horizontalHeaderItem(i)->setText(tr("%1 %2\n%3")
+                                                                               .arg(QString(i+'A'))
+                                                                               .arg(QString::number(currM,'f',1)+"A")
+                                                                               .arg(QString::number(modVolt[i],'f',3)+"V"));
+                }
+                else
+                {
+                    ui->tw_WPBalOverView->horizontalHeaderItem(i)->setText(tr("%1\n%2")
+                                                                           .arg(QString(i+'A'))
+                                                                           .arg(QString::number(modVolt[i],'f',3)+"V"));
+                }
                 break;
         }
 
@@ -1230,7 +1242,14 @@ void bmuDebug::balViewBlockListCurrRefresh(WM_BMU_DATA_T* pBmuData)
             }
             else
             {
-                balViewBlockList->at(idx)->setStat(BalViewBlock::BAL_IDL);
+                if(ui->cb_currView->isChecked())
+                {
+                    balViewBlockList->at(idx)->setStat(BalViewBlock::BAL_DBG, pBmuData->d_BalanceCur[idx]);
+                }
+                else
+                {
+                    balViewBlockList->at(idx)->setStat(BalViewBlock::BAL_IDL);
+                }
             }
         }
     }

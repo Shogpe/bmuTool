@@ -1,4 +1,4 @@
-#ifndef BALVIEWBLOCK_H
+﻿#ifndef BALVIEWBLOCK_H
 #define BALVIEWBLOCK_H
 
 #include <QWidget>
@@ -17,6 +17,7 @@ class BalViewBlock : public QWidget {
     enum balStat_T
     {
         BAL_IDL,
+        BAL_DBG,
         BAL_CHG,
         BAL_DSG,
         BAL_ERR,

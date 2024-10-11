@@ -1,4 +1,4 @@
-#include "balviewblock.h"
+﻿#include "balviewblock.h"
 #include "qdebug.h"
 #include "qevent.h"
 #include "ui_balviewblock.h"
@@ -50,11 +50,17 @@ void BalViewBlock::setStat(balStat_T arg1, double arg2)
         ui->lb_stat->setText(stat);
         ui->lb_stat->setStyleSheet("color:darkRed");
     }
+    else if(arg1 == BAL_DBG)
+    {
+        stat = tr("");
+        ui->lb_stat->setText(QString::number(curr,'f',1)+"A");
+    }
     else
     {
         stat = tr("");
         ui->lb_stat->setText(stat);
     }
+
 }
 
 void BalViewBlock::clear()
