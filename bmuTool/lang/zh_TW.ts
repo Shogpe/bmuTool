@@ -40,43 +40,43 @@
     <message>
         <location filename="../views/balviewblock.ui" line="20"/>
         <source>Form</source>
-        <translation type="unfinished">窗體</translation>
+        <translation>窗體</translation>
     </message>
     <message>
         <location filename="../views/balviewblock.ui" line="52"/>
         <source>id</source>
-        <translation type="unfinished"></translation>
+        <translation>id</translation>
     </message>
     <message>
         <location filename="../views/balviewblock.ui" line="65"/>
         <location filename="../views/balviewblock.ui" line="100"/>
         <source>|</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/balviewblock.ui" line="87"/>
         <source>volt</source>
-        <translation type="unfinished"></translation>
+        <translation>volt</translation>
     </message>
     <message>
         <location filename="../views/balviewblock.ui" line="116"/>
         <source>state</source>
-        <translation type="unfinished"></translation>
+        <translation>state</translation>
     </message>
     <message>
         <location filename="../views/balviewblock.cpp" line="39"/>
         <source>充电</source>
-        <translation type="unfinished">充電</translation>
+        <translation>充電</translation>
     </message>
     <message>
         <location filename="../views/balviewblock.cpp" line="44"/>
         <source>放电</source>
-        <translation type="unfinished">放電</translation>
+        <translation>放電</translation>
     </message>
     <message>
         <location filename="../views/balviewblock.cpp" line="49"/>
         <source>闭锁</source>
-        <translation type="unfinished"></translation>
+        <translation>閉鎖</translation>
     </message>
 </context>
 <context>
@@ -84,12 +84,12 @@
     <message>
         <location filename="../views/frmbalancebox_WP/chchker.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗體</translation>
+        <translation>窗體</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/chchker.ui" line="35"/>
         <source>A</source>
-        <translation type="unfinished">A</translation>
+        <translation>A</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/chchker.ui" line="56"/>
@@ -98,27 +98,27 @@
         <location filename="../views/frmbalancebox_WP/chchker.ui" line="170"/>
         <location filename="../views/frmbalancebox_WP/chchker.ui" line="202"/>
         <source>全选</source>
-        <translation type="unfinished"></translation>
+        <translation>全選</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/chchker.ui" line="73"/>
         <source>B</source>
-        <translation type="unfinished"></translation>
+        <translation>B</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/chchker.ui" line="111"/>
         <source>C</source>
-        <translation type="unfinished"></translation>
+        <translation>C</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/chchker.ui" line="149"/>
         <source>D</source>
-        <translation type="unfinished"></translation>
+        <translation>D</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/chchker.ui" line="209"/>
         <source>选择奇数通道</source>
-        <translation type="unfinished"></translation>
+        <translation>選擇奇數通道</translation>
     </message>
 </context>
 <context>
@@ -126,85 +126,85 @@
     <message>
         <location filename="../views/debugrw.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗體</translation>
+        <translation>窗體</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="20"/>
         <location filename="../views/debugrw.ui" line="100"/>
         <source>读取</source>
-        <translation type="unfinished"></translation>
+        <translation>讀取</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="28"/>
         <location filename="../views/debugrw.ui" line="120"/>
         <source>起始地址：</source>
-        <translation type="unfinished"></translation>
+        <translation>起始地址：</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="47"/>
         <location filename="../views/debugrw.ui" line="139"/>
         <source>0x2000 0000</source>
-        <translation type="unfinished"></translation>
+        <translation>0x2000 0000</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="67"/>
         <location filename="../views/debugrw.ui" line="183"/>
         <source>数据长度</source>
-        <translation type="unfinished"></translation>
+        <translation>數據長度</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="112"/>
         <location filename="../views/debugrw.ui" line="159"/>
         <source>写入</source>
-        <translation type="unfinished"></translation>
+        <translation>寫入</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="168"/>
         <location filename="../views/debugrw.ui" line="175"/>
         <source>按字节写入</source>
-        <translation type="unfinished"></translation>
+        <translation>按字節寫入</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="221"/>
         <source>写入数据：(字节排序低字节在前，空格分隔)</source>
-        <translation type="unfinished"></translation>
+        <translation>寫入數據：(字節排序低字節在前，空格分隔)</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="228"/>
         <source>01 02 03 04</source>
-        <translation type="unfinished">500K {01 02 03 04?}</translation>
+        <translation>01 02 03 04</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="238"/>
         <location filename="../views/debugrw.ui" line="245"/>
         <source>按位写入</source>
-        <translation type="unfinished"></translation>
+        <translation>按位寫入</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="253"/>
         <source>掩码：</source>
-        <translation type="unfinished"></translation>
+        <translation>掩碼：</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="260"/>
         <location filename="../views/debugrw.ui" line="287"/>
         <source>0xFF</source>
-        <translation type="unfinished"></translation>
+        <translation>0xFF</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="280"/>
         <source>位值：</source>
-        <translation type="unfinished"></translation>
+        <translation>位值：</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="304"/>
         <source>读写记录：</source>
-        <translation type="unfinished"></translation>
+        <translation>讀寫記錄：</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="324"/>
         <source>清空</source>
-        <translation type="unfinished"></translation>
+        <translation>清空</translation>
     </message>
     <message>
         <location filename="../views/debugrw.ui" line="342"/>
@@ -216,7 +216,7 @@ li.unchecked::marker { content: &quot;\2610&quot;; }
 li.checked::marker { content: &quot;\2612&quot;; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;黑体&apos;; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;br /&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
@@ -224,22 +224,22 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/extremumform.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗體</translation>
+        <translation>窗體</translation>
     </message>
     <message>
         <location filename="../views/extremumform.ui" line="20"/>
         <source>电压最大五个</source>
-        <translation type="unfinished"></translation>
+        <translation>電壓最大五個</translation>
     </message>
     <message>
         <location filename="../views/extremumform.ui" line="32"/>
         <source>电压最小五个</source>
-        <translation type="unfinished"></translation>
+        <translation>電壓最小五個</translation>
     </message>
     <message>
         <location filename="../views/extremumform.cpp" line="11"/>
         <source>极值显示</source>
-        <translation type="unfinished"></translation>
+        <translation>極值顯示</translation>
     </message>
 </context>
 <context>
@@ -308,12 +308,12 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/frmbalancebox_WP/modchker.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗體</translation>
+        <translation>窗體</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/modchker.ui" line="47"/>
         <source>全选</source>
-        <translation type="unfinished"></translation>
+        <translation>全選</translation>
     </message>
 </context>
 <context>
@@ -321,99 +321,99 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/mainform.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗體</translation>
+        <translation>窗體</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="39"/>
         <source>主页面</source>
-        <translation type="unfinished"></translation>
+        <translation>主頁面</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="55"/>
         <source>仅监听</source>
-        <translation type="unfinished"></translation>
+        <translation>仅监听</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="68"/>
         <source>设备列表</source>
-        <translation type="unfinished"></translation>
+        <translation>設備列表</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="114"/>
         <location filename="../views/mainform.cpp" line="44"/>
         <source>自动寻址</source>
-        <translation type="unfinished"></translation>
+        <translation>自動尋址</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="139"/>
         <source>搜寻设备</source>
-        <translation type="unfinished"></translation>
+        <translation>搜尋設備</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="160"/>
         <source>添加设备</source>
-        <translation type="unfinished"></translation>
+        <translation>添加設備</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="199"/>
         <source>设备概述</source>
-        <translation type="unfinished"></translation>
+        <translation>設備概述</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="206"/>
         <source>设置</source>
-        <translation type="unfinished">設置</translation>
+        <translation>設置</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="240"/>
         <source>协议：</source>
-        <translation type="unfinished"></translation>
+        <translation>協議：</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="256"/>
         <location filename="../views/mainform.ui" line="260"/>
         <source>BMU主动&amp;被动均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>BMU主動&amp;被動均衡</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="265"/>
         <source>BMU并充</source>
-        <translation type="unfinished"></translation>
+        <translation>BMU並充</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="270"/>
         <source>BMU液冷</source>
-        <translation type="unfinished"></translation>
+        <translation>BMU液冷</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="275"/>
         <source>BMU液冷PLUS</source>
-        <translation type="unfinished"></translation>
+        <translation>BMU液冷PLUS</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="290"/>
         <source>未连接</source>
-        <translation type="unfinished">未連接</translation>
+        <translation>未連接</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="298"/>
         <source>125K</source>
-        <translation type="unfinished">125K</translation>
+        <translation>125K</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="303"/>
         <source>250K</source>
-        <translation type="unfinished">250K</translation>
+        <translation>250K</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="308"/>
         <source>500K</source>
-        <translation type="unfinished">500K</translation>
+        <translation>500K</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="322"/>
         <source>打开CAN接口</source>
-        <translation type="unfinished">打開CAN接口</translation>
+        <translation>打開CAN接口</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="325"/>
@@ -422,23 +422,23 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/mainform.cpp" line="1144"/>
         <location filename="../views/mainform.cpp" line="1195"/>
         <source>CAN连线</source>
-        <translation type="unfinished">CAN連線</translation>
+        <translation>CAN連線</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="338"/>
         <source>打开侦听</source>
-        <translation type="unfinished">打開偵聽</translation>
+        <translation>打開偵聽</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="367"/>
         <source>BMU上传状态</source>
-        <translation type="unfinished">BMU上傳狀態</translation>
+        <translation>BMU上傳狀態</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="400"/>
         <location filename="../views/mainform.ui" line="521"/>
         <source>刷新</source>
-        <translation type="unfinished">刷新</translation>
+        <translation>刷新</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="445"/>
@@ -447,7 +447,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/mainform.cpp" line="938"/>
         <location filename="../views/mainform.cpp" line="945"/>
         <source>ID地址</source>
-        <translation type="unfinished">ID地址</translation>
+        <translation>ID地址</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="450"/>
@@ -456,7 +456,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/mainform.cpp" line="938"/>
         <location filename="../views/mainform.cpp" line="945"/>
         <source>拨码地址</source>
-        <translation type="unfinished">撥碼地址</translation>
+        <translation>撥碼地址</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="455"/>
@@ -465,7 +465,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/mainform.cpp" line="938"/>
         <location filename="../views/mainform.cpp" line="945"/>
         <source>通信地址</source>
-        <translation type="unfinished">通信地址</translation>
+        <translation>通信地址</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="460"/>
@@ -474,121 +474,121 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/mainform.cpp" line="938"/>
         <location filename="../views/mainform.cpp" line="945"/>
         <source>状态信息(H)</source>
-        <translation type="unfinished">狀態信息(H)</translation>
+        <translation>狀態信息(H)</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="465"/>
         <source>        MCU_ID(H)        </source>
-        <translation type="unfinished">        MCU_ID(H)        </translation>
+        <translation>        MCU_ID(H)        </translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="488"/>
         <source>Boot上传状态</source>
-        <translation type="unfinished">Boot上傳狀態</translation>
+        <translation>Boot上傳狀態</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="548"/>
         <source>是否处于Boot</source>
-        <translation type="unfinished">是否處於Boot</translation>
+        <translation>是否處於Boot</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="553"/>
         <source>进入Boot计数</source>
-        <translation type="unfinished">進入Boot計數</translation>
+        <translation>進入Boot計數</translation>
     </message>
     <message>
         <location filename="../views/mainform.ui" line="558"/>
         <source>Boot版本</source>
-        <translation type="unfinished">Boot版本</translation>
+        <translation>Boot版本</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="46"/>
         <source>地址重置</source>
-        <translation type="unfinished"></translation>
+        <translation>地址重置</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="69"/>
         <source>广播获取ID帧，刷新设备列表</source>
-        <translation type="unfinished"></translation>
+        <translation>廣播獲取ID幀，刷新設備列表</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="173"/>
         <source>请求板卡地址报文发送失败</source>
-        <translation type="unfinished"></translation>
+        <translation>請求板卡地址報文發送失敗</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="175"/>
         <source>请求板卡地址报文发送成功</source>
-        <translation type="unfinished"></translation>
+        <translation>請求板卡地址報文發送成功</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="183"/>
         <source>是否进行自动寻址？</source>
-        <translation type="unfinished"></translation>
+        <translation>是否進行自動尋址？</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="188"/>
         <source>是否重置地址？</source>
-        <translation type="unfinished"></translation>
+        <translation>是否重置地址？</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="218"/>
         <source>请填入起始ID</source>
-        <translation type="unfinished"></translation>
+        <translation>請填入起始ID</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="223"/>
         <source>起始ID设置异常</source>
-        <translation type="unfinished"></translation>
+        <translation>起始ID設置異常</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="223"/>
         <source>错误</source>
-        <translation type="unfinished">錯誤</translation>
+        <translation>錯誤</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="238"/>
         <source>请将第一块板子Addr_IN拉低</source>
-        <translation type="unfinished"></translation>
+        <translation>請將第一塊板子Addr_IN拉低</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="264"/>
         <source>请将第一块板子Addr_IN拉高</source>
-        <translation type="unfinished"></translation>
+        <translation>請將第一塊板子Addr_IN拉高</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="319"/>
         <source>搜寻结束</source>
-        <translation type="unfinished"></translation>
+        <translation>搜尋結束</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="330"/>
         <location filename="../views/mainform.cpp" line="1097"/>
         <location filename="../views/mainform.cpp" line="1130"/>
         <source>已连接</source>
-        <translation type="unfinished">已連接</translation>
+        <translation>已連接</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="331"/>
         <source>请打开接口!</source>
-        <translation type="unfinished">請打開接口!</translation>
+        <translation>請打開接口!</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="335"/>
         <source>不支持该类型BMU远程升级！</source>
-        <translation type="unfinished">不支持該類型BMU遠程升級！</translation>
+        <translation>不支持該類型BMU遠程升級！</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="630"/>
         <location filename="../views/mainform.cpp" line="773"/>
         <source>是</source>
-        <translation type="unfinished">是</translation>
+        <translation>是</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="634"/>
         <location filename="../views/mainform.cpp" line="777"/>
         <source>否</source>
-        <translation type="unfinished">否</translation>
+        <translation>否</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="639"/>
@@ -600,7 +600,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/mainform.cpp" line="851"/>
         <location filename="../views/mainform.cpp" line="854"/>
         <source>%1</source>
-        <translation type="unfinished">%1</translation>
+        <translation>%1</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="713"/>
@@ -612,7 +612,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/mainform.cpp" line="861"/>
         <location filename="../views/mainform.cpp" line="864"/>
         <source>0x%1</source>
-        <translation type="unfinished">0x%1</translation>
+        <translation>0x%1</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="924"/>
@@ -620,66 +620,66 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/mainform.cpp" line="938"/>
         <location filename="../views/mainform.cpp" line="945"/>
         <source>MCU_ID(H)</source>
-        <translation type="unfinished"></translation>
+        <translation>MCU_ID(H)</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="931"/>
         <location filename="../views/mainform.cpp" line="938"/>
         <location filename="../views/mainform.cpp" line="945"/>
         <source>告警信息(H)</source>
-        <translation type="unfinished"></translation>
+        <translation>告警信息(H)</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1026"/>
         <source>地址%1,拨码:%2</source>
-        <translation type="unfinished">地址%1,指撥:%2</translation>
+        <translation>地址%1,指撥:%2</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1059"/>
         <source>接收失败</source>
-        <translation type="unfinished"></translation>
+        <translation>接收失敗</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1098"/>
         <source>CAN断线</source>
-        <translation type="unfinished">CAN斷線</translation>
+        <translation>CAN斷線</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1101"/>
         <location filename="../views/mainform.cpp" line="1133"/>
         <source>连接失败</source>
-        <translation type="unfinished">連接失敗</translation>
+        <translation>連接失敗</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1112"/>
         <source>连接关闭</source>
-        <translation type="unfinished">連接關閉</translation>
+        <translation>連接關閉</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1145"/>
         <location filename="../views/mainform.cpp" line="1196"/>
         <source>请先打开CAN设备！</source>
-        <translation type="unfinished"></translation>
+        <translation>請先打開CAN設備！</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1151"/>
         <source>请输入设备地址 </source>
-        <translation type="unfinished"></translation>
+        <translation>請輸入設備地址 </translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1190"/>
         <source>输入设备编号不合法！</source>
-        <translation type="unfinished"></translation>
+        <translation>輸入設備編號不合法！</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1222"/>
         <source>remove device</source>
-        <translation type="unfinished"></translation>
+        <translation>remove device</translation>
     </message>
     <message>
         <location filename="../views/mainform.cpp" line="1236"/>
         <source>Device already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Device already exists.</translation>
     </message>
 </context>
 <context>
@@ -728,207 +728,207 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="138"/>
         <source>设备类型:</source>
-        <translation type="unfinished"></translation>
+        <translation>設備類型:</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="138"/>
         <source>设备ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>設備ID:</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="138"/>
         <source>设备通道:</source>
-        <translation type="unfinished"></translation>
+        <translation>設備通道:</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="140"/>
         <source>设备打开%1:</source>
-        <translation type="unfinished"></translation>
+        <translation>設備打開%1:</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="140"/>
         <location filename="../drivers/ECan/ECanClass.cpp" line="142"/>
         <source>成功</source>
-        <translation type="unfinished">成功</translation>
+        <translation>成功</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="140"/>
         <location filename="../drivers/ECan/ECanClass.cpp" line="142"/>
         <source>失败</source>
-        <translation type="unfinished">失敗</translation>
+        <translation>失敗</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="142"/>
         <source>设备初始化%1:</source>
-        <translation type="unfinished"></translation>
+        <translation>設備初始化%1:</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="147"/>
         <location filename="../views/mainform.h" line="64"/>
         <source>CAN控制器内部FIFO溢出</source>
-        <translation type="unfinished"></translation>
+        <translation>CAN控製器內部FIFO溢出</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="148"/>
         <location filename="../views/mainform.h" line="65"/>
         <source>CAN控制器错误报警</source>
-        <translation type="unfinished"></translation>
+        <translation>CAN控製器錯誤報警</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="149"/>
         <location filename="../views/mainform.h" line="66"/>
         <source>CAN控制器消极错误</source>
-        <translation type="unfinished"></translation>
+        <translation>CAN控製器消極錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="150"/>
         <location filename="../views/mainform.h" line="67"/>
         <source>CAN控制器仲裁丢失</source>
-        <translation type="unfinished"></translation>
+        <translation>CAN控製器仲裁丟失</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="152"/>
         <location filename="../views/mainform.h" line="69"/>
         <source>CAN控制器总线错误</source>
-        <translation type="unfinished"></translation>
+        <translation>CAN控製器總線錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="153"/>
         <location filename="../views/mainform.h" line="70"/>
         <source>CAN接收寄存器满</source>
-        <translation type="unfinished"></translation>
+        <translation>CAN接收寄存器滿</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="154"/>
         <location filename="../views/mainform.h" line="71"/>
         <source>CAN接收寄存器溢出</source>
-        <translation type="unfinished"></translation>
+        <translation>CAN接收寄存器溢出</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="155"/>
         <location filename="../views/mainform.h" line="72"/>
         <source>CAN控制器主动错误</source>
-        <translation type="unfinished"></translation>
+        <translation>CAN控製器主動錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="157"/>
         <location filename="../views/mainform.h" line="74"/>
         <source>设备已经打开</source>
-        <translation type="unfinished"></translation>
+        <translation>設備已經打開</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="158"/>
         <location filename="../views/mainform.h" line="75"/>
         <source>打开设备错误</source>
-        <translation type="unfinished"></translation>
+        <translation>打開設備錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="159"/>
         <location filename="../views/mainform.h" line="76"/>
         <source>设备没有打开</source>
-        <translation type="unfinished"></translation>
+        <translation>設備沒有打開</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="160"/>
         <location filename="../views/mainform.h" line="77"/>
         <source>缓冲区溢出</source>
-        <translation type="unfinished"></translation>
+        <translation>緩沖區溢出</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="162"/>
         <location filename="../views/mainform.h" line="79"/>
         <source>此设备不存在</source>
-        <translation type="unfinished"></translation>
+        <translation>此設備不存在</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="163"/>
         <location filename="../views/mainform.h" line="80"/>
         <source>装载动态库失败</source>
-        <translation type="unfinished"></translation>
+        <translation>裝載動態庫失敗</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="164"/>
         <location filename="../views/mainform.h" line="81"/>
         <source>表示为执行命令失败错误</source>
-        <translation type="unfinished"></translation>
+        <translation>表示為執行命令失敗錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="165"/>
         <location filename="../views/mainform.h" line="82"/>
         <source>内存不足</source>
-        <translation type="unfinished"></translation>
+        <translation>內存不足</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="170"/>
         <location filename="../views/mainform.h" line="87"/>
         <source>消极错误类型:</source>
-        <translation type="unfinished"></translation>
+        <translation>消極錯誤類型:</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="172"/>
         <location filename="../views/mainform.h" line="89"/>
         <source>位错误</source>
-        <translation type="unfinished"></translation>
+        <translation>位錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="173"/>
         <location filename="../views/mainform.h" line="90"/>
         <source>格式错误</source>
-        <translation type="unfinished"></translation>
+        <translation>格式錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="174"/>
         <location filename="../views/mainform.h" line="91"/>
         <source>填充错误</source>
-        <translation type="unfinished"></translation>
+        <translation>填充錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="175"/>
         <location filename="../views/mainform.h" line="92"/>
         <source>其它错误</source>
-        <translation type="unfinished"></translation>
+        <translation>其它錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="178"/>
         <location filename="../views/mainform.h" line="95"/>
         <source>消极错误属性:</source>
-        <translation type="unfinished"></translation>
+        <translation>消極錯誤屬性:</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="180"/>
         <location filename="../views/mainform.h" line="97"/>
         <source>发送时错误</source>
-        <translation type="unfinished"></translation>
+        <translation>發送時錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="181"/>
         <location filename="../views/mainform.h" line="98"/>
         <source>接收时错误</source>
-        <translation type="unfinished"></translation>
+        <translation>接收時錯誤</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="184"/>
         <location filename="../views/mainform.h" line="101"/>
         <source>消极错误位段码:0x%1</source>
-        <translation type="unfinished"></translation>
+        <translation>消極錯誤位段碼:0x%1</translation>
     </message>
     <message>
         <location filename="../drivers/ECan/ECanClass.cpp" line="191"/>
         <location filename="../views/mainform.h" line="105"/>
         <source>仲裁丢失码:0x%1</source>
-        <translation type="unfinished"></translation>
+        <translation>仲裁丟失碼:0x%1</translation>
     </message>
     <message>
         <location filename="../views/extremumform.cpp" line="21"/>
         <location filename="../views/extremumform.cpp" line="23"/>
         <source>Number</source>
-        <translation type="unfinished"></translation>
+        <translation>Number</translation>
     </message>
     <message>
         <location filename="../views/extremumform.cpp" line="22"/>
         <location filename="../views/extremumform.cpp" line="24"/>
         <source>Cell Vol(v)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cell Vol(v)</translation>
     </message>
 </context>
 <context>
@@ -1010,12 +1010,12 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../form/frmmain.ui" line="108"/>
         <source>输出日志(&amp;L)</source>
-        <translation type="unfinished"></translation>
+        <translation>輸出日誌(&amp;L)</translation>
     </message>
     <message>
         <location filename="../form/frmmain.ui" line="111"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;日志重定向&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;日誌重定向&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
 </context>
 <context>
@@ -1023,675 +1023,675 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/resoveform.ui" line="26"/>
         <source>Form</source>
-        <translation type="unfinished">窗體</translation>
+        <translation>窗體</translation>
     </message>
     <message>
         <location filename="../views/resoveform.ui" line="49"/>
         <source>置顶窗口</source>
-        <translation type="unfinished"></translation>
+        <translation>置頂窗口</translation>
     </message>
     <message>
         <location filename="../views/resoveform.ui" line="95"/>
         <source>解析结果：</source>
-        <translation type="unfinished"></translation>
+        <translation>解析結果：</translation>
     </message>
     <message>
         <location filename="../views/resoveform.ui" line="161"/>
         <source>&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&gt;</translation>
     </message>
     <message>
         <location filename="../views/resoveform.ui" line="185"/>
         <source>协议内容：</source>
-        <translation type="unfinished"></translation>
+        <translation>協議內容：</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="29"/>
         <source>存储地址与拨码地址不一致</source>
-        <translation type="unfinished"></translation>
+        <translation>存儲地址與撥碼地址不一致</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="29"/>
         <location filename="../views/resoveform.h" line="43"/>
         <location filename="../views/resoveform.h" line="57"/>
         <source>地址锁定</source>
-        <translation type="unfinished">地址锁定</translation>
+        <translation>地址锁定</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="29"/>
         <location filename="../views/resoveform.h" line="43"/>
         <location filename="../views/resoveform.h" line="57"/>
         <source>干接点开路</source>
-        <translation type="unfinished"></translation>
+        <translation>幹接點開路</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="29"/>
         <location filename="../views/resoveform.h" line="43"/>
         <source>风机开机</source>
-        <translation type="unfinished"></translation>
+        <translation>風機開機</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="30"/>
         <source>+5V 辅源状态正常</source>
-        <translation type="unfinished"></translation>
+        <translation>+5V 輔源狀態正常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="31"/>
         <location filename="../views/resoveform.h" line="45"/>
         <location filename="../views/resoveform.h" line="59"/>
         <source>自动寻址完成</source>
-        <translation type="unfinished"></translation>
+        <translation>自動尋址完成</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="31"/>
         <location filename="../views/resoveform.h" line="45"/>
         <location filename="../views/resoveform.h" line="59"/>
         <source>地址未锁定</source>
-        <translation type="unfinished"></translation>
+        <translation>地址未鎖定</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="31"/>
         <location filename="../views/resoveform.h" line="45"/>
         <location filename="../views/resoveform.h" line="59"/>
         <source>干接点闭合</source>
-        <translation type="unfinished"></translation>
+        <translation>幹接點閉合</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="31"/>
         <location filename="../views/resoveform.h" line="45"/>
         <source>风机关机</source>
-        <translation type="unfinished"></translation>
+        <translation>風機關機</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="32"/>
         <source>+5V 辅源状态异常</source>
-        <translation type="unfinished"></translation>
+        <translation>+5V 輔源狀態異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="34"/>
         <source>1.25V 参考电压错误</source>
-        <translation type="unfinished"></translation>
+        <translation>1.25V 參考電壓錯誤</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="34"/>
         <source>均衡前正母线电压错误</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前正母線電壓錯誤</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="34"/>
         <source>均衡电流异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡電流異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="34"/>
         <source>24V母线电压超范围</source>
-        <translation type="unfinished"></translation>
+        <translation>24V母線電壓超範圍</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="35"/>
         <source>单体电压超范围</source>
-        <translation type="unfinished">單體電壓超範圍</translation>
+        <translation>單體電壓超範圍</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="35"/>
         <source>均衡参数错误</source>
-        <translation type="unfinished">均衡參數錯誤</translation>
+        <translation>均衡參數錯誤</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="35"/>
         <source>极性Mos故障</source>
-        <translation type="unfinished">極性Mos故障</translation>
+        <translation>極性Mos故障</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="35"/>
         <source>均衡前副边电压错误</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前副邊電壓錯誤</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="37"/>
         <source>采样芯片处于配置状态</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片處於配置狀態</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="37"/>
         <source>BMU处于均衡状态</source>
-        <translation type="unfinished"></translation>
+        <translation>BMU處於均衡狀態</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="37"/>
         <source>采样芯片时钟异常</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片時鐘異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="37"/>
         <source>温度低温异常</source>
-        <translation type="unfinished"></translation>
+        <translation>溫度低溫異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="38"/>
         <source>温度过温异常</source>
-        <translation type="unfinished"></translation>
+        <translation>溫度過溫異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="38"/>
         <source>单体过压故障汇总</source>
-        <translation type="unfinished"></translation>
+        <translation>單體過壓故障匯總</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="38"/>
         <source>单体欠压故障汇总</source>
-        <translation type="unfinished"></translation>
+        <translation>單體欠壓故障匯總</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="38"/>
         <source>单体断线故障汇总(B1-,B1+~B16+)</source>
-        <translation type="unfinished"></translation>
+        <translation>單體斷線故障匯總(B1-,B1+~B16+)</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="39"/>
         <location filename="../views/resoveform.h" line="52"/>
         <location filename="../views/resoveform.h" line="66"/>
         <source>采样线总正断线故障</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣線總正斷線故障</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="39"/>
         <location filename="../views/resoveform.h" line="52"/>
         <location filename="../views/resoveform.h" line="66"/>
         <source>采样线总负断线故障</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣線總負斷線故障</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="39"/>
         <source>采样芯片寄存器校验异常</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片寄存器校驗異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="39"/>
         <source>采样芯片参考电压异常</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片參考電壓異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="40"/>
         <source>采样芯片校准电压异常</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片校準電壓異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="40"/>
         <source>采样芯片复用采样通道异常</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片復用采樣通道異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="40"/>
         <source>采样芯片故障1</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片故障1</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="40"/>
         <source>采样芯片故障2</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片故障2</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="43"/>
         <location filename="../views/resoveform.h" line="57"/>
         <source>自动寻址过程中</source>
-        <translation type="unfinished"></translation>
+        <translation>自動尋址過程中</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="44"/>
         <source>均衡母线关闭</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡母線關閉</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="46"/>
         <source>均衡母线打开</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡母線打開</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="48"/>
         <source>均衡设置参数错误</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡設置參數錯誤</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="48"/>
         <source>均衡母线零点电流异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡母線零點電流異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="48"/>
         <source>均衡母线均衡电流异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡母線均衡電流異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="48"/>
         <source>通道均衡电流异常</source>
-        <translation type="unfinished"></translation>
+        <translation>通道均衡電流異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="49"/>
         <source>均衡母线电压异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡母線電壓異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="49"/>
         <source>均衡通道DCDC模块开启失败</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡通道DCDC模塊開啟失敗</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="49"/>
         <source>均衡通道DCDC模块关闭失败</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡通道DCDC模塊關閉失敗</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="49"/>
         <source>均衡通道DCDC输出电压异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡通道DCDC輸出電壓異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="51"/>
         <location filename="../views/resoveform.h" line="65"/>
         <source>采样芯片故障</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片故障</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="51"/>
         <location filename="../views/resoveform.h" line="65"/>
         <source>采样芯片参考电压异常(VREF)</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片參考電壓異常(VREF)</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="51"/>
         <location filename="../views/resoveform.h" line="65"/>
         <source>采样芯片参数配置异常</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片參數配置異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="51"/>
         <location filename="../views/resoveform.h" line="65"/>
         <source>单体电压断线故障汇总(B1+~B56+)</source>
-        <translation type="unfinished"></translation>
+        <translation>單體電壓斷線故障匯總(B1+~B56+)</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="52"/>
         <location filename="../views/resoveform.h" line="66"/>
         <source>电池温度断线故障汇总</source>
-        <translation type="unfinished"></translation>
+        <translation>電池溫度斷線故障匯總</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="52"/>
         <location filename="../views/resoveform.h" line="66"/>
         <source>采样芯片电压采样通道异常</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片電壓采樣通道異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="53"/>
         <location filename="../views/resoveform.h" line="67"/>
         <source>采样芯片温度采样通道异常</source>
-        <translation type="unfinished"></translation>
+        <translation>采樣芯片溫度采樣通道異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="53"/>
         <location filename="../views/resoveform.h" line="67"/>
         <source>PCB板温度异常</source>
-        <translation type="unfinished"></translation>
+        <translation>PCB板溫度異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="53"/>
         <location filename="../views/resoveform.h" line="67"/>
         <source>EEPROM故障</source>
-        <translation type="unfinished"></translation>
+        <translation>EEPROM故障</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="53"/>
         <location filename="../views/resoveform.h" line="67"/>
         <source>G03离线告警</source>
-        <translation type="unfinished"></translation>
+        <translation>G03離線告警</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="57"/>
         <source>地址输入状态H</source>
-        <translation type="unfinished"></translation>
+        <translation>地址輸入狀態H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="58"/>
         <source>AFE_A_5V辅源有效</source>
-        <translation type="unfinished"></translation>
+        <translation>AFE_A_5V輔源有效</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="58"/>
         <source>AFE_B_5V辅源有效</source>
-        <translation type="unfinished"></translation>
+        <translation>AFE_B_5V輔源有效</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="58"/>
         <source>AFE_C_5V辅源有效</source>
-        <translation type="unfinished"></translation>
+        <translation>AFE_C_5V輔源有效</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="58"/>
         <source>AFE_D_5V辅源有效</source>
-        <translation type="unfinished"></translation>
+        <translation>AFE_D_5V輔源有效</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="59"/>
         <source>地址输入状态L</source>
-        <translation type="unfinished"></translation>
+        <translation>地址輸入狀態L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="60"/>
         <source>AFE_A_5V辅源无效</source>
-        <translation type="unfinished"></translation>
+        <translation>AFE_A_5V輔源無效</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="60"/>
         <source>AFE_B_5V辅源无效</source>
-        <translation type="unfinished"></translation>
+        <translation>AFE_B_5V輔源無效</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="60"/>
         <source>AFE_C_5V辅源无效</source>
-        <translation type="unfinished"></translation>
+        <translation>AFE_C_5V輔源無效</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="60"/>
         <source>AFE_D_5V辅源无效</source>
-        <translation type="unfinished"></translation>
+        <translation>AFE_D_5V輔源無效</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="62"/>
         <source>24V母线电流过流</source>
-        <translation type="unfinished"></translation>
+        <translation>24V母線電流過流</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="62"/>
         <source>均衡前1.25V参考电压故障</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前1.25V參考電壓故障</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="62"/>
         <source>均衡前总线正对地电压故障</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前總線正對地電壓故障</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="62"/>
         <source>均衡中电流与目标电流差值过大</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡中電流與目標電流差值過大</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="63"/>
         <source>均衡前24V母线电压故障</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前24V母線電壓故障</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="63"/>
         <source>均衡前单体电压越界</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前單體電壓越界</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="63"/>
         <source>均衡中VP,VB,IP异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡中VP,VB,IP異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="63"/>
         <source>均衡前副边电压检测异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前副邊電壓檢測異常</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="71"/>
         <source>bit0 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="71"/>
         <source>bit1 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="71"/>
         <source>bit2 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="71"/>
         <source>bit3 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="72"/>
         <source>bit4 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="72"/>
         <source>bit5 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="72"/>
         <source>bit6 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="72"/>
         <source>bit7 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="73"/>
         <source>bit8 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="73"/>
         <source>bit9 √</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="73"/>
         <source>bit10√</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="73"/>
         <source>bit11√</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="74"/>
         <source>bit12√</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="74"/>
         <source>bit13√</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="74"/>
         <source>bit14√</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="74"/>
         <source>bit15√</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="75"/>
         <source>bit0 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="75"/>
         <source>bit1 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="75"/>
         <source>bit2 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="75"/>
         <source>bit3 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="76"/>
         <source>bit4 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="76"/>
         <source>bit5 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="76"/>
         <source>bit6 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="76"/>
         <source>bit7 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="77"/>
         <source>bit8 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="77"/>
         <source>bit9 X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="77"/>
         <source>bit10X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="77"/>
         <source>bit11X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="78"/>
         <source>bit12X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="78"/>
         <source>bit13X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="78"/>
         <source>bit14X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="78"/>
         <source>bit15X</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="80"/>
         <location filename="../views/resoveform.h" line="85"/>
         <source>bit0 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="80"/>
         <location filename="../views/resoveform.h" line="85"/>
         <source>bit1 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="80"/>
         <location filename="../views/resoveform.h" line="85"/>
         <source>bit2 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="80"/>
         <location filename="../views/resoveform.h" line="85"/>
         <source>bit3 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="81"/>
         <location filename="../views/resoveform.h" line="86"/>
         <source>bit4 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="81"/>
         <location filename="../views/resoveform.h" line="86"/>
         <source>bit5 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="81"/>
         <location filename="../views/resoveform.h" line="86"/>
         <source>bit6 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="81"/>
         <location filename="../views/resoveform.h" line="86"/>
         <source>bit7 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="82"/>
         <location filename="../views/resoveform.h" line="87"/>
         <source>bit8 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="82"/>
         <location filename="../views/resoveform.h" line="87"/>
         <source>bit9 </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="82"/>
         <location filename="../views/resoveform.h" line="87"/>
         <source>bit10</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="82"/>
         <location filename="../views/resoveform.h" line="87"/>
         <source>bit11</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="83"/>
         <location filename="../views/resoveform.h" line="88"/>
         <source>bit12</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="83"/>
         <location filename="../views/resoveform.h" line="88"/>
         <source>bit13</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="83"/>
         <location filename="../views/resoveform.h" line="88"/>
         <source>bit14</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="83"/>
         <location filename="../views/resoveform.h" line="88"/>
         <source>bit15</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
@@ -1714,12 +1714,12 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/singlebmumodel.cpp" line="214"/>
         <source>-断线</source>
-        <translation type="unfinished"></translation>
+        <translation>-斷線</translation>
     </message>
     <message>
         <location filename="../views/singlebmumodel.cpp" line="221"/>
         <source>均衡故障/闭锁</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡故障/閉鎖</translation>
     </message>
 </context>
 <context>
@@ -2109,12 +2109,12 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.ui" line="89"/>
         <source>目标地址(0-31):</source>
-        <translation type="unfinished"></translation>
+        <translation>目標地址(0-31):</translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.ui" line="102"/>
         <source>0</source>
-        <translation type="unfinished">500K {0?}</translation>
+        <translation>500K {0?}</translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.ui" line="132"/>
@@ -2144,22 +2144,22 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="27"/>
         <source>主动均衡 APP</source>
-        <translation type="unfinished"></translation>
+        <translation>主動均衡 APP</translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="28"/>
         <source>液冷PLUS、并充、液冷 APP</source>
-        <translation type="unfinished"></translation>
+        <translation>液冷PLUS、並充、液冷 APP</translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="29"/>
         <source>主动均衡 Boot</source>
-        <translation type="unfinished"></translation>
+        <translation>主動均衡 Boot</translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="30"/>
         <source>液冷PLUS、并充、液冷 Boot</source>
-        <translation type="unfinished"></translation>
+        <translation>液冷PLUS、並充、液冷 Boot</translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="113"/>
@@ -2170,17 +2170,17 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="135"/>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="138"/>
         <source>目标地址设置错误</source>
-        <translation type="unfinished"></translation>
+        <translation>目標地址設置錯誤</translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="135"/>
         <source>目标地址范围为(0-31)</source>
-        <translation type="unfinished"></translation>
+        <translation>目標地址範圍為(0-31)</translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="138"/>
         <source>目标地址范围为解析失败</source>
-        <translation type="unfinished"></translation>
+        <translation>目標地址範圍為解析失敗</translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="339"/>
@@ -2190,17 +2190,17 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="364"/>
         <source>%1MBytes/s</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="367"/>
         <source>%1KBytes/s</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/UpdateDialog/UpdateDialog.cpp" line="369"/>
         <source>%1Bytes/s</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 <context>
@@ -2351,27 +2351,27 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/bmudebug.ui" line="948"/>
         <source>取极值</source>
-        <translation type="unfinished"></translation>
+        <translation>取極值</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="989"/>
         <source>条码</source>
-        <translation type="unfinished">條碼</translation>
+        <translation>條碼</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="996"/>
         <source>调试读写</source>
-        <translation type="unfinished"></translation>
+        <translation>調試讀寫</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="1003"/>
         <source>设置当前板卡地址</source>
-        <translation type="unfinished"></translation>
+        <translation>設置當前板卡地址</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="1010"/>
         <source>校准</source>
-        <translation type="unfinished"></translation>
+        <translation>校準</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="1049"/>
@@ -2394,28 +2394,28 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/bmudebug.ui" line="34"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;通过广播方式发送支持广播的指令&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;通過廣播方式發送支持廣播的指令&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="37"/>
         <source>广播</source>
-        <translation type="unfinished">廣播</translation>
+        <translation>廣播</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="57"/>
         <source>协议：</source>
-        <translation type="unfinished"></translation>
+        <translation>協議：</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="76"/>
         <location filename="../views/bmudebug.ui" line="80"/>
         <source>BMU主动&amp;被动均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>BMU主動&amp;被動均衡</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="85"/>
         <source>BMU并充</source>
-        <translation type="unfinished"></translation>
+        <translation>BMU並充</translation>
     </message>
     <message>
         <location filename="../views/bmudebug.ui" line="90"/>
@@ -5504,7 +5504,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/SaveLog/frmsavelog.cpp" line="82"/>
         <location filename="../views/SaveLog/frmsavelog.cpp" line="106"/>
         <source>frmSaveLog/Type_%1</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
         <location filename="../views/SaveLog/frmsavelog.cpp" line="117"/>
@@ -5797,7 +5797,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/mainform.h" line="164"/>
         <location filename="../views/mainform.h" line="173"/>
         <source>Double-click to switch the device, right-click to delete the device</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
 </context>
 </TS>
