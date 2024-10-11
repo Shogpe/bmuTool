@@ -2115,10 +2115,10 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                 pBmuData->chgModuleInfo[1].stat   = (CanPacket.u8Data[3] >> 2) & 0x3;            //B模块外均衡状态
                 pBmuData->chgModuleInfo[2].stat   = (CanPacket.u8Data[3] >> 4) & 0x3;            //C模块外均衡状态
                 pBmuData->chgModuleInfo[3].stat   = (CanPacket.u8Data[3] >> 6) & 0x3;            //D模块外均衡状态
-                pBmuData->chgModuleInfo[0].curr   = (CanPacket.u8Data[4]-100) / 10.0;            //A模块外均衡电流
-                pBmuData->chgModuleInfo[1].curr   = (CanPacket.u8Data[5]-100) / 10.0;            //B模块外均衡电流
-                pBmuData->chgModuleInfo[2].curr   = (CanPacket.u8Data[6]-100) / 10.0;            //C模块外均衡电流
-                pBmuData->chgModuleInfo[3].curr   = (CanPacket.u8Data[7]-100) / 10.0;            //D模块外均衡电流
+                pBmuData->chgModuleInfo[3].curr   = (CanPacket.u8Data[4]-100) / 10.0;            //A模块外均衡电流
+                pBmuData->chgModuleInfo[2].curr   = (CanPacket.u8Data[5]-100) / 10.0;            //B模块外均衡电流
+                pBmuData->chgModuleInfo[1].curr   = (CanPacket.u8Data[6]-100) / 10.0;            //C模块外均衡电流
+                pBmuData->chgModuleInfo[0].curr   = (CanPacket.u8Data[7]-100) / 10.0;            //D模块外均衡电流
             }
             else
             {
