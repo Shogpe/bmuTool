@@ -1,8 +1,10 @@
 #include($$PWD/BmsRealtimeView/BmsRealtimeView.pri)
 include($$PWD/UpdateDialog/UpdateDialog.pri)
 include($$PWD/frmbalancebox/frmbalancebox.pri)
-include($$PWD/frmbalancebox_WM/frmbalancebox_WM.pri)
+##include($$PWD/frmbalancebox_WM/frmbalancebox_WM.pri)
 include($$PWD/frmbalancebox_WP/frmbalancebox_WP.pri)
+include($$PWD/frmbalancebox_W/frmbalancebox_W.pri)
+include($$PWD/frmbalancebox_M/frmbalancebox_M.pri)
 include($$PWD/SaveLog/savelog.pri)
 
 FORMS += \

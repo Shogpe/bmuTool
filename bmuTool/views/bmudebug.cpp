@@ -5,7 +5,6 @@
 #include <QSettings>
 #include "can_protocol.h"
 #include "frmaddrbox.h"
-#include "frmbalancebox_WP.h"
 #include "myhelper.h"
 #include "qglobal.h"
 #include "ui_bmudebug.h"
@@ -87,7 +86,6 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
         QSettings("config.ini", QSettings::IniFormat).setValue("bmu/ptpflag", PTPFlag);
     });
 
-
     //connect(ui->BalStatus,&QLineEdit::)
 
     for (int i = 0; i < 32; i++) {
@@ -116,51 +114,57 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
         doCommand(value, 0);
     });
 
-    inputBalance_WM = new frmBalanceBox_WM();
-    connect(inputBalance_WM, &frmBalanceBox_WM::valueChange, this, [this](QByteArray b) {
+    inputBalance_M = new frmBalanceBox_M();
+    connect(inputBalance_M, &frmBalanceBox_M::valueChange, this, [this](QByteArray b) {
 
         uint8_t value[8] = {0, 0, 0, 0, 0, 0, 0, 0};
         uint8_t mode = b[0];
-
-        qDebug() << mode << b.toHex();
 
         if (b.size() > 0){
             memcpy(value, b.data(), sizeof(value));
         }
 
-        if(inputBalance_WM->m_board == BalanceBoard::WaterCold){
-            switch (mode){
-                case 0x00:// 停止均衡
-                    doCommandV2_0(value,0,0xD2);
-                    break;
-                case 0x55:// 强制均衡(液冷板卡暂时没有强制均衡)
-                    break;
-                case 0x88:// 手动均衡
-                    doCommandV2_0(value,1,0xD2);
-                    break;
-                case 0xAA:// 自动均衡(该命令支持广播和点对点)
-                    doCommandV2_0(value,0,0xD2);
-                    break;
-                default:
-                    break;
-            }
+        switch (mode){
+            case 0x00:// 停止均衡
+                doCommandV2_0(value,0,0xD3);
+                break;
+            case 0x55:// 强制均衡(并充板卡暂时没有强制均衡)
+                break;
+            case 0x88:// 手动均衡
+                doCommandV2_0(value,1,0xD3);
+                break;
+            case 0xAA:// 自动均衡(该命令支持广播和点对点)
+                doCommandV2_0(value,PTPFlag,0xD3);
+                break;
+            default:
+                break;
         }
-        else if(inputBalance_WM->m_board == BalanceBoard::MergeCharge){
-            switch (mode){
-                case 0x00:// 停止均衡
-                    doCommandV2_0(value,0,0xD3);
-                    break;
-                case 0x55:// 强制均衡(并充板卡暂时没有强制均衡)
-                    break;
-                case 0x88:// 手动均衡
-                    doCommandV2_0(value,1,0xD3);
-                    break;
-                case 0xAA:// 自动均衡(该命令支持广播和点对点)
-                    doCommandV2_0(value,PTPFlag,0xD3);
-                    break;
-                default:
-                    break;
-            }
+    });
+
+    inputBalance_W = new frmBalanceBox_W();
+    connect(inputBalance_W, &frmBalanceBox_W::valueChange, this, [this](QByteArray b) {
+
+        uint8_t value[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+        uint8_t mode = b[0];
+
+        if (b.size() > 0){
+            memcpy(value, b.data(), sizeof(value));
+        }
+
+        switch (mode){
+            case 0x00:// 停止均衡
+                doCommandV2_0(value,0,0xD2);
+                break;
+            case 0x55:// 强制均衡(液冷板卡暂时没有强制均衡)
+                break;
+            case 0x88:// 手动均衡
+                doCommandV2_0(value,1,0xD2);
+                break;
+            case 0xAA:// 自动均衡(该命令支持广播和点对点)
+                doCommandV2_0(value,0,0xD2);
+                break;
+            default:
+                break;
         }
     });
 
@@ -441,8 +445,10 @@ bmuDebug::~bmuDebug() {
 
     delete bmuModel;
     delete inputBalance;
-    delete inputBalance_WM;
+//    delete inputBalance_WM;
     delete inputBalance_WP;
+    delete inputBalance_W;
+    delete inputBalance_M;
     delete extremunmform;
 
     delete debugRWWidget;
@@ -1725,6 +1731,11 @@ void bmuDebug::uiUpdate() {
         }
         ui->statusBar->setText(statusBarText);
 
+        if(inputBalance_W != nullptr)
+        {
+            inputBalance_W->updateCurrentBalMode(pBmuData->A_BlcInfo_1.u8_Mode);
+        }
+
     }else if (BMUPRO(PRO_WATER_PLUS)) {
         double Usum    = 0;
 
@@ -2079,6 +2090,7 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             pBmuData->u8_UMinId = CanPacket.u8Data[3];                   //最低单体编号
             pBmuData->d_UMin = pu8ToU16(&CanPacket.u8Data[4]) / 1000.0;  //最低单体电压值 V
             pBmuData->u8_NcellU = CanPacket.u8Data[6];                   //电池pack单体数量
+            pBmuData->u64_OpenLineCH |= CanPacket.u8Data[7]& 0xFF00000000000000;
             break;
         case 0x03:  // 温度概要信息
             pBmuData->u8_TMaxId = CanPacket.u8Data[0];                       //最高温度编号
@@ -3275,26 +3287,23 @@ void bmuDebug::pushButton_clicked() {
     }
     else if(btn->objectName() == "pb_StartPBalance_merge")
     {
-        inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
-        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
+        //int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
 
-        inputBalance_WM->setWindowTitle(tr("并充板卡均衡"));
-        inputBalance_WM->m_board = BalanceBoard::MergeCharge;
-        inputBalance_WM->setMode(mode);
-        inputBalance_WM->open();
-        inputBalance_WM->activateWindow();
+        inputBalance_M->setWindowTitle(tr("并充板卡均衡"));
+//        inputBalance_WM->setMode(mode);
+//        inputBalance_W->setNcellU(m_bmu_data_WM.u8_NcellU);
+        inputBalance_M->setNcellU(16);
+        inputBalance_M->open();
+        inputBalance_M->activateWindow();
     }
     else if(btn->objectName() == "pb_StartPBalance_water")
     {
-        inputBalance_WM->CurrentID = ui->canDstAddr->currentData().toInt();
-        int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
+        //int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
 
-        inputBalance_WM->setWindowTitle(tr("液冷板卡均衡"));
-        inputBalance_WM->m_board = BalanceBoard::WaterCold;
-        inputBalance_WM->setMode(mode);
-        inputBalance_WM->setNcellU(m_bmu_data_WM.u8_NcellU);
-        inputBalance_WM->open();
-        inputBalance_WM->activateWindow();
+        inputBalance_W->setWindowTitle(tr("液冷板卡均衡"));
+        inputBalance_W->setNcellU(m_bmu_data_WM.u8_NcellU);
+        inputBalance_W->open();
+        inputBalance_W->activateWindow();
     }
     else if(btn->objectName() == "pb_StartPBalance_waterPlus")
     {

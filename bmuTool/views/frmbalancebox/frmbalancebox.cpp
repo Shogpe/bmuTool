@@ -2,6 +2,9 @@
 //#include "iconhelper.h"
 #include "myhelper.h"
 #include "ui_frmbalancebox.h"
+
+#pragma warning(disable:4100)
+
 //判断值范围
 #define CHECK(v, l, h, msg)                                                   \
     if (!(v > l && v <= h)) {                                                 \
