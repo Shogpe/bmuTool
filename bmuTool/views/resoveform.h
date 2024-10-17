@@ -1,4 +1,4 @@
-#ifndef RESOVEFORM_H
+﻿#ifndef RESOVEFORM_H
 #define RESOVEFORM_H
 
 #include <QWidget>
@@ -68,24 +68,24 @@ class ResoveForm : public QWidget {
                                tr(""),tr(""),tr(""),tr("")};
 
     //液冷Plus
-    QList<QString> BmuStateStr_wp = {tr("bit0 √"),tr("bit1 √"),tr("bit2 √"),tr("bit3 √"),
-                                  tr("bit4 √"),tr("bit5 √"),tr("bit6 √"),tr("bit7 √"),
-                                  tr("bit8 √"),tr("bit9 √"),tr("bit10√"),tr("bit11√"),
-                                  tr("bit12√"),tr("bit13√"),tr("bit14√"),tr("bit15√"),
-                                  tr("bit0 X"),tr("bit1 X"),tr("bit2 X"),tr("bit3 X"),
-                                  tr("bit4 X"),tr("bit5 X"),tr("bit6 X"),tr("bit7 X"),
-                                  tr("bit8 X"),tr("bit9 X"),tr("bit10X"),tr("bit11X"),
-                                  tr("bit12X"),tr("bit13X"),tr("bit14X"),tr("bit15X")};
+    QList<QString> BmuStateStr_wp = {tr("硬件版本号LSB 1"),tr("硬件版本号 1"),tr("硬件版本号 1"),tr("硬件版本号MSB 1"),
+                                     tr("地址输入状态 H"),tr("地址输出状态 H"),tr("模块DCDC使能状态 H"),tr("模块Adcdc使能状态 H"),
+                                     tr("模块Bdcdc使能状态 H"),tr("模块Cdcdc使能状态 H"),tr("模块Ddcdc使能状态 H"),tr("5VHV使能状态 H"),
+                                     tr("均衡总线A使能状态 H"),tr("均衡总线B使能状态 H"),tr("均衡总线C使能状态 H"),tr("均衡总线D使能状态 H"),
+                                     tr("硬件版本号LSB 0"),tr("硬件版本号 0"),tr("硬件版本号 0"),tr("硬件版本号MSB 0"),
+                                     tr("地址输入状态 L"),tr("地址输出状态 L"),tr("模块DCDC使能状态 L"),tr("模块Adcdc使能状态 L"),
+                                     tr("模块Bdcdc使能状态 L"),tr("模块Cdcdc使能状态 L"),tr("模块Ddcdc使能状态 L"),tr("5VHV使能状态 L"),
+                                     tr("均衡总线A使能状态 L"),tr("均衡总线B使能状态 L"),tr("均衡总线C使能状态 L"),tr("均衡总线D使能状态 L")};
 
     QList<QString> BmuBalErrStr_wp = {tr("bit0 "),tr("bit1 "),tr("bit2 "),tr("bit3 "),
                                    tr("bit4 "),tr("bit5 "),tr("bit6 "),tr("bit7 "),
                                    tr("bit8 "),tr("bit9 "),tr("bit10"),tr("bit11"),
                                    tr("bit12"),tr("bit13"),tr("bit14"),tr("bit15")};
 
-    QList<QString> BmuErrStr_wp =   {tr("bit0 "),tr("bit1 "),tr("bit2 "),tr("bit3 "),
-                                  tr("bit4 "),tr("bit5 "),tr("bit6 "),tr("bit7 "),
-                                  tr("bit8 "),tr("bit9 "),tr("bit10"),tr("bit11"),
-                                  tr("bit12"),tr("bit13"),tr("bit14"),tr("bit15")};
+    QList<QString> BmuErrStr_wp =   {tr("AFE A通信错误"),tr("AFE B通信错误"),tr("AFE C通信错误"),tr("AFE D通信错误"),
+                                  tr("AFE A参数配置错误"),tr("AFE B参数配置错误"),tr("AFE C参数配置错误"),tr("AFE D参数配置错误"),
+                                  tr("系统参数写错误"),tr("系统参数读错误"),tr("运行参数写错误"),tr("运行参数读错误"),
+                                  tr("单体校准参数写错误"),tr("单体校准参数读错误"),tr("G03通信异常告警"),tr("rsv")};
 
     int canProVerCache = 9999;
 
