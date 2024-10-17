@@ -3287,19 +3287,13 @@ void bmuDebug::pushButton_clicked() {
     }
     else if(btn->objectName() == "pb_StartPBalance_merge")
     {
-        //int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
-
         inputBalance_M->setWindowTitle(tr("并充板卡均衡"));
-//        inputBalance_WM->setMode(mode);
-//        inputBalance_W->setNcellU(m_bmu_data_WM.u8_NcellU);
         inputBalance_M->setNcellU(16);
         inputBalance_M->open();
         inputBalance_M->activateWindow();
     }
     else if(btn->objectName() == "pb_StartPBalance_water")
     {
-        //int mode = this->m_bmu_data_WM.A_BlcInfo_1.u8_Mode;
-
         inputBalance_W->setWindowTitle(tr("液冷板卡均衡"));
         inputBalance_W->setNcellU(m_bmu_data_WM.u8_NcellU);
         inputBalance_W->open();

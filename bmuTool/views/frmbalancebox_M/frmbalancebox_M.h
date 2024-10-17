@@ -104,6 +104,8 @@ signals:
 
     int cellNum = 0;
 
+    bool firstStartFlag = false;
+
     // QDialog interface
 public slots:
     void open() override;

@@ -363,40 +363,48 @@ void frmBalanceBox_WP::timerTimeOutHandle()
     //---预组指令的通道号模组号确认---
     if(leftTimeMs%singleGapMs == 0)
     {
-        //指令切换
-        QString type = "";
-        if(ui->chk_loopChange->isChecked())
+        if(firstStartFlag)
         {
-            //通道号自增
-            if(ui->chk_chInc->isChecked())
-            {
-                ui->chchker->setIncrease(ui->sp_chInc->value());
-                type += tr("[通道号自增") + QString::number(ui->sp_chInc->value())+tr("]");
-            }
-
-            //通道号反转
-            if(ui->chk_chRevers->isChecked())
-            {
-                ui->chchker->setReverse();
-                type += tr("[通道号反转]");
-            }
-
-            //模组号反转
-            if(ui->chk_modRevers->isChecked())
-            {
-                ui->modchker->setReverse();
-                type += tr("[模组号反转]");
-            }
+            //第一次不切换
+            firstStartFlag = false;
         }
-
-        if(type != "")
+        else
         {
-            cmdLogOut(tr(" 预选通道变化 \n") + type);
-        }
+            //指令切换
+            QString type = "";
+            if(ui->chk_loopChange->isChecked())
+            {
+                //通道号自增
+                if(ui->chk_chInc->isChecked())
+                {
+                    ui->chchker->setIncrease(ui->sp_chInc->value());
+                    type += tr("[通道号自增") + QString::number(ui->sp_chInc->value())+tr("]");
+                }
 
-        chBitCache  = ui->chchker->value();
-        modBitCache = ui->modchker->value();
-        newCmdFlag = true;
+                //通道号反转
+                if(ui->chk_chReverse->isChecked())
+                {
+                    ui->chchker->setReverse();
+                    type += tr("[通道号反转]");
+                }
+
+                //模组号反转
+                if(ui->chk_modReverse->isChecked())
+                {
+                    ui->modchker->setReverse();
+                    type += tr("[模组号反转]");
+                }
+            }
+
+            if(type != "")
+            {
+                cmdLogOut(tr(" 预选通道变化 \n") + type);
+            }
+
+            chBitCache  = ui->chchker->value();
+            modBitCache = ui->modchker->value();
+            newCmdFlag = true;
+        }
     }
 
     //---预组指令的电压确认---
@@ -510,6 +518,7 @@ void frmBalanceBox_WP::on_btn_BalStart_clicked()
 {
     if(ui->chk_balCfgInside->isChecked()||ui->chk_balCfgOutside->isChecked())
     {
+        firstStartFlag = true;
         ui->btn_BalStart->setEnabled(false);
         ui->cmdOutput->clear();
         cmdLogOut(tr("均衡启动"));
@@ -625,19 +634,18 @@ void frmBalanceBox_WP::on_chk_chInc_stateChanged(int arg1)
 {
     if(ui->chk_chInc->isChecked())
     {
-        ui->chk_chRevers->setChecked(false);
+        ui->chk_chReverse->setChecked(false);
     }
 }
 
 
-void frmBalanceBox_WP::on_chk_chRevers_stateChanged(int arg1)
+void frmBalanceBox_WP::on_chk_chReverse_stateChanged(int arg1)
 {
-    if(ui->chk_chRevers->isChecked())
+    if(ui->chk_chReverse->isChecked())
     {
         ui->chk_chInc->setChecked(false);
     }
 }
-
 
 void frmBalanceBox_WP::on_chk_loopVolt_stateChanged(int arg1)
 {
@@ -680,4 +688,7 @@ void frmBalanceBox_WP::on_chk_keepTop_stateChanged(int arg1)
         this->open();
     }
 }
+
+
+
 

@@ -61,7 +61,7 @@ void frmBalanceBox_M::open()
 
 bool frmBalanceBox_M::setNcellU(uint8_t u8_NcellU)
 {
-    if(u8_NcellU > 2 && u8_NcellU%2 == 0)
+    if(u8_NcellU == 16)
     {
         ui->chchker16->setCellNum(u8_NcellU);
         cellNum = u8_NcellU;
@@ -248,6 +248,13 @@ void frmBalanceBox_M::loadSendManuCmd()
 
 void frmBalanceBox_M::balCmdChange()
 {
+    //初次不切换
+    if(firstStartFlag)
+    {
+        firstStartFlag = false;
+        return;
+    }
+
     //指令切换
     QString type = "";
     if(ui->chk_loopChange->isChecked())
@@ -407,10 +414,12 @@ void frmBalanceBox_M::timerTimeOutHandle()
         if((lestAutoGap >= LEST_AUTO_GAP_MS)&&(currentBalMode == 0x00))
         {
             lestAutoGap = 0;
+
+            balCmdChange();
+
             //手动均衡
             if(ui->chk_balCfgManu->isChecked())
             {
-                balCmdChange();
                 loadSendManuCmd();
             }
 
@@ -460,6 +469,7 @@ void frmBalanceBox_M::on_btn_BalStart_clicked()
         ui->btn_BalStart->setEnabled(false);
         ui->cmdOutput->clear();
         cmdLogOut(tr("均衡启动"));
+        firstStartFlag = true;
         if(ui->chk_AutoLoop->isChecked())
         {
             lestAutoGap = LEST_AUTO_GAP_MS;

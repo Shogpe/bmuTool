@@ -27,7 +27,7 @@ CHchker16::~CHchker16() { delete ui; }
 
 void CHchker16::clearAllChk(void)
 {
-    for(int gp = 0; gp < 1; gp++)
+    for(int gp = 0; gp < 2; gp++)
     {
         foreach(QCheckBox* chk,chkList[gp])
         {

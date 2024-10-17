@@ -99,6 +99,8 @@ signals:
 
     uint8_t  loopCnt =0;
 
+    bool firstStartFlag = false;
+
     int cellNum = 0;
 
     // QDialog interface

@@ -291,6 +291,13 @@ void frmBalanceBox_W::loadSendManuCmd()
 
 void frmBalanceBox_W::balCmdChange()
 {
+    //初次不切换
+    if(firstStartFlag)
+    {
+        firstStartFlag = false;
+        return;
+    }
+
     loopCnt++;
     //指令切换
     QString type = "";
@@ -513,6 +520,7 @@ void frmBalanceBox_W::on_btn_BalStart_clicked()
         ui->btn_BalStart->setEnabled(false);
         ui->cmdOutput->clear();
         cmdLogOut(tr("均衡启动"));
+        firstStartFlag = true;
         if(ui->chk_AutoLoop->isChecked())
         {
             lestAutoGap = LEST_AUTO_GAP_MS;

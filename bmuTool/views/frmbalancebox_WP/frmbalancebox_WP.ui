@@ -10,7 +10,7 @@
     <x>0</x>
     <y>0</y>
     <width>873</width>
-    <height>696</height>
+    <height>705</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -600,7 +600,7 @@
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_4">
                 <item>
-                 <widget class="QCheckBox" name="chk_chRevers">
+                 <widget class="QCheckBox" name="chk_chReverse">
                   <property name="text">
                    <string>交替</string>
                   </property>
@@ -655,7 +655,7 @@
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_5">
                 <item>
-                 <widget class="QCheckBox" name="chk_modRevers">
+                 <widget class="QCheckBox" name="chk_modReverse">
                   <property name="text">
                    <string>交替</string>
                   </property>

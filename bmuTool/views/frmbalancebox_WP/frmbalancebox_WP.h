@@ -1,4 +1,4 @@
-#ifndef FRMBALANCEBOX_WP_H
+﻿#ifndef FRMBALANCEBOX_WP_H
 #define FRMBALANCEBOX_WP_H
 
 #include <QDialog>
@@ -75,7 +75,7 @@ private slots:
 
  void on_chk_chInc_stateChanged(int arg1);
 
- void on_chk_chRevers_stateChanged(int arg1);
+ void on_chk_chReverse_stateChanged(int arg1);
 
  void on_chk_loopVolt_stateChanged(int arg1);
 
@@ -101,6 +101,7 @@ signals:
 
     int cellNum = 0;
 
+    bool firstStartFlag = false;
 
     // QDialog interface
 public slots:

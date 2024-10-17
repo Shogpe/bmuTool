@@ -612,7 +612,7 @@
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_4">
            <property name="spacing">
-            <number>5</number>
+            <number>2</number>
            </property>
            <property name="leftMargin">
             <number>5</number>
@@ -660,7 +660,7 @@
            <item>
             <widget class="QGroupBox" name="gp_loopTime">
              <property name="title">
-              <string>时间配置</string>
+              <string>非自动循环-时间配置</string>
              </property>
              <layout class="QVBoxLayout" name="verticalLayout_2">
               <property name="spacing">
@@ -670,7 +670,7 @@
                <number>5</number>
               </property>
               <property name="topMargin">
-               <number>3</number>
+               <number>2</number>
               </property>
               <property name="rightMargin">
                <number>5</number>
