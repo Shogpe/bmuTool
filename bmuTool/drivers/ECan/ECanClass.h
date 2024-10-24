@@ -1,4 +1,4 @@
-#ifndef __ECANCLASSH_
+﻿#ifndef __ECANCLASSH_
 #define __ECANCLASSH_
 
 // Inclusion of the ECanVci header file
@@ -30,8 +30,8 @@
 
 //can_proto_ver变量在每一个会用到的类里同名，所以放心用宏
 #define BMUPRO(NUM)     (can_proto_ver == NUM)
-#define BMUPRO_IS_V2()    (can_proto_ver == PRO_MERGE || can_proto_ver == PRO_WATER || can_proto_ver == PRO_WATER_PLUS)
-#define BMUPRO_IS_V1()    (can_proto_ver == PRO_ACTIVE_AND_PASSIVE)
+#define BMUPRO_IS_V2()  (can_proto_ver == PRO_MERGE || can_proto_ver == PRO_WATER || can_proto_ver == PRO_WATER_PLUS)
+#define BMUPRO_IS_V1()  (can_proto_ver == PRO_ACTIVE_AND_PASSIVE)
 
 enum CAN_BAUDRATE {
     CAN_10K = 1,  // 10k

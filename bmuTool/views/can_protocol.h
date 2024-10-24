@@ -1,4 +1,4 @@
-/*******************************************************************************
+﻿/*******************************************************************************
 *         Copyright(c) 2017-2018, GreenPower Technology Co., Ltd.
 *                        ALL RIGHTS RESERVED
 *
@@ -130,6 +130,11 @@
 #define BMSP_VALUE_DISCHG_CELL13_15 0x01B  // 读取单体电池13-15放电电量
 #define BMSP_VALUE_DISCHG_CELL16_18 0x01C  // 读取单体电池16-18放电电量
 
+#define BMSP_VALUE_FAN_FB           0x030  // 读取风扇回读信息
+#define BMSP_VALUE_PTEMP_EXPEND     0x031  // 读取极柱温度扩展信息
+#define BMSP_VALUE_PCB_TEMP         0x032  // 读取pcb温度
+
+
 #define BMSP_VALUE_BALANCE_STATUS    0x101  // 读取电池均衡状态
 #define BMSP_VALUE_BMU_VERSION       0x102  // 读取BMU硬软件版本
 #define BMSP_VALUE_BMU_RUN_STATE     0x103  // 读取BMU运行状态
@@ -197,6 +202,7 @@ typedef struct {
 #define SYS_MAX_BMU_CellNum  64  // 最大单体个数
 #define SYS_MAX_BMU_PackTNum 64  // 最大模组温度个数
 #define SYS_MAX_BMU_PoleTNum 4   // 最大极柱温度个数
+#define SYS_MAX_BMU_PCBTEMP  4   // 最大pcb温度个数
 #define SYS_Modules_WATER    4       // 液冷协议最大模块数
 #define SYS_ModuleCellNum_WATER  (bmu_data.u8_NcellU)  // 液冷协议模块内电池数
 #define SYS_MAX_BMU_TempNum  (SYS_MAX_BMU_PackTNum + SYS_MAX_BMU_PoleTNum)
@@ -226,6 +232,7 @@ typedef struct {
     double Ucell[SYS_MAX_BMU_CellNum];          // 单体电压
     double Tcell[SYS_MAX_BMU_PackTNum];         // 电池温度
     double Tpole[SYS_MAX_BMU_PoleTNum];         // 极柱温度
+    double Tpcb[SYS_MAX_BMU_PCBTEMP];         // 极柱温度
     double Trise;                               // 温升
     double BalanceIa;                           // 均衡电流
     double Balance24;                           // 均衡24V电压
@@ -269,6 +276,13 @@ typedef struct {
     double UcellMinHisId;
     double UcellMinHis;
 
+    uint8_t u8Fan1Stat;
+    uint8_t u8Fan1Pwm;
+    uint8_t u8Fan1Frq;
+
+    uint8_t u8Fan2Stat;
+    uint8_t u8Fan2Pwm;
+    uint8_t u8Fan2Frq;
 } BMU_DATA_T;
 
 
@@ -386,6 +400,14 @@ typedef struct
     double  d_UcellMinHis;
 
     bool bl_isWaterVersion;
+
+    uint8_t u8Fan1Stat;
+    uint8_t u8Fan1Pwm;
+    uint8_t u8Fan1Frq;
+
+    uint8_t u8Fan2Stat;
+    uint8_t u8Fan2Pwm;
+    uint8_t u8Fan2Frq;
 
 }WM_BMU_DATA_T;
 

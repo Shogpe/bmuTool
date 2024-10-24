@@ -150,6 +150,36 @@ void MainForm::SendCANMes_WM(uint8_t id,uint8_t value[8],int ptp, uint8_t pf)
     m_can->Write(msg);
 }
 
+// 主动与被动均衡协议发送接口
+void MainForm::SendCANMes_AP(uint8_t id,uint8_t value[8],int ptp)
+{
+    uint8_t bmu_id = id;
+    can_message_t msg;
+    if (ptp) {
+        msg.id = 0x0C00F100 | bmu_id;
+    } else {
+        msg.id = 0x0C02F1FF;
+    }
+    msg.dlc = 8;
+    msg.RTR = 0;
+    msg.IDE = 1;
+    memset(msg.data, 0, msg.dlc);
+
+    msg.data[0] = value[0];
+    msg.data[1] = value[1];
+
+    msg.data[2] = value[2];
+    msg.data[3] = value[3];
+
+    msg.data[4] = value[4];
+    msg.data[5] = value[5];
+
+    msg.data[6] = value[6];
+    msg.data[7] = value[7];
+
+    m_can->Write(msg);
+}
+
 void MainForm::SendMesGetALLAddr(int proVersion)
 {
     can_message_t msg;
@@ -186,9 +216,19 @@ void MainForm::menuClicked() {
     }else if(act->objectName() == "reset_addr")
     {
         if(myHelper::ShowMessageBoxQuesion(tr("是否重置地址？")) == QDialog::Accepted){
-            uint8_t value[8] = {0xA5,0xAA,0x55,0xAA};
-            // 仅广播写
-            SendCANMes_WM(0xFF,value,0,0xD0);
+            if(BMUPRO_IS_V1())
+            {
+                uint8_t value[8] = {0x24,0x00,0xAA,0x55,0xAA};
+                // 仅广播写
+                SendCANMes_AP(0xFF,value,0);
+            }
+            if(BMUPRO_IS_V2())
+            {
+                uint8_t value[8] = {0xA5,0xAA,0x55,0xAA};
+                // 仅广播写
+                SendCANMes_WM(0xFF,value,0,0xD0);
+            }
+
         }
     }
 }
@@ -210,8 +250,17 @@ void MainForm::AutoSearchAddr(bool ok)
         case 0:
             {
                 // 触发重新寻址 -- 广播
-                uint8_t value[8] = {0xA5,0xAA,0x55,0xAA};
-                SendCANMes_WM(0xFF,value,0,0xD0);
+                if(BMUPRO_IS_V1())
+                {
+                    uint8_t value[8] = {0x24,0x00,0xAA,0x55,0xAA};
+                    SendCANMes_AP(0xFF,value,0);
+                }
+                if(BMUPRO_IS_V2())
+                {
+                    uint8_t value[8] = {0xA5,0xAA,0x55,0xAA};
+                    SendCANMes_WM(0xFF,value,0,0xD0);
+                }
+
                 step = 1;
                 timerForUI.stop();
                 bool ok;
@@ -240,72 +289,154 @@ void MainForm::AutoSearchAddr(bool ok)
                 }
 
                 // 对当前addrin电平为高的板卡进行寻址--广播
-                uint8_t value[8] = {0xA5,0x55};
-                value[3] = ID;
-                SendCANMes_WM(0xFF,value,0,0xD0);
+                // 触发重新寻址 -- 广播
+                if(BMUPRO_IS_V1())
+                {
+                    uint8_t value[8] = {0x24,0x00,0x55};
+                    value[4] = ID;
+                    SendCANMes_AP(0xFF,value,0);
+                }
+                if(BMUPRO_IS_V2())
+                {
+                    uint8_t value[8] = {0xA5,0x55};
+                    value[3] = ID;
+                    SendCANMes_WM(0xFF,value,0,0xD0);
+                }
+
                 memset(rxSearchIdTemp,0,8);
                 step = 2;
                 break;
             }
         case 2:
             {   // 收到寻址确认命令
-                if(rxSearchIdTemp[0] == 0xA5 &&
-                   rxSearchIdTemp[1] == 0x55 &&
-                   rxSearchIdTemp[3] == ID){
+                if(BMUPRO_IS_V1())
+                {
+                    if(rxSearchIdTemp[0] == 0xA4 &&
+                       rxSearchIdTemp[1] == 0x00 &&
+                       rxSearchIdTemp[2] == 0x55 &&
+                       rxSearchIdTemp[4] == ID){
 
-                    // 将当前ID的板子的地址电平输出为高
-                    uint8_t value[8] = {0xA5,0x33,0x01,0x00};
-                    // 仅点对点写
-                    SendCANMes_WM(ID,value,1,0xD0);
-                    memset(rxSearchIdTemp,0,8);
+                        // 将当前ID的板子的地址电平输出为高
+                        uint8_t value[8] = {0x24,0x00,0x33,0x01,0x00};
+                        // 仅点对点写
+                        SendCANMes_AP(ID,value,1);
+                        memset(rxSearchIdTemp,0,8);
 
-                    if(ID == start_id){
-                        timerForUI.stop();
-                        myHelper::ShowMessageBoxInfo(tr("请将第一块板子Addr_IN拉高"));
-                        timerForUI.start();
+                        if(ID == start_id){
+                            timerForUI.stop();
+                            myHelper::ShowMessageBoxInfo(tr("请将第一块板子Addr_IN拉高"));
+                            timerForUI.start();
+                        }
+
+                        ID++;
+                        step = 3;
+                    }else{
+                        step = 5;
                     }
+                }
+                if(BMUPRO_IS_V2())
+                {
+                    if(rxSearchIdTemp[0] == 0xA5 &&
+                       rxSearchIdTemp[1] == 0x55 &&
+                       rxSearchIdTemp[3] == ID){
 
-                    ID++;
-                    step = 3;
-                }else{
-                    step = 5;
+                        // 将当前ID的板子的地址电平输出为高
+                        uint8_t value[8] = {0xA5,0x33,0x01,0x00};
+                        // 仅点对点写
+                        SendCANMes_WM(ID,value,1,0xD0);
+                        memset(rxSearchIdTemp,0,8);
+
+                        if(ID == start_id){
+                            timerForUI.stop();
+                            myHelper::ShowMessageBoxInfo(tr("请将第一块板子Addr_IN拉高"));
+                            timerForUI.start();
+                        }
+
+                        ID++;
+                        step = 3;
+                    }else{
+                        step = 5;
+                    }
                 }
                 break;
             }
         case 3:
             {
-                // 收到电平升高成功的回复
-                if(rxSearchIdTemp[0] == 0xA5 &&
-                   rxSearchIdTemp[1] == 0x33 &&
-                   rxSearchIdTemp[2] == 0x01){
+                if(BMUPRO_IS_V1())
+                {
+                    // 收到电平升高成功的回复
+                    if(rxSearchIdTemp[0] == 0xA4 &&
+                       rxSearchIdTemp[1] == 0x00 &&
+                       rxSearchIdTemp[2] == 0x33 &&
+                       rxSearchIdTemp[2] == 0x01){
 
-                    if(ID>=(start_id+2)){
-                        // 将当前ID-1的板子的地址电平输出为低
-                        uint8_t value[8] = {0xA5,0x33,0x00};
-                        // 仅点对点写
-                        SendCANMes_WM(ID-1-1,value,1,0xD0);
-                        memset(rxSearchIdTemp,0,8);
-                        step = 4;
+                        if(ID>=(start_id+2)){
+                            // 将当前ID-1的板子的地址电平输出为低
+                            uint8_t value[8] = {0x24,0x00,0x33,0x00};
+                            // 仅点对点写
+                            SendCANMes_AP(ID-1-1,value,1);
+                            memset(rxSearchIdTemp,0,8);
+                            step = 4;
+                        }else{
+                            step = 1;
+                        }
+
                     }else{
-                        step = 1;
+                        step = 5;
                     }
+                }
+                if(BMUPRO_IS_V2())
+                {
+                    // 收到电平升高成功的回复
+                    if(rxSearchIdTemp[0] == 0xA5 &&
+                       rxSearchIdTemp[1] == 0x33 &&
+                       rxSearchIdTemp[2] == 0x01){
 
-                }else{
-                    step = 5;
+                        if(ID>=(start_id+2)){
+                            // 将当前ID-1的板子的地址电平输出为低
+                            uint8_t value[8] = {0xA5,0x33,0x00};
+                            // 仅点对点写
+                            SendCANMes_WM(ID-1-1,value,1,0xD0);
+                            memset(rxSearchIdTemp,0,8);
+                            step = 4;
+                        }else{
+                            step = 1;
+                        }
+
+                    }else{
+                        step = 5;
+                    }
                 }
                 break;
             }
         case 4:
             {
-                // 收到电平拉低成功的回复
-                if(rxSearchIdTemp[0] == 0xA5 &&
-                   rxSearchIdTemp[1] == 0x33 &&
-                   rxSearchIdTemp[2] == 0x00){
+                if(BMUPRO_IS_V1())
+                {
+                    // 收到电平拉低成功的回复
+                    if(rxSearchIdTemp[0] == 0xA4 &&
+                       rxSearchIdTemp[1] == 0x00 &&
+                       rxSearchIdTemp[2] == 0x33 &&
+                       rxSearchIdTemp[3] == 0x00){
 
-                    memset(rxSearchIdTemp,0,8);
-                    step = 1;
-                }else{
-                    step = 5;
+                        memset(rxSearchIdTemp,0,8);
+                        step = 1;
+                    }else{
+                        step = 5;
+                    }
+                }
+                if(BMUPRO_IS_V2())
+                {
+                    // 收到电平拉低成功的回复
+                    if(rxSearchIdTemp[0] == 0xA5 &&
+                       rxSearchIdTemp[1] == 0x33 &&
+                       rxSearchIdTemp[2] == 0x00){
+
+                        memset(rxSearchIdTemp,0,8);
+                        step = 1;
+                    }else{
+                        step = 5;
+                    }
                 }
                 break;
             }
@@ -400,6 +531,12 @@ void MainForm::recvieCANData(can_message_t &msg)
             }else if(CanPacket.id.ProtoNo == BMSP_PROTNO){
                 if (CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_GET_REPLY && CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_SET_REPLY &&
                     CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_READ_REPLY&& CanPacket.u8MsgType != BMSP_MSGTYPE_AUTO_LOAD) {
+                    if(value_type == BMSP_MSGTYPE_BYTE_SET_REPLY){
+                        memcpy(rxSearchIdTemp,&msg.data[0],8);
+                        goOn = false;
+                    }else{
+                        goOn = true;
+                    }
                 }else{
                     if(CanPacket.u8MsgType == BMSP_MSGTYPE_AUTO_LOAD){
                         // 主动均衡版本APP主动上传报文
@@ -925,7 +1062,7 @@ void MainForm::uiChange()
             ui->tb_BMUStatus->setColumnCount(5);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
-        ui->pb_autoAddr->hide();
+        ui->pb_autoAddr->show();
     }else if (BMUPRO(PRO_MERGE)){
         if(ui->tb_BMUStatus->columnCount() == 5){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};

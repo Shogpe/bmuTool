@@ -261,6 +261,7 @@ private slots:
     void RefreshDevList(void);
     void SendMesGetALLAddr(int proVersion);
     void SendCANMes_WM(uint8_t id,uint8_t value[8],int ptp, uint8_t pf);
+    void SendCANMes_AP(uint8_t id,uint8_t value[8],int ptp);
 
     void UpDateBootStatusUI();
     void UpDateBMUStatusUI();

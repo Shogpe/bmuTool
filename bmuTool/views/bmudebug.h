@@ -92,6 +92,13 @@ public:
 
     bool sleepFlag = false;
 
+    //ui 扩展flag
+    bool uiExFlagTPole = false; //极柱温度3、4的ui扩展
+    bool uiExFlagTPCB  = false; //pcb温度的ui扩展
+    bool uiExFlagFanFB = false; //风机反馈信息的ui扩展
+    void uiExpendUpdateForBMU(BMU_DATA_T*   pBmuData);
+    void uiExpendUpdateForBMU(WM_BMU_DATA_T* pBmuData);
+
 private slots:
     void on_tableView_customContextMenuRequested(const QPoint &pos);
 

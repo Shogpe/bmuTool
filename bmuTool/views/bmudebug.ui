@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>500</width>
-    <height>500</height>
+    <width>899</width>
+    <height>607</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -413,7 +413,27 @@
          </widget>
         </item>
         <item>
+         <widget class="QLineEdit" name="ld_FanFB1">
+          <property name="text">
+           <string>风机1-未收到任何数据</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="ld_FanFB2">
+          <property name="text">
+           <string>风机2-未收到任何数据</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QGroupBox" name="gInfo">
+          <property name="minimumSize">
+           <size>
+            <width>165</width>
+            <height>0</height>
+           </size>
+          </property>
           <property name="title">
            <string>均衡信息</string>
           </property>
@@ -443,7 +463,7 @@
                <rect>
                 <x>0</x>
                 <y>0</y>
-                <width>142</width>
+                <width>144</width>
                 <height>354</height>
                </rect>
               </property>
@@ -874,7 +894,7 @@
            <property name="geometry">
             <rect>
              <x>0</x>
-             <y>0</y>
+             <y>-198</y>
              <width>126</width>
              <height>695</height>
             </rect>

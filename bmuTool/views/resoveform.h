@@ -26,9 +26,9 @@ class ResoveForm : public QWidget {
     Ui::ResoveForm *ui;
 
     //主动均衡
-    QList<QString> BmuStateStr_a = {tr("存储地址与拨码地址不一致"),tr("地址锁定"),tr("干接点开路"),tr("风机开机"),
+    QList<QString> BmuStateStr_a = {tr("存储地址与拨码地址不一致"),tr("地址锁定/使用自动地址"),tr("干接点开路"),tr("风机开机"),
                                  tr("+5V 辅源状态正常"),tr(""),tr(""),tr(""),
-                                 tr("自动寻址完成"),tr("地址未锁定"),tr("干接点闭合"),tr("风机关机"),
+                                 tr("自动寻址完成"),tr("地址未锁定/使用拨码地址"),tr("干接点闭合"),tr("风机关机"),
                                  tr("+5V 辅源状态异常"),tr(""),tr(""),tr("")};
 
     QList<QString> BmuBalErrStr_a = {tr("1.25V 参考电压错误"),tr("均衡前正母线电压错误"),tr("均衡电流异常"),tr("24V母线电压超范围"),

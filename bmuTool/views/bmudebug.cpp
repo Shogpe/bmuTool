@@ -583,6 +583,7 @@ void bmuDebug::sendData()
     extremunmform->showData(map);
 }
 
+
 // 根据版本修改界面
 void bmuDebug::uiChange() {
     can_proto_ver = ui->cbProtoVer->currentIndex();
@@ -591,6 +592,10 @@ void bmuDebug::uiChange() {
     ui->tabWidget->setTabVisible(1,false);
     ui->tabWidget->setTabVisible(2,false);
     ui->tabWidget->setTabVisible(3,false);
+
+    uiExFlagTPole = false;//扩展极柱温度，仅在接收到后才展示
+    uiExFlagTPCB  = false;//主动均衡的pcb温度，仅在接收到后才显示
+    uiExFlagFanFB = false;//风机反馈信息，仅在接收到后才显示
 
     if (BMUPRO(PRO_ACTIVE_AND_PASSIVE)) {
         ui->tabWidget->setTabVisible(3,TRUE);
@@ -604,7 +609,9 @@ void bmuDebug::uiChange() {
         ui->Tpole_2->setPrefix(tr("负极柱温度"));
         ui->Tpole_3->hide();
         ui->Tpole_4->hide();
-
+        ui->ld_FanFB1->hide();
+        ui->ld_FanFB2->hide();
+        ui->cb_currView->hide();
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
         allList.append(ui->gInfo->findChildren<QWidget*>());
@@ -641,17 +648,19 @@ void bmuDebug::uiChange() {
         ui->tw_BalOverView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         ui->tw_BalOverView->setAlternatingRowColors(true);
         ui->tw_WPBalOverView->hide();
-        ui->Tpole_1->setPrefix(tr("正极柱温度"));
-        ui->Tpole_2->setPrefix(tr("负极柱温度"));
-        ui->Tpole_3->hide();
-        ui->Tpole_4->hide();
-
+        ui->Tpole_1->setPrefix(tr("A极柱温度"));
+        ui->Tpole_2->setPrefix(tr("B极柱温度"));
+        ui->Tpole_3->setPrefix(tr("C极柱温度"));
+        ui->Tpole_4->setPrefix(tr("D极柱温度"));
+        ui->ld_FanFB1->hide();
+        ui->ld_FanFB2->hide();
+        ui->cb_currView->hide();
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
         allList.append(ui->gInfo->findChildren<QWidget*>());
 
         QList<QWidget*> hideList;
-        hideList << ui->setNTcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
+        hideList << ui->setNTcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance<<ui->PCBBalT1<<ui->PCBBalT2
                  << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance<<ui->fanControl
                  << ui->pb_bomaCtrl<<ui->pb_StartPBalance_merge << ui->pb_StartPBalance_waterPlus;
         foreach (QWidget* w, allList) {
@@ -675,7 +684,9 @@ void bmuDebug::uiChange() {
         ui->Tpole_2->setPrefix(tr("负极柱温度"));
         ui->Tpole_3->hide();
         ui->Tpole_4->hide();
-
+        ui->ld_FanFB1->hide();
+        ui->ld_FanFB2->hide();
+        ui->cb_currView->hide();
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
         allList.append(ui->gInfo->findChildren<QWidget*>());
@@ -683,7 +694,7 @@ void bmuDebug::uiChange() {
         QList<QWidget*> hideList;
         hideList << ui->setNTcell << ui->setNUcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance
                  << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance
-                 << ui->pb_StartPBalance_water << ui->pb_StartPBalance_waterPlus;
+                 << ui->pb_StartPBalance_water << ui->pb_StartPBalance_waterPlus<<ui->PCBBalT1<<ui->PCBBalT2;
         foreach (QWidget* w, allList) {
             if (hideList.contains(w))
                 w->hide();
@@ -708,7 +719,9 @@ void bmuDebug::uiChange() {
         ui->Tpole_3->show();
         ui->Tpole_4->show();
         ui->ld_BalanceBusState->hide();
-
+        ui->ld_FanFB1->hide();
+        ui->ld_FanFB2->hide();
+        ui->cb_currView->show();
         QList<QWidget*> allList;
         allList.append(ui->gCommand->findChildren<QWidget*>());
         allList.append(ui->gInfo->findChildren<QWidget*>());
@@ -1374,6 +1387,151 @@ void bmuDebug::expendStatUpdate(uint16_t* balNewMod)
     }
 }
 
+void bmuDebug::uiExpendUpdateForBMU(BMU_DATA_T* pBmuData)
+{
+    if(uiExFlagTPole)
+    {
+        ui->Tpole_1->show();
+        ui->Tpole_2->show();
+        ui->Tpole_3->show();
+        ui->Tpole_4->show();
+        ui->Tpole_1->setPrefix(tr("极柱温度1"));
+        ui->Tpole_2->setPrefix(tr("极柱温度2"));
+        ui->Tpole_3->setPrefix(tr("极柱温度3"));
+        ui->Tpole_4->setPrefix(tr("极柱温度4"));
+
+        ui->Tpole_3->setValue(pBmuData->Tpole[2]);
+        ui->Tpole_4->setValue(pBmuData->Tpole[3]);
+    }
+
+    if(uiExFlagTPCB)
+    {
+        ui->PCBBalT1->show();
+        ui->PCBBalT2->show();
+
+        ui->PCBBalT1->setText(tr("PCB均衡温度1: %1℃").arg(pBmuData->Tpcb[0]));
+        ui->PCBBalT2->setText(tr("PCB均衡温度2: %1℃").arg(pBmuData->Tpcb[1]));
+    }
+
+    if(uiExFlagFanFB)
+    {
+        ui->ld_FanFB1->show();
+        ui->ld_FanFB2->show();
+
+        if((pBmuData->u8Fan1Stat & 0xF0) == 0xA0)
+        {
+            if(pBmuData->u8Fan1Stat == 0xA0)
+            {
+                ui->ld_FanFB1->setText(tr("风机1-未开启"));
+            }
+            if(pBmuData->u8Fan1Stat == 0xAA)
+            {
+                ui->ld_FanFB1->setText(tr("风机1-异常 %1% %2Hz")
+                                       .arg(pBmuData->u8Fan1Pwm)
+                                       .arg(pBmuData->u8Fan1Frq));
+            }
+            if(pBmuData->u8Fan1Stat == 0xA5)
+            {
+                ui->ld_FanFB1->setText(tr("风机1-正常 %1% %2Hz")
+                                       .arg(pBmuData->u8Fan1Pwm)
+                                       .arg(pBmuData->u8Fan1Frq));
+            }
+        }
+
+        if((pBmuData->u8Fan2Stat & 0xF0) == 0xA0)
+        {
+            if(pBmuData->u8Fan2Stat == 0xA0)
+            {
+                ui->ld_FanFB2->setText(tr("风机2-未开启"));
+            }
+            if(pBmuData->u8Fan2Stat == 0xAA)
+            {
+                ui->ld_FanFB2->setText(tr("风机2-异常 %1% %2Hz")
+                                       .arg(pBmuData->u8Fan2Pwm)
+                                       .arg(pBmuData->u8Fan2Frq));
+            }
+            if(pBmuData->u8Fan2Stat == 0xA5)
+            {
+                ui->ld_FanFB2->setText(tr("风机2-正常 %1% %2Hz")
+                                       .arg(pBmuData->u8Fan2Pwm)
+                                       .arg(pBmuData->u8Fan2Frq));
+            }
+        }
+    }
+}
+
+void bmuDebug::uiExpendUpdateForBMU(WM_BMU_DATA_T* pBmuData)
+{
+    if(uiExFlagTPole)
+    {
+        ui->Tpole_1->show();
+        ui->Tpole_2->show();
+        ui->Tpole_3->show();
+        ui->Tpole_4->show();
+        ui->Tpole_1->setPrefix(tr("极柱温度1"));
+        ui->Tpole_2->setPrefix(tr("极柱温度2"));
+        ui->Tpole_3->setPrefix(tr("极柱温度3"));
+        ui->Tpole_4->setPrefix(tr("极柱温度4"));
+
+        ui->Tpole_3->setValue(pBmuData->d_Tpole[2]);
+        ui->Tpole_4->setValue(pBmuData->d_Tpole[3]);
+    }
+
+    if(uiExFlagTPCB)
+    {
+        ui->PCBBalT1->show();
+        ui->PCBBalT2->show();
+
+        ui->PCBBalT1->setText(tr("PCB均衡温度1: %1℃").arg(pBmuData->d_PCBT1));
+        ui->PCBBalT2->setText(tr("PCB均衡温度2: %1℃").arg(pBmuData->d_PCBT2));
+    }
+
+    if(uiExFlagFanFB)
+    {
+        ui->ld_FanFB1->show();
+        ui->ld_FanFB2->show();
+        if((pBmuData->u8Fan1Stat & 0xF0) == 0xA0)
+        {
+            if(pBmuData->u8Fan1Stat == 0xA0)
+            {
+                ui->ld_FanFB1->setText(tr("风机1-未开启"));
+            }
+            if(pBmuData->u8Fan1Stat == 0xAA)
+            {
+                ui->ld_FanFB1->setText(tr("风机1-异常 %1% %2Hz")
+                                       .arg(pBmuData->u8Fan1Pwm)
+                                       .arg(pBmuData->u8Fan1Frq));
+            }
+            if(pBmuData->u8Fan1Stat == 0xA5)
+            {
+                ui->ld_FanFB1->setText(tr("风机1-正常 %1% %2Hz")
+                                       .arg(pBmuData->u8Fan1Pwm)
+                                       .arg(pBmuData->u8Fan1Frq));
+            }
+        }
+
+        if((pBmuData->u8Fan2Stat & 0xF0) == 0xA0)
+        {
+            if(pBmuData->u8Fan2Stat == 0xA0)
+            {
+                ui->ld_FanFB2->setText(tr("风机2-未开启"));
+            }
+            if(pBmuData->u8Fan2Stat == 0xAA)
+            {
+                ui->ld_FanFB2->setText(tr("风机2-异常 %1% %2Hz")
+                                       .arg(pBmuData->u8Fan2Pwm)
+                                       .arg(pBmuData->u8Fan2Frq));
+            }
+            if(pBmuData->u8Fan2Stat == 0xA5)
+            {
+                ui->ld_FanFB2->setText(tr("风机2-正常 %1% %2Hz")
+                                       .arg(pBmuData->u8Fan2Pwm)
+                                       .arg(pBmuData->u8Fan2Frq));
+            }
+        }
+    }
+}
+
 void bmuDebug::uiUpdate() {   
     ui->statusCount->setText(QString("TX: %1,RX: %2").arg(m_tx_count).arg(m_rx_count));
 
@@ -1440,6 +1598,8 @@ void bmuDebug::uiUpdate() {
         statUpdate(pBmuData->Status & 0x00FF,
                    (pBmuData->Status>>8) & 0x00FF,
                    pBmuData->Err);
+
+        uiExpendUpdateForBMU(pBmuData);
 
         if(statusBarMulChl == ch_BMUVersion)
         {
@@ -1533,8 +1693,6 @@ void bmuDebug::uiUpdate() {
         ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
         ui->BalIa->setText(tr("均衡总电流: %1A").arg(pBmuData->A_BlcInfo_1.d_TotalCur));        
         ui->BalErr->setText(tr("均衡断线: 0x%1").arg(pBmuData->u64_OpenLineCH,0,16).toUpper());           
-        ui->PCBBalT1->setText(tr("PCB均衡温度1: %1℃").arg(pBmuData->d_PCBT1));
-        ui->PCBBalT2->setText(tr("PCB均衡温度2: %1℃").arg(pBmuData->d_PCBT2));
         if(pBmuData->u64_OpenLineCH)
         {
             ui->BalErr->setStyleSheet("color:red");
@@ -1547,6 +1705,8 @@ void bmuDebug::uiUpdate() {
         statUpdate(pBmuData->u16_Status&0x00FF,
                    pBmuData->A_BlcInfo_1.u16_Alarm,
                    pBmuData->u16_BMUAlarm);
+
+        uiExpendUpdateForBMU(pBmuData);
 
         if(statusBarMulChl == ch_BMUVersion)
         {
@@ -1628,8 +1788,6 @@ void bmuDebug::uiUpdate() {
         ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
         ui->BalIa->setText(tr("均衡总电流: %1A").arg(pBmuData->A_BlcInfo_1.d_TotalCur));
         ui->BalErr->setText(tr("均衡断线: 0x%1").arg(pBmuData->u64_OpenLineCH,0,16).toUpper());
-        ui->PCBBalT1->setText(tr("PCB均衡温度1: %1℃").arg(pBmuData->d_PCBT1));
-        ui->PCBBalT2->setText(tr("PCB均衡温度2: %1℃").arg(pBmuData->d_PCBT2));
         if(pBmuData->u64_OpenLineCH)
         {
             ui->BalErr->setStyleSheet("color:red");
@@ -1642,6 +1800,8 @@ void bmuDebug::uiUpdate() {
         statUpdate(pBmuData->u16_Status&0x00FF,
                    pBmuData->A_BlcInfo_1.u16_Alarm,
                    pBmuData->u16_BMUAlarm);
+
+        uiExpendUpdateForBMU(pBmuData);
 
         #if ENABLE_DEBUG_CMD
         {
@@ -1821,6 +1981,8 @@ void bmuDebug::uiUpdate() {
                    pBmuData->u16_BalAlarm,
                    pBmuData->u16_BMUAlarm);
 
+        uiExpendUpdateForBMU(pBmuData);
+
         expendStatUpdate(pBmuData->u16_BalAlarm_Mod);
 
         //状态栏
@@ -1971,6 +2133,31 @@ bool bmuDebug::parseData(can_message_t& msg) {
                 pBmuData->Edischg[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]);
             };
         } break;
+
+        case BMSP_VALUE_FAN_FB:
+            uiExFlagFanFB = true;
+            pBmuData->u8Fan1Pwm = CanPacket.u8Data[0];
+            pBmuData->u8Fan2Pwm = CanPacket.u8Data[1];
+
+            pBmuData->u8Fan1Stat = CanPacket.u8Data[2];
+            pBmuData->u8Fan2Stat = CanPacket.u8Data[3];
+
+            pBmuData->u8Fan1Frq = CanPacket.u8Data[4];
+            pBmuData->u8Fan2Frq = CanPacket.u8Data[5];
+            break;
+
+        case BMSP_VALUE_PTEMP_EXPEND:
+            uiExFlagTPole = true;
+            pBmuData->Tpole[2] = pu8ToI16(&CanPacket.u8Data[0]) / 10.0;
+            pBmuData->Tpole[3] = pu8ToI16(&CanPacket.u8Data[2]) / 10.0;
+            break;
+
+        case BMSP_VALUE_PCB_TEMP:
+            uiExFlagTPCB = true;
+            pBmuData->Tpcb[0] = pu8ToI16(&CanPacket.u8Data[2]) / 10.0;
+            pBmuData->Tpcb[1] = pu8ToI16(&CanPacket.u8Data[4]) / 10.0;
+            break;
+
         case BMSP_VALUE_BALANCE_STATUS:  // 0x101均衡状态
             // BMU运行状态-均衡
             pBmuData->BalanceMode = CanPacket.u8Data[0];
@@ -2021,6 +2208,7 @@ bool bmuDebug::parseData(can_message_t& msg) {
         case 0x208:  // 温度数量
             pBmuData->NcellT = pu8ToI16(&CanPacket.u8Data[0]);
             break;
+
         default:
             break;
     }
@@ -2077,6 +2265,7 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             }
             else
             {
+                uiExFlagTPCB = true;
                 pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[0]);              // 状态信息
                 pBmuData->u16_BMUAlarm = pu8ToU16(&CanPacket.u8Data[2]);            // 告警信息
                 pBmuData->d_PCBT1 = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;    // PCB均衡温度1，单位℃
