@@ -208,41 +208,6 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     m_timer->setInterval(100);
     connect(m_timer, &QTimer::timeout, this, &bmuDebug::timerUpdate);
     m_timer->start();
-    ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(ui->BalSet, static_cast<void (QLineEdit::*)(const QPoint& pos)>(&QDoubleSpinBox::customContextMenuRequested), this,
-            [=](const QPoint& pos) {  // Handle global position
-                QPoint globalPos = ui->BalSet->mapToGlobal(pos);
-                // Create menu and insert some actions
-                QMenu myMenu;
-
-                if(BMUPRO(PRO_ACTIVE_AND_PASSIVE))
-                {
-                    inputBalance->CurrentID = ui->canDstAddr->currentData().toInt();
-                    myMenu.addAction(tr("修改"), this, [=]() {
-                        emit ui->pb_StartPBalance->click();
-                    });
-                }
-                else if(BMUPRO(PRO_WATER))
-                {                    
-                    myMenu.addAction(tr("液冷板卡均衡"), this, [=]() {
-                        emit ui->pb_StartPBalance_water->click();
-                    });
-                }
-                else if(BMUPRO(PRO_MERGE))
-                {                    
-                    myMenu.addAction(tr("并充板卡均衡"), this, [=]() {
-                        emit ui->pb_StartPBalance_merge->click();
-                    });
-                }
-                else if(BMUPRO(PRO_WATER_PLUS))
-                {
-                    myMenu.addAction(tr("液冷PLUS板卡均衡"), this, [=]() {
-                        emit ui->pb_StartPBalance_waterPlus->click();
-                    });
-                }
-                // Show context menu at handling position
-                myMenu.exec(globalPos);
-    });
 
 //    ui->BalStatus->setContextMenuPolicy(Qt::CustomContextMenu);
 //    connect(ui->BalStatus, static_cast<void (QLineEdit::*)(const QPoint& pos)>(&QDoubleSpinBox::customContextMenuRequested), this,
@@ -599,9 +564,8 @@ void bmuDebug::uiChange() {
 
     if (BMUPRO(PRO_ACTIVE_AND_PASSIVE)) {
         ui->tabWidget->setTabVisible(3,TRUE);
-        //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
+
         ui->gInfo->setTitle(tr("均衡信息"));
-        ui->info->setText(tr("↓右键修改模式"));
         ui->ld_BalanceBusState->hide();
         ui->tw_BalOverView->hide();
         ui->tw_WPBalOverView->hide();
@@ -637,11 +601,8 @@ void bmuDebug::uiChange() {
         ui->tabWidget->setTabVisible(2,TRUE);
         ui->tabWidget->setTabVisible(3,TRUE);
         #endif
-        //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
-        //ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
 
         //ui->gInfo->setTitle(tr("其他信息"));
-        ui->info->setText(tr("↓右键修改模式"));
         //ui->info->setText("");
         ui->ld_BalanceBusState->show();
         ui->tw_BalOverView->show();
@@ -671,11 +632,8 @@ void bmuDebug::uiChange() {
             }
         }
     }else if (BMUPRO(PRO_MERGE)) {
-        //ui->BalSet->setContextMenuPolicy(Qt::CustomContextMenu);
-        //ui->BalSet->setContextMenuPolicy(Qt::NoContextMenu);
         ui->tabWidget->setTabVisible(3,TRUE);
         //ui->gInfo->setTitle(tr("其他信息"));
-        ui->info->setText(tr("↓右键修改模式"));
         //ui->info->setText("");
         ui->ld_BalanceBusState->show();
         ui->tw_BalOverView->hide();
@@ -707,8 +665,6 @@ void bmuDebug::uiChange() {
 
         ui->tw_WPBalOverView->show();
         ui->tw_BalOverView->hide();
-
-        ui->info->setText(tr("↓右键修改模式"));
 
         ui->tw_WPBalOverView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 

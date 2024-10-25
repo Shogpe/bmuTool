@@ -1,4 +1,4 @@
-#include "singlebmumodel.h"
+﻿#include "singlebmumodel.h"
 #include <QDebug>
 SingleBmuModel::SingleBmuModel(QObject *parent) : QAbstractTableModel(parent) {
     headers = QStringList{

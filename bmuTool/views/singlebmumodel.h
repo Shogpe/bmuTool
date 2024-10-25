@@ -1,4 +1,4 @@
-#ifndef SINGLEBMUMODEL_H
+﻿#ifndef SINGLEBMUMODEL_H
 #define SINGLEBMUMODEL_H
 
 #include <QAbstractTableModel>
