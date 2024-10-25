@@ -92,33 +92,91 @@
         <translation>A</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WP/chchker.ui" line="56"/>
-        <location filename="../views/frmbalancebox_WP/chchker.ui" line="94"/>
-        <location filename="../views/frmbalancebox_WP/chchker.ui" line="132"/>
-        <location filename="../views/frmbalancebox_WP/chchker.ui" line="170"/>
-        <location filename="../views/frmbalancebox_WP/chchker.ui" line="202"/>
+        <location filename="../views/frmbalancebox_WP/chchker.ui" line="62"/>
+        <location filename="../views/frmbalancebox_WP/chchker.ui" line="106"/>
+        <location filename="../views/frmbalancebox_WP/chchker.ui" line="150"/>
+        <location filename="../views/frmbalancebox_WP/chchker.ui" line="194"/>
+        <location filename="../views/frmbalancebox_WP/chchker.ui" line="226"/>
         <source>全选</source>
         <translation>全選</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WP/chchker.ui" line="73"/>
+        <location filename="../views/frmbalancebox_WP/chchker.ui" line="79"/>
         <source>B</source>
         <translation>B</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WP/chchker.ui" line="111"/>
+        <location filename="../views/frmbalancebox_WP/chchker.ui" line="123"/>
         <source>C</source>
         <translation>C</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WP/chchker.ui" line="149"/>
+        <location filename="../views/frmbalancebox_WP/chchker.ui" line="167"/>
         <source>D</source>
         <translation>D</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WP/chchker.ui" line="209"/>
+        <location filename="../views/frmbalancebox_WP/chchker.ui" line="233"/>
         <source>选择奇数通道</source>
         <translation>選擇奇數通道</translation>
+    </message>
+</context>
+<context>
+    <name>CHchker16</name>
+    <message>
+        <location filename="../views/frmbalancebox_M/chchker16.ui" line="14"/>
+        <source>Form</source>
+        <translation>窗體</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/chchker16.ui" line="35"/>
+        <source>L</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/chchker16.ui" line="65"/>
+        <location filename="../views/frmbalancebox_M/chchker16.ui" line="112"/>
+        <location filename="../views/frmbalancebox_M/chchker16.ui" line="144"/>
+        <source>全选</source>
+        <translation>全選</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/chchker16.ui" line="82"/>
+        <source>H</source>
+        <translation>H</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/chchker16.ui" line="151"/>
+        <source>选择奇数通道</source>
+        <translation>選擇奇數通道</translation>
+    </message>
+</context>
+<context>
+    <name>CHchkerSingle</name>
+    <message>
+        <location filename="../views/frmbalancebox_W/chchkerSingle.ui" line="14"/>
+        <source>Form</source>
+        <translation>窗體</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/chchkerSingle.ui" line="35"/>
+        <source>A</source>
+        <translation>A</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/chchkerSingle.ui" line="60"/>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/chchkerSingle.ui" line="85"/>
+        <source>C</source>
+        <translation>C</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/chchkerSingle.ui" line="110"/>
+        <source>D</source>
+        <translation>D</translation>
     </message>
 </context>
 <context>
@@ -319,185 +377,185 @@ li.checked::marker { content: &quot;\2612&quot;; }
 <context>
     <name>MainForm</name>
     <message>
-        <location filename="../views/mainform.ui" line="14"/>
+        <location filename="../views/mainform.ui" line="20"/>
         <source>Form</source>
         <translation>窗體</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="39"/>
+        <location filename="../views/mainform.ui" line="45"/>
         <source>主页面</source>
         <translation>主頁面</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="55"/>
+        <location filename="../views/mainform.ui" line="61"/>
         <source>仅监听</source>
         <translation>仅监听</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="68"/>
+        <location filename="../views/mainform.ui" line="74"/>
         <source>设备列表</source>
         <translation>設備列表</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="114"/>
+        <location filename="../views/mainform.ui" line="120"/>
         <location filename="../views/mainform.cpp" line="44"/>
         <source>自动寻址</source>
         <translation>自動尋址</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="139"/>
+        <location filename="../views/mainform.ui" line="145"/>
         <source>搜寻设备</source>
         <translation>搜尋設備</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="160"/>
+        <location filename="../views/mainform.ui" line="166"/>
         <source>添加设备</source>
         <translation>添加設備</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="199"/>
+        <location filename="../views/mainform.ui" line="205"/>
         <source>设备概述</source>
         <translation>設備概述</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="206"/>
+        <location filename="../views/mainform.ui" line="212"/>
         <source>设置</source>
         <translation>設置</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="240"/>
+        <location filename="../views/mainform.ui" line="246"/>
         <source>协议：</source>
         <translation>協議：</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="256"/>
-        <location filename="../views/mainform.ui" line="260"/>
+        <location filename="../views/mainform.ui" line="262"/>
+        <location filename="../views/mainform.ui" line="266"/>
         <source>BMU主动&amp;被动均衡</source>
         <translation>BMU主動&amp;被動均衡</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="265"/>
+        <location filename="../views/mainform.ui" line="271"/>
         <source>BMU并充</source>
         <translation>BMU並充</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="270"/>
+        <location filename="../views/mainform.ui" line="276"/>
         <source>BMU液冷</source>
         <translation>BMU液冷</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="275"/>
+        <location filename="../views/mainform.ui" line="281"/>
         <source>BMU液冷PLUS</source>
         <translation>BMU液冷PLUS</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="290"/>
+        <location filename="../views/mainform.ui" line="296"/>
         <source>未连接</source>
         <translation>未連接</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="298"/>
+        <location filename="../views/mainform.ui" line="304"/>
         <source>125K</source>
         <translation>125K</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="303"/>
+        <location filename="../views/mainform.ui" line="309"/>
         <source>250K</source>
         <translation>250K</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="308"/>
+        <location filename="../views/mainform.ui" line="314"/>
         <source>500K</source>
         <translation>500K</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="322"/>
+        <location filename="../views/mainform.ui" line="328"/>
         <source>打开CAN接口</source>
         <translation>打開CAN接口</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="325"/>
-        <location filename="../views/mainform.cpp" line="1076"/>
-        <location filename="../views/mainform.cpp" line="1108"/>
-        <location filename="../views/mainform.cpp" line="1144"/>
-        <location filename="../views/mainform.cpp" line="1195"/>
+        <location filename="../views/mainform.ui" line="331"/>
+        <location filename="../views/mainform.cpp" line="1213"/>
+        <location filename="../views/mainform.cpp" line="1245"/>
+        <location filename="../views/mainform.cpp" line="1281"/>
+        <location filename="../views/mainform.cpp" line="1332"/>
         <source>CAN连线</source>
         <translation>CAN連線</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="338"/>
+        <location filename="../views/mainform.ui" line="344"/>
         <source>打开侦听</source>
         <translation>打開偵聽</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="367"/>
+        <location filename="../views/mainform.ui" line="374"/>
         <source>BMU上传状态</source>
         <translation>BMU上傳狀態</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="400"/>
-        <location filename="../views/mainform.ui" line="521"/>
+        <location filename="../views/mainform.ui" line="407"/>
+        <location filename="../views/mainform.ui" line="528"/>
         <source>刷新</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="445"/>
-        <location filename="../views/mainform.cpp" line="924"/>
-        <location filename="../views/mainform.cpp" line="931"/>
-        <location filename="../views/mainform.cpp" line="938"/>
-        <location filename="../views/mainform.cpp" line="945"/>
+        <location filename="../views/mainform.ui" line="452"/>
+        <location filename="../views/mainform.cpp" line="1061"/>
+        <location filename="../views/mainform.cpp" line="1068"/>
+        <location filename="../views/mainform.cpp" line="1075"/>
+        <location filename="../views/mainform.cpp" line="1082"/>
         <source>ID地址</source>
         <translation>ID地址</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="450"/>
-        <location filename="../views/mainform.cpp" line="924"/>
-        <location filename="../views/mainform.cpp" line="931"/>
-        <location filename="../views/mainform.cpp" line="938"/>
-        <location filename="../views/mainform.cpp" line="945"/>
+        <location filename="../views/mainform.ui" line="457"/>
+        <location filename="../views/mainform.cpp" line="1061"/>
+        <location filename="../views/mainform.cpp" line="1068"/>
+        <location filename="../views/mainform.cpp" line="1075"/>
+        <location filename="../views/mainform.cpp" line="1082"/>
         <source>拨码地址</source>
         <translation>撥碼地址</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="455"/>
-        <location filename="../views/mainform.cpp" line="924"/>
-        <location filename="../views/mainform.cpp" line="931"/>
-        <location filename="../views/mainform.cpp" line="938"/>
-        <location filename="../views/mainform.cpp" line="945"/>
+        <location filename="../views/mainform.ui" line="462"/>
+        <location filename="../views/mainform.cpp" line="1061"/>
+        <location filename="../views/mainform.cpp" line="1068"/>
+        <location filename="../views/mainform.cpp" line="1075"/>
+        <location filename="../views/mainform.cpp" line="1082"/>
         <source>通信地址</source>
         <translation>通信地址</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="460"/>
-        <location filename="../views/mainform.cpp" line="924"/>
-        <location filename="../views/mainform.cpp" line="931"/>
-        <location filename="../views/mainform.cpp" line="938"/>
-        <location filename="../views/mainform.cpp" line="945"/>
+        <location filename="../views/mainform.ui" line="467"/>
+        <location filename="../views/mainform.cpp" line="1061"/>
+        <location filename="../views/mainform.cpp" line="1068"/>
+        <location filename="../views/mainform.cpp" line="1075"/>
+        <location filename="../views/mainform.cpp" line="1082"/>
         <source>状态信息(H)</source>
         <translation>狀態信息(H)</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="465"/>
+        <location filename="../views/mainform.ui" line="472"/>
         <source>        MCU_ID(H)        </source>
         <translation>        MCU_ID(H)        </translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="488"/>
+        <location filename="../views/mainform.ui" line="495"/>
         <source>Boot上传状态</source>
         <translation>Boot上傳狀態</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="548"/>
+        <location filename="../views/mainform.ui" line="555"/>
         <source>是否处于Boot</source>
         <translation>是否處於Boot</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="553"/>
+        <location filename="../views/mainform.ui" line="560"/>
         <source>进入Boot计数</source>
         <translation>進入Boot計數</translation>
     </message>
     <message>
-        <location filename="../views/mainform.ui" line="558"/>
+        <location filename="../views/mainform.ui" line="565"/>
         <source>Boot版本</source>
         <translation>Boot版本</translation>
     </message>
@@ -512,172 +570,173 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation>廣播獲取ID幀，刷新設備列表</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="173"/>
+        <location filename="../views/mainform.cpp" line="203"/>
         <source>请求板卡地址报文发送失败</source>
         <translation>請求板卡地址報文發送失敗</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="175"/>
+        <location filename="../views/mainform.cpp" line="205"/>
         <source>请求板卡地址报文发送成功</source>
         <translation>請求板卡地址報文發送成功</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="183"/>
+        <location filename="../views/mainform.cpp" line="213"/>
         <source>是否进行自动寻址？</source>
         <translation>是否進行自動尋址？</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="188"/>
+        <location filename="../views/mainform.cpp" line="218"/>
         <source>是否重置地址？</source>
         <translation>是否重置地址？</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="218"/>
+        <location filename="../views/mainform.cpp" line="267"/>
         <source>请填入起始ID</source>
         <translation>請填入起始ID</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="223"/>
+        <location filename="../views/mainform.cpp" line="272"/>
         <source>起始ID设置异常</source>
         <translation>起始ID設置異常</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="223"/>
+        <location filename="../views/mainform.cpp" line="272"/>
         <source>错误</source>
         <translation>錯誤</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="238"/>
+        <location filename="../views/mainform.cpp" line="287"/>
         <source>请将第一块板子Addr_IN拉低</source>
         <translation>請將第一塊板子Addr_IN拉低</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="264"/>
+        <location filename="../views/mainform.cpp" line="327"/>
+        <location filename="../views/mainform.cpp" line="351"/>
         <source>请将第一块板子Addr_IN拉高</source>
         <translation>請將第一塊板子Addr_IN拉高</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="319"/>
+        <location filename="../views/mainform.cpp" line="450"/>
         <source>搜寻结束</source>
         <translation>搜尋結束</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="330"/>
-        <location filename="../views/mainform.cpp" line="1097"/>
-        <location filename="../views/mainform.cpp" line="1130"/>
+        <location filename="../views/mainform.cpp" line="461"/>
+        <location filename="../views/mainform.cpp" line="1234"/>
+        <location filename="../views/mainform.cpp" line="1267"/>
         <source>已连接</source>
         <translation>已連接</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="331"/>
+        <location filename="../views/mainform.cpp" line="462"/>
         <source>请打开接口!</source>
         <translation>請打開接口!</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="335"/>
+        <location filename="../views/mainform.cpp" line="466"/>
         <source>不支持该类型BMU远程升级！</source>
         <translation>不支持該類型BMU遠程升級！</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="630"/>
-        <location filename="../views/mainform.cpp" line="773"/>
+        <location filename="../views/mainform.cpp" line="767"/>
+        <location filename="../views/mainform.cpp" line="910"/>
         <source>是</source>
         <translation>是</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="634"/>
-        <location filename="../views/mainform.cpp" line="777"/>
+        <location filename="../views/mainform.cpp" line="771"/>
+        <location filename="../views/mainform.cpp" line="914"/>
         <source>否</source>
         <translation>否</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="639"/>
-        <location filename="../views/mainform.cpp" line="703"/>
-        <location filename="../views/mainform.cpp" line="706"/>
-        <location filename="../views/mainform.cpp" line="709"/>
-        <location filename="../views/mainform.cpp" line="781"/>
-        <location filename="../views/mainform.cpp" line="848"/>
-        <location filename="../views/mainform.cpp" line="851"/>
-        <location filename="../views/mainform.cpp" line="854"/>
+        <location filename="../views/mainform.cpp" line="776"/>
+        <location filename="../views/mainform.cpp" line="840"/>
+        <location filename="../views/mainform.cpp" line="843"/>
+        <location filename="../views/mainform.cpp" line="846"/>
+        <location filename="../views/mainform.cpp" line="918"/>
+        <location filename="../views/mainform.cpp" line="985"/>
+        <location filename="../views/mainform.cpp" line="988"/>
+        <location filename="../views/mainform.cpp" line="991"/>
         <source>%1</source>
         <translation>%1</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="713"/>
-        <location filename="../views/mainform.cpp" line="716"/>
-        <location filename="../views/mainform.cpp" line="844"/>
-        <location filename="../views/mainform.cpp" line="845"/>
-        <location filename="../views/mainform.cpp" line="846"/>
-        <location filename="../views/mainform.cpp" line="858"/>
-        <location filename="../views/mainform.cpp" line="861"/>
-        <location filename="../views/mainform.cpp" line="864"/>
+        <location filename="../views/mainform.cpp" line="850"/>
+        <location filename="../views/mainform.cpp" line="853"/>
+        <location filename="../views/mainform.cpp" line="981"/>
+        <location filename="../views/mainform.cpp" line="982"/>
+        <location filename="../views/mainform.cpp" line="983"/>
+        <location filename="../views/mainform.cpp" line="995"/>
+        <location filename="../views/mainform.cpp" line="998"/>
+        <location filename="../views/mainform.cpp" line="1001"/>
         <source>0x%1</source>
         <translation>0x%1</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="924"/>
-        <location filename="../views/mainform.cpp" line="931"/>
-        <location filename="../views/mainform.cpp" line="938"/>
-        <location filename="../views/mainform.cpp" line="945"/>
+        <location filename="../views/mainform.cpp" line="1061"/>
+        <location filename="../views/mainform.cpp" line="1068"/>
+        <location filename="../views/mainform.cpp" line="1075"/>
+        <location filename="../views/mainform.cpp" line="1082"/>
         <source>MCU_ID(H)</source>
         <translation>MCU_ID(H)</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="931"/>
-        <location filename="../views/mainform.cpp" line="938"/>
-        <location filename="../views/mainform.cpp" line="945"/>
+        <location filename="../views/mainform.cpp" line="1068"/>
+        <location filename="../views/mainform.cpp" line="1075"/>
+        <location filename="../views/mainform.cpp" line="1082"/>
         <source>告警信息(H)</source>
         <translation>告警信息(H)</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1026"/>
+        <location filename="../views/mainform.cpp" line="1163"/>
         <source>地址%1,拨码:%2</source>
         <translation>地址%1,指撥:%2</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1059"/>
+        <location filename="../views/mainform.cpp" line="1196"/>
         <source>接收失败</source>
         <translation>接收失敗</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1098"/>
+        <location filename="../views/mainform.cpp" line="1235"/>
         <source>CAN断线</source>
         <translation>CAN斷線</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1101"/>
-        <location filename="../views/mainform.cpp" line="1133"/>
+        <location filename="../views/mainform.cpp" line="1238"/>
+        <location filename="../views/mainform.cpp" line="1270"/>
         <source>连接失败</source>
         <translation>連接失敗</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1112"/>
+        <location filename="../views/mainform.cpp" line="1249"/>
         <source>连接关闭</source>
         <translation>連接關閉</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1145"/>
-        <location filename="../views/mainform.cpp" line="1196"/>
+        <location filename="../views/mainform.cpp" line="1282"/>
+        <location filename="../views/mainform.cpp" line="1333"/>
         <source>请先打开CAN设备！</source>
         <translation>請先打開CAN設備！</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1151"/>
+        <location filename="../views/mainform.cpp" line="1288"/>
         <source>请输入设备地址 </source>
         <translation>請輸入設備地址 </translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1190"/>
+        <location filename="../views/mainform.cpp" line="1327"/>
         <source>输入设备编号不合法！</source>
         <translation>輸入設備編號不合法！</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1222"/>
+        <location filename="../views/mainform.cpp" line="1359"/>
         <source>remove device</source>
         <translation>remove device</translation>
     </message>
     <message>
-        <location filename="../views/mainform.cpp" line="1236"/>
+        <location filename="../views/mainform.cpp" line="1373"/>
         <source>Device already exists.</source>
         <translation>Device already exists.</translation>
     </message>
@@ -1051,7 +1110,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation>存儲地址與撥碼地址不一致</translation>
     </message>
     <message>
-        <location filename="../views/resoveform.h" line="29"/>
         <location filename="../views/resoveform.h" line="43"/>
         <location filename="../views/resoveform.h" line="57"/>
         <source>地址锁定</source>
@@ -1083,7 +1141,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation>自動尋址完成</translation>
     </message>
     <message>
-        <location filename="../views/resoveform.h" line="31"/>
         <location filename="../views/resoveform.h" line="45"/>
         <location filename="../views/resoveform.h" line="59"/>
         <source>地址未锁定</source>
@@ -1097,10 +1154,20 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation>幹接點閉合</translation>
     </message>
     <message>
+        <location filename="../views/resoveform.h" line="29"/>
+        <source>地址锁定/使用自动地址</source>
+        <translation>地址鎖定/使用自動地址</translation>
+    </message>
+    <message>
         <location filename="../views/resoveform.h" line="31"/>
         <location filename="../views/resoveform.h" line="45"/>
         <source>风机关机</source>
         <translation>風機關機</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="31"/>
+        <source>地址未锁定/使用拨码地址</source>
+        <translation>地址未鎖定/使用撥碼地址</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="32"/>
@@ -1439,257 +1506,311 @@ li.checked::marker { content: &quot;\2612&quot;; }
     </message>
     <message>
         <location filename="../views/resoveform.h" line="71"/>
-        <source>bit0 √</source>
-        <translation></translation>
+        <source>硬件版本号LSB 1</source>
+        <translation>硬件版本號LSB 1</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="71"/>
-        <source>bit1 √</source>
-        <translation></translation>
+        <source>硬件版本号 1</source>
+        <translation>硬件版本號 1</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="71"/>
-        <source>bit2 √</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../views/resoveform.h" line="71"/>
-        <source>bit3 √</source>
-        <translation></translation>
+        <source>硬件版本号MSB 1</source>
+        <translation>硬件版本號MSB 1</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="72"/>
-        <source>bit4 √</source>
-        <translation></translation>
+        <source>地址输入状态 H</source>
+        <translation>地址輸入狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="72"/>
-        <source>bit5 √</source>
-        <translation></translation>
+        <source>地址输出状态 H</source>
+        <translation>地址輸出狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="72"/>
-        <source>bit6 √</source>
-        <translation></translation>
+        <source>模块DCDC使能状态 H</source>
+        <translation>模塊DCDC使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="72"/>
-        <source>bit7 √</source>
-        <translation></translation>
+        <source>模块Adcdc使能状态 H</source>
+        <translation>模塊Adcdc使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="73"/>
-        <source>bit8 √</source>
-        <translation></translation>
+        <source>模块Bdcdc使能状态 H</source>
+        <translation>模塊Bdcdc使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="73"/>
-        <source>bit9 √</source>
-        <translation></translation>
+        <source>模块Cdcdc使能状态 H</source>
+        <translation>模塊Cdcdc使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="73"/>
-        <source>bit10√</source>
-        <translation></translation>
+        <source>模块Ddcdc使能状态 H</source>
+        <translation>模塊Ddcdc使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="73"/>
-        <source>bit11√</source>
-        <translation></translation>
+        <source>5VHV使能状态 H</source>
+        <translation>5VHV使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="74"/>
-        <source>bit12√</source>
-        <translation></translation>
+        <source>均衡总线A使能状态 H</source>
+        <translation>均衡總線A使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="74"/>
-        <source>bit13√</source>
-        <translation></translation>
+        <source>均衡总线B使能状态 H</source>
+        <translation>均衡總線B使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="74"/>
-        <source>bit14√</source>
-        <translation></translation>
+        <source>均衡总线C使能状态 H</source>
+        <translation>均衡總線C使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="74"/>
-        <source>bit15√</source>
-        <translation></translation>
+        <source>均衡总线D使能状态 H</source>
+        <translation>均衡總線D使能狀態 H</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="75"/>
-        <source>bit0 X</source>
-        <translation></translation>
+        <source>硬件版本号LSB 0</source>
+        <translation>硬件版本號LSB 0</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="75"/>
-        <source>bit1 X</source>
-        <translation></translation>
+        <source>硬件版本号 0</source>
+        <translation>硬件版本號 0</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="75"/>
-        <source>bit2 X</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../views/resoveform.h" line="75"/>
-        <source>bit3 X</source>
-        <translation></translation>
+        <source>硬件版本号MSB 0</source>
+        <translation>硬件版本號MSB 0</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="76"/>
-        <source>bit4 X</source>
-        <translation></translation>
+        <source>地址输入状态 L</source>
+        <translation>地址輸入狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="76"/>
-        <source>bit5 X</source>
-        <translation></translation>
+        <source>地址输出状态 L</source>
+        <translation>地址輸出狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="76"/>
-        <source>bit6 X</source>
-        <translation></translation>
+        <source>模块DCDC使能状态 L</source>
+        <translation>模塊DCDC使能狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="76"/>
-        <source>bit7 X</source>
-        <translation></translation>
+        <source>模块Adcdc使能状态 L</source>
+        <translation>模塊Adcdc使能狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="77"/>
-        <source>bit8 X</source>
-        <translation></translation>
+        <source>模块Bdcdc使能状态 L</source>
+        <translation>模塊Bdcdc使能狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="77"/>
-        <source>bit9 X</source>
-        <translation></translation>
+        <source>模块Cdcdc使能状态 L</source>
+        <translation>模塊Cdcdc使能狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="77"/>
-        <source>bit10X</source>
-        <translation></translation>
+        <source>模块Ddcdc使能状态 L</source>
+        <translation>模塊Ddcdc使能狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="77"/>
-        <source>bit11X</source>
-        <translation></translation>
+        <source>5VHV使能状态 L</source>
+        <translation>5VHV使能狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="78"/>
-        <source>bit12X</source>
-        <translation></translation>
+        <source>均衡总线A使能状态 L</source>
+        <translation>均衡總線A使能狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="78"/>
-        <source>bit13X</source>
-        <translation></translation>
+        <source>均衡总线B使能状态 L</source>
+        <translation>均衡總線B使能狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="78"/>
-        <source>bit14X</source>
-        <translation></translation>
+        <source>均衡总线C使能状态 L</source>
+        <translation>均衡總線C使能狀態 L</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="78"/>
-        <source>bit15X</source>
-        <translation></translation>
+        <source>均衡总线D使能状态 L</source>
+        <translation>均衡總線D使能狀態 L</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="85"/>
+        <source>AFE A通信错误</source>
+        <translation>AFE A通信錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="85"/>
+        <source>AFE B通信错误</source>
+        <translation>AFE B通信錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="85"/>
+        <source>AFE C通信错误</source>
+        <translation>AFE C通信錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="85"/>
+        <source>AFE D通信错误</source>
+        <translation>AFE D通信錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="86"/>
+        <source>AFE A参数配置错误</source>
+        <translation>AFE A參數配置錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="86"/>
+        <source>AFE B参数配置错误</source>
+        <translation>AFE B參數配置錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="86"/>
+        <source>AFE C参数配置错误</source>
+        <translation>AFE C參數配置錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="86"/>
+        <source>AFE D参数配置错误</source>
+        <translation>AFE D參數配置錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="87"/>
+        <source>系统参数写错误</source>
+        <translation>系統參數寫錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="87"/>
+        <source>系统参数读错误</source>
+        <translation>系統參數讀錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="87"/>
+        <source>运行参数写错误</source>
+        <translation>運行參數寫錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="87"/>
+        <source>运行参数读错误</source>
+        <translation>運行參數讀錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="88"/>
+        <source>单体校准参数写错误</source>
+        <translation>單體校準參數寫錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="88"/>
+        <source>单体校准参数读错误</source>
+        <translation>單體校準參數讀錯誤</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="88"/>
+        <source>G03通信异常告警</source>
+        <translation>G03通信異常告警</translation>
+    </message>
+    <message>
+        <location filename="../views/resoveform.h" line="88"/>
+        <source>rsv</source>
+        <translation>rsv</translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="80"/>
-        <location filename="../views/resoveform.h" line="85"/>
         <source>bit0 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="80"/>
-        <location filename="../views/resoveform.h" line="85"/>
         <source>bit1 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="80"/>
-        <location filename="../views/resoveform.h" line="85"/>
         <source>bit2 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="80"/>
-        <location filename="../views/resoveform.h" line="85"/>
         <source>bit3 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="81"/>
-        <location filename="../views/resoveform.h" line="86"/>
         <source>bit4 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="81"/>
-        <location filename="../views/resoveform.h" line="86"/>
         <source>bit5 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="81"/>
-        <location filename="../views/resoveform.h" line="86"/>
         <source>bit6 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="81"/>
-        <location filename="../views/resoveform.h" line="86"/>
         <source>bit7 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="82"/>
-        <location filename="../views/resoveform.h" line="87"/>
         <source>bit8 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="82"/>
-        <location filename="../views/resoveform.h" line="87"/>
         <source>bit9 </source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="82"/>
-        <location filename="../views/resoveform.h" line="87"/>
         <source>bit10</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="82"/>
-        <location filename="../views/resoveform.h" line="87"/>
         <source>bit11</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="83"/>
-        <location filename="../views/resoveform.h" line="88"/>
         <source>bit12</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="83"/>
-        <location filename="../views/resoveform.h" line="88"/>
         <source>bit13</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="83"/>
-        <location filename="../views/resoveform.h" line="88"/>
         <source>bit14</source>
         <translation></translation>
     </message>
     <message>
         <location filename="../views/resoveform.h" line="83"/>
-        <location filename="../views/resoveform.h" line="88"/>
         <source>bit15</source>
         <translation></translation>
     </message>
@@ -2206,7 +2327,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
 <context>
     <name>bmuDebug</name>
     <message>
-        <location filename="../views/bmudebug.ui" line="20"/>
+        <location filename="../views/bmudebug.ui" line="26"/>
         <source>Form</source>
         <translation>窗體</translation>
     </message>
@@ -2227,22 +2348,22 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">BMU2.0</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="110"/>
+        <location filename="../views/bmudebug.ui" line="116"/>
         <source>地址</source>
         <translation>地址</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="126"/>
+        <location filename="../views/bmudebug.ui" line="132"/>
         <source>为设备CAN总线地址，从0开始</source>
         <translation>為設備CAN總線地址，從0開始</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="145"/>
+        <location filename="../views/bmudebug.ui" line="151"/>
         <source>自动定时读取BMU数据</source>
         <translation>自動定時讀取BMU數據</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="148"/>
+        <location filename="../views/bmudebug.ui" line="154"/>
         <source>定时读取</source>
         <translation>定時讀取</translation>
     </message>
@@ -2279,56 +2400,50 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">打開偵聽</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="171"/>
+        <location filename="../views/bmudebug.ui" line="1219"/>
         <source>系统数据</source>
         <translation>系統數據</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="201"/>
+        <location filename="../views/bmudebug.ui" line="1249"/>
         <source>总电压 </source>
         <translation>總電壓 </translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="204"/>
-        <location filename="../views/bmudebug.ui" line="229"/>
+        <location filename="../views/bmudebug.ui" line="1252"/>
+        <location filename="../views/bmudebug.ui" line="1277"/>
         <source> V</source>
         <translation> V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="226"/>
         <source>电压和 </source>
-        <translation>電壓和 </translation>
+        <translation type="vanished">電壓和 </translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="251"/>
+        <location filename="../views/bmudebug.ui" line="1299"/>
         <source>正极柱温度 </source>
         <translation>正極柱溫度 </translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="254"/>
-        <location filename="../views/bmudebug.ui" line="282"/>
+        <location filename="../views/bmudebug.ui" line="1302"/>
+        <location filename="../views/bmudebug.ui" line="1330"/>
         <source> ℃</source>
         <translation> ℃</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="279"/>
+        <location filename="../views/bmudebug.ui" line="1327"/>
         <source>负极柱温度 </source>
         <translation>負極柱溫度 </translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="412"/>
-        <location filename="../views/bmudebug.cpp" line="592"/>
+        <location filename="../views/bmudebug.ui" line="1480"/>
+        <location filename="../views/bmudebug.cpp" line="568"/>
         <source>均衡信息</source>
         <translation>均衡信息</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="433"/>
-        <location filename="../views/bmudebug.cpp" line="593"/>
-        <location filename="../views/bmudebug.cpp" line="631"/>
-        <location filename="../views/bmudebug.cpp" line="663"/>
-        <location filename="../views/bmudebug.cpp" line="694"/>
         <source>↓右键修改模式</source>
-        <translation>↓右鍵修改模式</translation>
+        <translation type="vanished">↓右鍵修改模式</translation>
     </message>
     <message>
         <source>风扇1</source>
@@ -2339,348 +2454,370 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">風扇2</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="775"/>
+        <location filename="../views/bmudebug.ui" line="1931"/>
         <source>清除历史统计</source>
         <translation>清除歷史統計</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="800"/>
+        <location filename="../views/bmudebug.ui" line="183"/>
         <source>控制命令</source>
         <translation>控製命令</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="948"/>
+        <location filename="../views/bmudebug.ui" line="494"/>
         <source>取极值</source>
         <translation>取極值</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="989"/>
+        <location filename="../views/bmudebug.ui" line="487"/>
         <source>条码</source>
         <translation>條碼</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="996"/>
+        <location filename="../views/bmudebug.ui" line="526"/>
         <source>调试读写</source>
         <translation>調試讀寫</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1003"/>
+        <location filename="../views/bmudebug.ui" line="424"/>
         <source>设置当前板卡地址</source>
         <translation>設置當前板卡地址</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1010"/>
+        <location filename="../views/bmudebug.ui" line="480"/>
         <source>校准</source>
         <translation>校準</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1049"/>
+        <location filename="../views/bmudebug.ui" line="222"/>
         <source>电流</source>
         <translation>電流</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1052"/>
-        <location filename="../views/bmudebug.ui" line="1246"/>
+        <location filename="../views/bmudebug.ui" line="225"/>
+        <location filename="../views/bmudebug.ui" line="692"/>
         <source>A</source>
         <translation>A</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="820"/>
-        <location filename="../views/bmudebug.ui" line="852"/>
-        <location filename="../views/bmudebug.ui" line="916"/>
+        <location filename="../views/bmudebug.ui" line="248"/>
+        <location filename="../views/bmudebug.ui" line="273"/>
+        <location filename="../views/bmudebug.ui" line="298"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;修改后请点击“设置均衡参数”&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;修改後請點擊“設置均衡參數”&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="34"/>
+        <location filename="../views/bmudebug.ui" line="40"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;通过广播方式发送支持广播的指令&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;通過廣播方式發送支持廣播的指令&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="37"/>
+        <location filename="../views/bmudebug.ui" line="43"/>
         <source>广播</source>
         <translation>廣播</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="57"/>
+        <location filename="../views/bmudebug.ui" line="63"/>
         <source>协议：</source>
         <translation>協議：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="76"/>
-        <location filename="../views/bmudebug.ui" line="80"/>
+        <location filename="../views/bmudebug.ui" line="82"/>
+        <location filename="../views/bmudebug.ui" line="86"/>
         <source>BMU主动&amp;被动均衡</source>
         <translation>BMU主動&amp;被動均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="85"/>
+        <location filename="../views/bmudebug.ui" line="91"/>
         <source>BMU并充</source>
         <translation>BMU並充</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="90"/>
+        <location filename="../views/bmudebug.ui" line="96"/>
         <source>BMU液冷</source>
-        <translation type="unfinished"></translation>
+        <translation>BMU液冷</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="95"/>
+        <location filename="../views/bmudebug.ui" line="101"/>
         <source>BMU液冷PLUS</source>
-        <translation type="unfinished"></translation>
+        <translation>BMU液冷PLUS</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="304"/>
+        <location filename="../views/bmudebug.ui" line="1274"/>
+        <source>电压和(PC) </source>
+        <translation>電壓和(PC) </translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.ui" line="1352"/>
+        <location filename="../views/bmudebug.cpp" line="614"/>
         <source>C极柱温度</source>
-        <translation type="unfinished"></translation>
+        <translation>C極柱溫度</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="307"/>
-        <location filename="../views/bmudebug.ui" line="332"/>
+        <location filename="../views/bmudebug.ui" line="1355"/>
+        <location filename="../views/bmudebug.ui" line="1380"/>
         <source>℃</source>
-        <translation type="unfinished"></translation>
+        <translation>℃</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="329"/>
+        <location filename="../views/bmudebug.ui" line="1377"/>
+        <location filename="../views/bmudebug.cpp" line="615"/>
         <source>D极柱温度</source>
-        <translation type="unfinished"></translation>
+        <translation>D極柱溫度</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="759"/>
+        <location filename="../views/bmudebug.ui" line="1460"/>
+        <source>风机1-未收到任何数据</source>
+        <translation>風機1-未收到任何數據</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.ui" line="1467"/>
+        <source>风机2-未收到任何数据</source>
+        <translation>風機2-未收到任何數據</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.ui" line="1908"/>
+        <source>电流实时解析</source>
+        <translation>電流實時解析</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.ui" line="1915"/>
         <source>自动刷新BMU状态和故障</source>
-        <translation type="unfinished"></translation>
+        <translation>自動刷新BMU狀態和故障</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="813"/>
+        <location filename="../views/bmudebug.ui" line="360"/>
         <source>启动主动均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>啟動主動均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="845"/>
+        <location filename="../views/bmudebug.ui" line="384"/>
         <source>启动液冷主动均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>啟動液冷主動均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="855"/>
+        <location filename="../views/bmudebug.ui" line="251"/>
         <source>均衡结束</source>
         <translation>均衡結束</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="858"/>
+        <location filename="../views/bmudebug.ui" line="254"/>
         <source>V</source>
         <translation>V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="877"/>
+        <location filename="../views/bmudebug.ui" line="396"/>
         <source>启动液冷Plus均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>啟動液冷Plus均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="919"/>
+        <location filename="../views/bmudebug.ui" line="276"/>
         <source>开启压差</source>
         <translation>開啟壓差</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="922"/>
+        <location filename="../views/bmudebug.ui" line="279"/>
         <source>mV</source>
         <translation>mV</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1186"/>
+        <location filename="../views/bmudebug.ui" line="632"/>
         <source>1</source>
-        <translation type="unfinished">1</translation>
+        <translation>1</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1191"/>
+        <location filename="../views/bmudebug.ui" line="637"/>
         <source>2</source>
-        <translation type="unfinished">2</translation>
+        <translation>2</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1196"/>
+        <location filename="../views/bmudebug.ui" line="642"/>
         <source>3</source>
-        <translation type="unfinished">3</translation>
+        <translation>3</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1201"/>
+        <location filename="../views/bmudebug.ui" line="647"/>
         <source>4</source>
-        <translation type="unfinished">4</translation>
+        <translation>4</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1206"/>
+        <location filename="../views/bmudebug.ui" line="652"/>
         <source>Number</source>
-        <translation type="unfinished"></translation>
+        <translation>Number</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1211"/>
+        <location filename="../views/bmudebug.ui" line="657"/>
         <source>Cell Vol(V)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cell Vol(V)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1216"/>
+        <location filename="../views/bmudebug.ui" line="662"/>
         <source>Vol Diff(mV)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vol Diff(mV)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1221"/>
+        <location filename="../views/bmudebug.ui" line="667"/>
         <source>BalaceAlert</source>
-        <translation type="unfinished"></translation>
+        <translation>BalaceAlert</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1226"/>
+        <location filename="../views/bmudebug.ui" line="672"/>
         <source>DisChgAh</source>
-        <translation type="unfinished"></translation>
+        <translation>DisChgAh</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1231"/>
+        <location filename="../views/bmudebug.ui" line="677"/>
         <source>ChgAh</source>
-        <translation type="unfinished"></translation>
+        <translation>ChgAh</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1236"/>
+        <location filename="../views/bmudebug.ui" line="682"/>
         <source>BalanceStatus</source>
-        <translation type="unfinished"></translation>
+        <translation>BalanceStatus</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1251"/>
+        <location filename="../views/bmudebug.ui" line="697"/>
         <source>B</source>
-        <translation type="unfinished"></translation>
+        <translation>B</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1256"/>
+        <location filename="../views/bmudebug.ui" line="702"/>
         <source>C</source>
-        <translation type="unfinished"></translation>
+        <translation>C</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1261"/>
+        <location filename="../views/bmudebug.ui" line="707"/>
         <source>D</source>
-        <translation type="unfinished"></translation>
+        <translation>D</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1301"/>
+        <location filename="../views/bmudebug.ui" line="747"/>
         <source>均衡过程信息</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡過程信息</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1307"/>
-        <location filename="../views/bmudebug.ui" line="1413"/>
-        <location filename="../views/bmudebug.ui" line="1537"/>
+        <location filename="../views/bmudebug.ui" line="753"/>
+        <location filename="../views/bmudebug.ui" line="859"/>
+        <location filename="../views/bmudebug.ui" line="983"/>
         <source>模块A</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊A</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1334"/>
-        <location filename="../views/bmudebug.ui" line="1440"/>
-        <location filename="../views/bmudebug.ui" line="1568"/>
+        <location filename="../views/bmudebug.ui" line="780"/>
+        <location filename="../views/bmudebug.ui" line="886"/>
+        <location filename="../views/bmudebug.ui" line="1014"/>
         <source>模块B</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊B</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1358"/>
-        <location filename="../views/bmudebug.ui" line="1464"/>
-        <location filename="../views/bmudebug.ui" line="1599"/>
+        <location filename="../views/bmudebug.ui" line="804"/>
+        <location filename="../views/bmudebug.ui" line="910"/>
+        <location filename="../views/bmudebug.ui" line="1045"/>
         <source>模块C</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊C</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1382"/>
-        <location filename="../views/bmudebug.ui" line="1488"/>
-        <location filename="../views/bmudebug.ui" line="1630"/>
+        <location filename="../views/bmudebug.ui" line="828"/>
+        <location filename="../views/bmudebug.ui" line="934"/>
+        <location filename="../views/bmudebug.ui" line="1076"/>
         <source>模块D</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊D</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1407"/>
+        <location filename="../views/bmudebug.ui" line="853"/>
         <source>均衡告警信息</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡告警信息</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1517"/>
+        <location filename="../views/bmudebug.ui" line="963"/>
         <source>控制信息</source>
-        <translation type="unfinished"></translation>
+        <translation>控制信息</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1529"/>
+        <location filename="../views/bmudebug.ui" line="975"/>
         <source>均衡通道开关控制</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡通道開關控制</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1544"/>
-        <location filename="../views/bmudebug.ui" line="1575"/>
-        <location filename="../views/bmudebug.ui" line="1606"/>
-        <location filename="../views/bmudebug.ui" line="1637"/>
+        <location filename="../views/bmudebug.ui" line="990"/>
+        <location filename="../views/bmudebug.ui" line="1021"/>
+        <location filename="../views/bmudebug.ui" line="1052"/>
+        <location filename="../views/bmudebug.ui" line="1083"/>
         <source>通道</source>
-        <translation type="unfinished"></translation>
+        <translation>通道</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1668"/>
+        <location filename="../views/bmudebug.ui" line="1114"/>
         <source>IO控制测试</source>
-        <translation type="unfinished"></translation>
+        <translation>IO控制測試</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1676"/>
+        <location filename="../views/bmudebug.ui" line="1122"/>
         <source>ADDR_OUT</source>
-        <translation type="unfinished"></translation>
+        <translation>ADDR_OUT</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1683"/>
-        <location filename="../views/bmudebug.ui" line="1701"/>
-        <location filename="../views/bmudebug.ui" line="1719"/>
-        <location filename="../views/bmudebug.ui" line="1737"/>
-        <location filename="../views/bmudebug.cpp" line="3403"/>
-        <location filename="../views/bmudebug.cpp" line="3412"/>
+        <location filename="../views/bmudebug.ui" line="1129"/>
+        <location filename="../views/bmudebug.ui" line="1147"/>
+        <location filename="../views/bmudebug.ui" line="1165"/>
+        <location filename="../views/bmudebug.ui" line="1183"/>
+        <location filename="../views/bmudebug.cpp" line="3571"/>
+        <location filename="../views/bmudebug.cpp" line="3580"/>
         <source>SET</source>
-        <translation type="unfinished"></translation>
+        <translation>SET</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1694"/>
+        <location filename="../views/bmudebug.ui" line="1140"/>
         <source>12V_HV</source>
-        <translation type="unfinished"></translation>
+        <translation>12V_HV</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1712"/>
+        <location filename="../views/bmudebug.ui" line="1158"/>
         <source>5V_CAN</source>
-        <translation type="unfinished"></translation>
+        <translation>5V_CAN</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1730"/>
+        <location filename="../views/bmudebug.ui" line="1176"/>
         <source>MCU_A_VD5_EN</source>
-        <translation type="unfinished"></translation>
+        <translation>MCU_A_VD5_EN</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1748"/>
+        <location filename="../views/bmudebug.ui" line="1194"/>
         <source>电压波形</source>
-        <translation type="unfinished"></translation>
+        <translation>電壓波形</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="823"/>
+        <location filename="../views/bmudebug.ui" line="301"/>
         <source>均衡时间</source>
         <translation>均衡時間</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="826"/>
+        <location filename="../views/bmudebug.ui" line="304"/>
         <source>分</source>
         <translation>分</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="941"/>
+        <location filename="../views/bmudebug.ui" line="323"/>
         <source>设置均衡参数</source>
         <translation>設置均衡參數</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="893"/>
+        <location filename="../views/bmudebug.ui" line="339"/>
         <source>设置均衡模式</source>
         <translation>設置均衡模式</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1096"/>
+        <location filename="../views/bmudebug.ui" line="403"/>
         <source>读版本</source>
         <translation>讀版本</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="909"/>
+        <location filename="../views/bmudebug.ui" line="410"/>
         <source>读Boot版本</source>
         <translation>讀Boot版本</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1068"/>
+        <location filename="../views/bmudebug.ui" line="417"/>
         <source>读地址</source>
         <translation>讀地址</translation>
     </message>
@@ -2689,28 +2826,28 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">設置地址</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="806"/>
+        <location filename="../views/bmudebug.ui" line="473"/>
         <source>清除均衡故障</source>
         <translation>清除均衡故障</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1082"/>
+        <location filename="../views/bmudebug.ui" line="438"/>
         <source>风扇控制</source>
         <translation>風扇控製</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1017"/>
+        <location filename="../views/bmudebug.ui" line="452"/>
         <source>低功耗控制</source>
         <translation>低功耗控製</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1075"/>
+        <location filename="../views/bmudebug.ui" line="445"/>
         <source>拨码地址操作</source>
         <translation>撥碼地址操作</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="982"/>
-        <location filename="../views/bmudebug.cpp" line="3245"/>
+        <location filename="../views/bmudebug.ui" line="431"/>
+        <location filename="../views/bmudebug.cpp" line="3421"/>
         <source>本机地址设定</source>
         <translation>本機地址設定</translation>
     </message>
@@ -2723,12 +2860,12 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">溫度校準</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1089"/>
+        <location filename="../views/bmudebug.ui" line="459"/>
         <source>设置电压数</source>
         <translation>設置電壓數</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="975"/>
+        <location filename="../views/bmudebug.ui" line="466"/>
         <source>设置温度数</source>
         <translation>設置溫度數</translation>
     </message>
@@ -2749,32 +2886,32 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">電池電流零校準</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="376"/>
+        <location filename="../views/bmudebug.cpp" line="345"/>
         <source>读条码</source>
         <translation>讀條碼</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="378"/>
+        <location filename="../views/bmudebug.cpp" line="347"/>
         <source>写条码</source>
         <translation>寫條碼</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1033"/>
+        <location filename="../views/bmudebug.ui" line="510"/>
         <source>重置参数</source>
         <translation>重置參數</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1103"/>
+        <location filename="../views/bmudebug.ui" line="372"/>
         <source>启动并充主动均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>啟動並充主動均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1110"/>
+        <location filename="../views/bmudebug.ui" line="533"/>
         <source>解析故障状态</source>
-        <translation type="unfinished"></translation>
+        <translation>解析故障狀態</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1136"/>
+        <location filename="../views/bmudebug.ui" line="582"/>
         <source>单体讯息</source>
         <translation>單體訊息</translation>
     </message>
@@ -2783,7 +2920,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">單體信息</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1291"/>
+        <location filename="../views/bmudebug.ui" line="737"/>
         <source>状态信息</source>
         <translation>狀態信息</translation>
     </message>
@@ -2792,7 +2929,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">BMU上傳狀態</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3545"/>
+        <location filename="../views/bmudebug.cpp" line="3713"/>
         <source>刷新</source>
         <translation>刷新</translation>
     </message>
@@ -2833,31 +2970,30 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">Boot版本</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="217"/>
         <source>修改</source>
-        <translation>修改</translation>
+        <translation type="vanished">修改</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="295"/>
-        <location filename="../views/bmudebug.cpp" line="2591"/>
+        <location filename="../views/bmudebug.cpp" line="264"/>
+        <location filename="../views/bmudebug.cpp" line="2767"/>
         <source>重置配置参数</source>
         <translation>重置配置參數</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="297"/>
-        <location filename="../views/bmudebug.cpp" line="2602"/>
+        <location filename="../views/bmudebug.cpp" line="266"/>
+        <location filename="../views/bmudebug.cpp" line="2778"/>
         <source>重置均衡参数</source>
         <translation>重置均衡參數</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="299"/>
-        <location filename="../views/bmudebug.cpp" line="2614"/>
+        <location filename="../views/bmudebug.cpp" line="268"/>
+        <location filename="../views/bmudebug.cpp" line="2790"/>
         <source>重置校准参数</source>
         <translation>重置校準參數</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="301"/>
-        <location filename="../views/bmudebug.cpp" line="2624"/>
+        <location filename="../views/bmudebug.cpp" line="270"/>
+        <location filename="../views/bmudebug.cpp" line="2800"/>
         <source>重置运行参数</source>
         <translation>重置運行參數</translation>
     </message>
@@ -2874,58 +3010,58 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">電流負向校準</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="308"/>
+        <location filename="../views/bmudebug.cpp" line="277"/>
         <source>自动均衡</source>
         <translation>自動均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="310"/>
+        <location filename="../views/bmudebug.cpp" line="279"/>
         <source>关闭均衡</source>
         <translation>關閉均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="312"/>
+        <location filename="../views/bmudebug.cpp" line="281"/>
         <source>强制均衡</source>
         <translation>強製均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="318"/>
+        <location filename="../views/bmudebug.cpp" line="287"/>
         <source>开启风扇</source>
         <translation>開啟風扇</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="320"/>
+        <location filename="../views/bmudebug.cpp" line="289"/>
         <source>关闭风扇</source>
         <translation>關閉風扇</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="322"/>
+        <location filename="../views/bmudebug.cpp" line="291"/>
         <source>不动作</source>
-        <translation type="unfinished"></translation>
+        <translation>不動作</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="329"/>
-        <location filename="../views/bmudebug.cpp" line="1411"/>
+        <location filename="../views/bmudebug.cpp" line="298"/>
+        <location filename="../views/bmudebug.cpp" line="1550"/>
         <source>休眠</source>
         <translation>休眠</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="331"/>
+        <location filename="../views/bmudebug.cpp" line="300"/>
         <source>唤醒</source>
         <translation>喚醒</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="333"/>
+        <location filename="../views/bmudebug.cpp" line="302"/>
         <source>重启</source>
         <translation>重啟</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="340"/>
+        <location filename="../views/bmudebug.cpp" line="309"/>
         <source>锁定</source>
         <translation>鎖定</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="342"/>
+        <location filename="../views/bmudebug.cpp" line="311"/>
         <source>解锁</source>
         <translation>解鎖</translation>
     </message>
@@ -2974,59 +3110,59 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">其他信息</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1400"/>
-        <location filename="../views/bmudebug.cpp" line="1489"/>
-        <location filename="../views/bmudebug.cpp" line="1584"/>
-        <location filename="../views/bmudebug.cpp" line="1748"/>
+        <location filename="../views/bmudebug.cpp" line="1539"/>
+        <location filename="../views/bmudebug.cpp" line="1630"/>
+        <location filename="../views/bmudebug.cpp" line="1725"/>
+        <location filename="../views/bmudebug.cpp" line="1894"/>
         <source>历史最高电压(%1): %2V</source>
         <translation>歷史最高電壓(%1): %2V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1401"/>
-        <location filename="../views/bmudebug.cpp" line="1490"/>
-        <location filename="../views/bmudebug.cpp" line="1585"/>
-        <location filename="../views/bmudebug.cpp" line="1749"/>
+        <location filename="../views/bmudebug.cpp" line="1540"/>
+        <location filename="../views/bmudebug.cpp" line="1631"/>
+        <location filename="../views/bmudebug.cpp" line="1726"/>
+        <location filename="../views/bmudebug.cpp" line="1895"/>
         <source>历史最低电压(%1): %2V</source>
         <translation>歷史最低電壓(%1): %2V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1402"/>
-        <location filename="../views/bmudebug.cpp" line="1491"/>
-        <location filename="../views/bmudebug.cpp" line="1586"/>
-        <location filename="../views/bmudebug.cpp" line="1750"/>
+        <location filename="../views/bmudebug.cpp" line="1541"/>
+        <location filename="../views/bmudebug.cpp" line="1632"/>
+        <location filename="../views/bmudebug.cpp" line="1727"/>
+        <location filename="../views/bmudebug.cpp" line="1896"/>
         <source>最高电压(%1): %2V</source>
         <translation>最高電壓(%1): %2V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1403"/>
-        <location filename="../views/bmudebug.cpp" line="1492"/>
-        <location filename="../views/bmudebug.cpp" line="1587"/>
-        <location filename="../views/bmudebug.cpp" line="1751"/>
+        <location filename="../views/bmudebug.cpp" line="1542"/>
+        <location filename="../views/bmudebug.cpp" line="1633"/>
+        <location filename="../views/bmudebug.cpp" line="1728"/>
+        <location filename="../views/bmudebug.cpp" line="1897"/>
         <source>最低电压(%1): %2V</source>
         <translation>最低電壓(%1): %2V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1404"/>
+        <location filename="../views/bmudebug.cpp" line="1543"/>
         <source>最大温升(%1): %2℃</source>
         <translation>最大溫升(%1): %2℃</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1406"/>
+        <location filename="../views/bmudebug.cpp" line="1545"/>
         <source>均衡电压: %1 V</source>
         <translation>均衡電壓: %1 V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1407"/>
+        <location filename="../views/bmudebug.cpp" line="1546"/>
         <source>充电通道数: %1</source>
         <translation>充電通道數: %1</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1408"/>
+        <location filename="../views/bmudebug.cpp" line="1547"/>
         <source>放电通道数: %1</source>
         <translation>放電通道數: %1</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1409"/>
+        <location filename="../views/bmudebug.cpp" line="1548"/>
         <source>均衡电流: %1 A</source>
         <translation>均衡電流: %1 A</translation>
     </message>
@@ -3035,8 +3171,8 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">均衡故障: </translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2329"/>
-        <location filename="../views/bmudebug.cpp" line="2332"/>
+        <location filename="../views/bmudebug.cpp" line="2505"/>
+        <location filename="../views/bmudebug.cpp" line="2508"/>
         <source>均衡</source>
         <translation>均衡</translation>
     </message>
@@ -3069,61 +3205,61 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">極性Mos故障</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1411"/>
+        <location filename="../views/bmudebug.cpp" line="1550"/>
         <source>休眠状态: %1</source>
         <translation>休眠狀態: %1</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1411"/>
+        <location filename="../views/bmudebug.cpp" line="1550"/>
         <source>运行</source>
         <translation>運行</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1413"/>
-        <location filename="../views/bmudebug.cpp" line="1501"/>
+        <location filename="../views/bmudebug.cpp" line="1552"/>
+        <location filename="../views/bmudebug.cpp" line="1642"/>
         <source>风机:%1,干接点:%2</source>
         <translation>風機:%1,幹接點:%2</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1413"/>
-        <location filename="../views/bmudebug.cpp" line="1501"/>
+        <location filename="../views/bmudebug.cpp" line="1552"/>
+        <location filename="../views/bmudebug.cpp" line="1642"/>
         <source>开启</source>
         <translation>開啟</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1413"/>
-        <location filename="../views/bmudebug.cpp" line="1501"/>
-        <location filename="../views/bmudebug.cpp" line="1503"/>
-        <location filename="../views/bmudebug.cpp" line="1598"/>
-        <location filename="../views/bmudebug.cpp" line="1766"/>
+        <location filename="../views/bmudebug.cpp" line="1552"/>
+        <location filename="../views/bmudebug.cpp" line="1642"/>
+        <location filename="../views/bmudebug.cpp" line="1644"/>
+        <location filename="../views/bmudebug.cpp" line="1739"/>
+        <location filename="../views/bmudebug.cpp" line="1912"/>
         <source>关闭</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1413"/>
-        <location filename="../views/bmudebug.cpp" line="1501"/>
-        <location filename="../views/bmudebug.cpp" line="1596"/>
-        <location filename="../views/bmudebug.cpp" line="1764"/>
+        <location filename="../views/bmudebug.cpp" line="1552"/>
+        <location filename="../views/bmudebug.cpp" line="1642"/>
+        <location filename="../views/bmudebug.cpp" line="1737"/>
+        <location filename="../views/bmudebug.cpp" line="1910"/>
         <source>开路</source>
         <translation>開路</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.ui" line="1557"/>
-        <location filename="../views/bmudebug.ui" line="1588"/>
-        <location filename="../views/bmudebug.ui" line="1619"/>
-        <location filename="../views/bmudebug.ui" line="1650"/>
-        <location filename="../views/bmudebug.cpp" line="1413"/>
-        <location filename="../views/bmudebug.cpp" line="1501"/>
-        <location filename="../views/bmudebug.cpp" line="1596"/>
-        <location filename="../views/bmudebug.cpp" line="1764"/>
-        <location filename="../views/bmudebug.cpp" line="3317"/>
-        <location filename="../views/bmudebug.cpp" line="3327"/>
-        <location filename="../views/bmudebug.cpp" line="3341"/>
-        <location filename="../views/bmudebug.cpp" line="3351"/>
-        <location filename="../views/bmudebug.cpp" line="3363"/>
-        <location filename="../views/bmudebug.cpp" line="3373"/>
-        <location filename="../views/bmudebug.cpp" line="3384"/>
-        <location filename="../views/bmudebug.cpp" line="3394"/>
+        <location filename="../views/bmudebug.ui" line="1003"/>
+        <location filename="../views/bmudebug.ui" line="1034"/>
+        <location filename="../views/bmudebug.ui" line="1065"/>
+        <location filename="../views/bmudebug.ui" line="1096"/>
+        <location filename="../views/bmudebug.cpp" line="1552"/>
+        <location filename="../views/bmudebug.cpp" line="1642"/>
+        <location filename="../views/bmudebug.cpp" line="1737"/>
+        <location filename="../views/bmudebug.cpp" line="1910"/>
+        <location filename="../views/bmudebug.cpp" line="3485"/>
+        <location filename="../views/bmudebug.cpp" line="3495"/>
+        <location filename="../views/bmudebug.cpp" line="3509"/>
+        <location filename="../views/bmudebug.cpp" line="3519"/>
+        <location filename="../views/bmudebug.cpp" line="3531"/>
+        <location filename="../views/bmudebug.cpp" line="3541"/>
+        <location filename="../views/bmudebug.cpp" line="3552"/>
+        <location filename="../views/bmudebug.cpp" line="3562"/>
         <source>闭合</source>
         <translation>閉合</translation>
     </message>
@@ -3192,8 +3328,8 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">芯片故障2</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1008"/>
-        <location filename="../views/bmudebug.cpp" line="1437"/>
+        <location filename="../views/bmudebug.cpp" line="983"/>
+        <location filename="../views/bmudebug.cpp" line="1578"/>
         <source>BOOT版本号：V</source>
         <translation>BOOT版本號：V</translation>
     </message>
@@ -3246,30 +3382,30 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">風機1:%1,風機2:%2</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1499"/>
-        <location filename="../views/bmudebug.cpp" line="1594"/>
-        <location filename="../views/bmudebug.cpp" line="1762"/>
+        <location filename="../views/bmudebug.cpp" line="1640"/>
+        <location filename="../views/bmudebug.cpp" line="1735"/>
+        <location filename="../views/bmudebug.cpp" line="1908"/>
         <source>寻址中</source>
         <translation>尋址中</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1499"/>
-        <location filename="../views/bmudebug.cpp" line="1594"/>
-        <location filename="../views/bmudebug.cpp" line="1762"/>
+        <location filename="../views/bmudebug.cpp" line="1640"/>
+        <location filename="../views/bmudebug.cpp" line="1735"/>
+        <location filename="../views/bmudebug.cpp" line="1908"/>
         <source>寻址完成</source>
         <translation>尋址完成</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1499"/>
-        <location filename="../views/bmudebug.cpp" line="1594"/>
-        <location filename="../views/bmudebug.cpp" line="1762"/>
+        <location filename="../views/bmudebug.cpp" line="1640"/>
+        <location filename="../views/bmudebug.cpp" line="1735"/>
+        <location filename="../views/bmudebug.cpp" line="1908"/>
         <source>地址锁定</source>
         <translation>地址锁定</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1499"/>
-        <location filename="../views/bmudebug.cpp" line="1594"/>
-        <location filename="../views/bmudebug.cpp" line="1762"/>
+        <location filename="../views/bmudebug.cpp" line="1640"/>
+        <location filename="../views/bmudebug.cpp" line="1735"/>
+        <location filename="../views/bmudebug.cpp" line="1908"/>
         <source>地址未锁</source>
         <translation>地址未锁</translation>
     </message>
@@ -3322,16 +3458,16 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">0x%1</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2580"/>
+        <location filename="../views/bmudebug.cpp" line="2756"/>
         <source>编码:03.02.%1 日期:%2.%3.%4 生产序号:%5</source>
         <translation>編碼:03.02.%1 日期:%2.%3.%4 生產序號:%5</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2592"/>
-        <location filename="../views/bmudebug.cpp" line="2603"/>
-        <location filename="../views/bmudebug.cpp" line="2615"/>
-        <location filename="../views/bmudebug.cpp" line="2625"/>
-        <location filename="../views/bmudebug.cpp" line="2672"/>
+        <location filename="../views/bmudebug.cpp" line="2768"/>
+        <location filename="../views/bmudebug.cpp" line="2779"/>
+        <location filename="../views/bmudebug.cpp" line="2791"/>
+        <location filename="../views/bmudebug.cpp" line="2801"/>
+        <location filename="../views/bmudebug.cpp" line="2848"/>
         <source>是否</source>
         <translation>是否</translation>
     </message>
@@ -3340,60 +3476,60 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">不支持該功能！</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2857"/>
+        <location filename="../views/bmudebug.cpp" line="3033"/>
         <source>设置母线电流零点值</source>
         <translation>設置母線電流零點值</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2888"/>
+        <location filename="../views/bmudebug.cpp" line="3064"/>
         <source>设置母线电流正向值</source>
         <translation>設置母線電流正向值</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2917"/>
+        <location filename="../views/bmudebug.cpp" line="3093"/>
         <source>设置母线电流负向值</source>
         <translation>設置母線電流負向值</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2641"/>
-        <location filename="../views/bmudebug.cpp" line="2656"/>
+        <location filename="../views/bmudebug.cpp" line="2817"/>
+        <location filename="../views/bmudebug.cpp" line="2832"/>
         <source>设置风扇PWM波值(0-100)</source>
         <translation>設置風扇PWM波值(0-100)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2649"/>
-        <location filename="../views/bmudebug.cpp" line="2662"/>
+        <location filename="../views/bmudebug.cpp" line="2825"/>
+        <location filename="../views/bmudebug.cpp" line="2838"/>
         <source>风扇PWM波值设置异常</source>
         <translation>風扇PWM波值設置異常</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2649"/>
-        <location filename="../views/bmudebug.cpp" line="2662"/>
+        <location filename="../views/bmudebug.cpp" line="2825"/>
+        <location filename="../views/bmudebug.cpp" line="2838"/>
         <source>错误</source>
         <translation>錯誤</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3110"/>
+        <location filename="../views/bmudebug.cpp" line="3286"/>
         <source>设置单体采样数量</source>
         <translation>設置單體采樣數量</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3146"/>
+        <location filename="../views/bmudebug.cpp" line="3322"/>
         <source>设置电池包温度数量</source>
         <translation>設置電池包溫度數量</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2825"/>
+        <location filename="../views/bmudebug.cpp" line="3001"/>
         <source>设置母线电压值(mV)</source>
         <translation>設置母線電壓值(mV)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2946"/>
+        <location filename="../views/bmudebug.cpp" line="3122"/>
         <source>设置DCDC电压值(mV)</source>
         <translation>設置DCDC電壓值(mV)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2978"/>
+        <location filename="../views/bmudebug.cpp" line="3154"/>
         <source>设置DC电流零点值</source>
         <translation>設置DC電流零點值</translation>
     </message>
@@ -3406,575 +3542,645 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">設置標準溫度值</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3178"/>
+        <location filename="../views/bmudebug.cpp" line="3354"/>
         <source>设置当前连接BMU 地址(以右下显示识别码)</source>
         <translation>設置當前連接BMU 地址(以右下顯示識別碼)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3024"/>
+        <location filename="../views/bmudebug.cpp" line="3200"/>
         <source>输入条形码</source>
         <translation>輸入條形碼</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="73"/>
+        <location filename="../views/bmudebug.cpp" line="72"/>
         <source>单体电压：</source>
-        <translation type="unfinished"></translation>
+        <translation>單體電壓：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="223"/>
-        <location filename="../views/bmudebug.cpp" line="3273"/>
+        <location filename="../views/bmudebug.cpp" line="3443"/>
         <source>液冷板卡均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>液冷板卡均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="229"/>
-        <location filename="../views/bmudebug.cpp" line="3262"/>
+        <location filename="../views/bmudebug.cpp" line="3436"/>
         <source>并充板卡均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>並充板卡均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="235"/>
-        <location filename="../views/bmudebug.cpp" line="3282"/>
+        <location filename="../views/bmudebug.cpp" line="3450"/>
         <source>液冷PLUS板卡均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>液冷PLUS板卡均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="349"/>
+        <location filename="../views/bmudebug.cpp" line="318"/>
         <source>单体电压</source>
-        <translation type="unfinished"></translation>
+        <translation>單體電壓</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="351"/>
+        <location filename="../views/bmudebug.cpp" line="320"/>
         <source>电池包温度</source>
-        <translation type="unfinished"></translation>
+        <translation>電池包溫度</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="353"/>
+        <location filename="../views/bmudebug.cpp" line="322"/>
         <source>原边母线均衡电压</source>
-        <translation type="unfinished"></translation>
+        <translation>原邊母線均衡電壓</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="355"/>
+        <location filename="../views/bmudebug.cpp" line="324"/>
         <source>原边母线均衡电流</source>
-        <translation type="unfinished"></translation>
+        <translation>原邊母線均衡電流</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="359"/>
+        <location filename="../views/bmudebug.cpp" line="328"/>
         <source>零点</source>
-        <translation type="unfinished"></translation>
+        <translation>零點</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="361"/>
+        <location filename="../views/bmudebug.cpp" line="330"/>
         <source>正向</source>
-        <translation type="unfinished"></translation>
+        <translation>正向</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="363"/>
+        <location filename="../views/bmudebug.cpp" line="332"/>
         <source>负向</source>
-        <translation type="unfinished"></translation>
+        <translation>負向</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="367"/>
+        <location filename="../views/bmudebug.cpp" line="336"/>
         <source>DC/DC电池电压</source>
-        <translation type="unfinished"></translation>
+        <translation>DC/DC電池電壓</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="369"/>
+        <location filename="../views/bmudebug.cpp" line="338"/>
         <source>DC/DC电池电流</source>
-        <translation type="unfinished"></translation>
+        <translation>DC/DC電池電流</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="597"/>
-        <location filename="../views/bmudebug.cpp" line="638"/>
-        <location filename="../views/bmudebug.cpp" line="668"/>
+        <location filename="../views/bmudebug.cpp" line="572"/>
+        <location filename="../views/bmudebug.cpp" line="641"/>
         <source>正极柱温度</source>
-        <translation type="unfinished"></translation>
+        <translation>正極柱溫度</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="598"/>
-        <location filename="../views/bmudebug.cpp" line="639"/>
-        <location filename="../views/bmudebug.cpp" line="669"/>
+        <location filename="../views/bmudebug.cpp" line="573"/>
+        <location filename="../views/bmudebug.cpp" line="642"/>
         <source>负极柱温度</source>
-        <translation type="unfinished"></translation>
+        <translation>負極柱溫度</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="700"/>
+        <location filename="../views/bmudebug.cpp" line="612"/>
+        <location filename="../views/bmudebug.cpp" line="673"/>
         <source>A极柱温度</source>
-        <translation type="unfinished"></translation>
+        <translation>A極柱溫度</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="701"/>
+        <location filename="../views/bmudebug.cpp" line="613"/>
+        <location filename="../views/bmudebug.cpp" line="674"/>
         <source>B极柱温度</source>
-        <translation type="unfinished"></translation>
+        <translation>B極柱溫度</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1086"/>
+        <location filename="../views/bmudebug.cpp" line="1061"/>
         <source>03.01</source>
-        <translation type="unfinished">500K {03.01?}</translation>
+        <translation>500K {03.01?}</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1089"/>
+        <location filename="../views/bmudebug.cpp" line="1064"/>
         <source>03.02</source>
-        <translation type="unfinished">500K {03.02?}</translation>
+        <translation>500K {03.02?}</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1092"/>
+        <location filename="../views/bmudebug.cpp" line="1067"/>
         <source>03.03</source>
-        <translation type="unfinished">500K {03.03?}</translation>
+        <translation>500K {03.03?}</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1095"/>
+        <location filename="../views/bmudebug.cpp" line="1070"/>
         <source>PCBA_type无效</source>
-        <translation type="unfinished"></translation>
+        <translation>PCBA_type無效</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1115"/>
+        <location filename="../views/bmudebug.cpp" line="1090"/>
         <source>SN:%1%2 PCBA:%3.%4 生产日期:%5.%6.%7 生产流水号:%8</source>
-        <translation type="unfinished"></translation>
+        <translation>SN:%1%2 PCBA:%3.%4 生產日期:%5.%6.%7 生產流水號:%8</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1186"/>
-        <location filename="../views/bmudebug.cpp" line="1194"/>
-        <location filename="../views/bmudebug.cpp" line="1202"/>
+        <location filename="../views/bmudebug.cpp" line="1161"/>
+        <location filename="../views/bmudebug.cpp" line="1169"/>
+        <location filename="../views/bmudebug.cpp" line="1177"/>
         <source>%1 %2 [%3]
 %4</source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1211"/>
+        <location filename="../views/bmudebug.cpp" line="1195"/>
         <source>%1
 %2</source>
-        <translation type="unfinished">%1
+        <translation>%1
 %2</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1410"/>
+        <location filename="../views/bmudebug.cpp" line="1549"/>
         <source>均衡故障/闭锁: </source>
-        <translation type="unfinished"></translation>
+        <translation>均衡故障/閉鎖: </translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1498"/>
-        <location filename="../views/bmudebug.cpp" line="1593"/>
-        <location filename="../views/bmudebug.cpp" line="1761"/>
+        <location filename="../views/bmudebug.cpp" line="1639"/>
+        <location filename="../views/bmudebug.cpp" line="1734"/>
+        <location filename="../views/bmudebug.cpp" line="1907"/>
         <source>最高极柱温度: %1℃</source>
-        <translation type="unfinished"></translation>
+        <translation>最高極柱溫度: %1℃</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1503"/>
-        <location filename="../views/bmudebug.cpp" line="1598"/>
-        <location filename="../views/bmudebug.cpp" line="1766"/>
+        <location filename="../views/bmudebug.cpp" line="1644"/>
+        <location filename="../views/bmudebug.cpp" line="1739"/>
+        <location filename="../views/bmudebug.cpp" line="1912"/>
         <source>均衡总线状态: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡總線狀態: %1</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1503"/>
-        <location filename="../views/bmudebug.cpp" line="1598"/>
-        <location filename="../views/bmudebug.cpp" line="1766"/>
+        <location filename="../views/bmudebug.cpp" line="1644"/>
+        <location filename="../views/bmudebug.cpp" line="1739"/>
+        <location filename="../views/bmudebug.cpp" line="1912"/>
         <source>打开</source>
-        <translation type="unfinished"></translation>
+        <translation>打開</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1506"/>
-        <location filename="../views/bmudebug.cpp" line="1601"/>
-        <location filename="../views/bmudebug.cpp" line="1769"/>
+        <location filename="../views/bmudebug.cpp" line="1647"/>
+        <location filename="../views/bmudebug.cpp" line="1742"/>
+        <location filename="../views/bmudebug.cpp" line="1915"/>
         <source>充电通道数:%1</source>
-        <translation type="unfinished"></translation>
+        <translation>充電通道數:%1</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1507"/>
-        <location filename="../views/bmudebug.cpp" line="1602"/>
-        <location filename="../views/bmudebug.cpp" line="1770"/>
+        <location filename="../views/bmudebug.cpp" line="1648"/>
+        <location filename="../views/bmudebug.cpp" line="1743"/>
+        <location filename="../views/bmudebug.cpp" line="1916"/>
         <source>放电通道数:%1</source>
-        <translation type="unfinished"></translation>
+        <translation>放電通道數:%1</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1508"/>
-        <location filename="../views/bmudebug.cpp" line="1603"/>
-        <location filename="../views/bmudebug.cpp" line="1771"/>
+        <location filename="../views/bmudebug.cpp" line="1649"/>
+        <location filename="../views/bmudebug.cpp" line="1744"/>
+        <location filename="../views/bmudebug.cpp" line="1917"/>
         <source>均衡母线电压: %1V</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡母線電壓: %1V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1509"/>
-        <location filename="../views/bmudebug.cpp" line="1604"/>
+        <location filename="../views/bmudebug.cpp" line="1650"/>
+        <location filename="../views/bmudebug.cpp" line="1745"/>
         <source>均衡总电流: %1A</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡總電流: %1A</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1510"/>
-        <location filename="../views/bmudebug.cpp" line="1605"/>
-        <location filename="../views/bmudebug.cpp" line="1772"/>
+        <location filename="../views/bmudebug.cpp" line="1651"/>
+        <location filename="../views/bmudebug.cpp" line="1746"/>
+        <location filename="../views/bmudebug.cpp" line="1918"/>
         <source>均衡断线: 0x%1</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡斷線: 0x%1</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1511"/>
-        <location filename="../views/bmudebug.cpp" line="1606"/>
+        <location filename="../views/bmudebug.cpp" line="1368"/>
+        <location filename="../views/bmudebug.cpp" line="1441"/>
         <source>PCB均衡温度1: %1℃</source>
-        <translation type="unfinished"></translation>
+        <translation>PCB均衡溫度1: %1℃</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1512"/>
-        <location filename="../views/bmudebug.cpp" line="1607"/>
+        <location filename="../views/bmudebug.cpp" line="1188"/>
+        <source>%1 %2
+%3</source>
+        <translation>%1 %2
+%3</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1354"/>
+        <location filename="../views/bmudebug.cpp" line="1427"/>
+        <source>极柱温度1</source>
+        <translation>極柱溫度1</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1355"/>
+        <location filename="../views/bmudebug.cpp" line="1428"/>
+        <source>极柱温度2</source>
+        <translation>極柱溫度2</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1356"/>
+        <location filename="../views/bmudebug.cpp" line="1429"/>
+        <source>极柱温度3</source>
+        <translation>極柱溫度3</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1357"/>
+        <location filename="../views/bmudebug.cpp" line="1430"/>
+        <source>极柱温度4</source>
+        <translation>極柱溫度4</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1369"/>
+        <location filename="../views/bmudebug.cpp" line="1442"/>
         <source>PCB均衡温度2: %1℃</source>
-        <translation type="unfinished"></translation>
+        <translation>PCB均衡溫度2: %1℃</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1596"/>
-        <location filename="../views/bmudebug.cpp" line="1764"/>
+        <location filename="../views/bmudebug.cpp" line="1381"/>
+        <location filename="../views/bmudebug.cpp" line="1453"/>
+        <source>风机1-未开启</source>
+        <translation>風機1-未開啟</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1385"/>
+        <location filename="../views/bmudebug.cpp" line="1457"/>
+        <source>风机1-异常 %1% %2Hz</source>
+        <translation>風機1-異常 %1% %2Hz</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1391"/>
+        <location filename="../views/bmudebug.cpp" line="1463"/>
+        <source>风机1-正常 %1% %2Hz</source>
+        <translation>風機1-正常 %1% %2Hz</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1401"/>
+        <location filename="../views/bmudebug.cpp" line="1473"/>
+        <source>风机2-未开启</source>
+        <translation>風機2-未開啟</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1405"/>
+        <location filename="../views/bmudebug.cpp" line="1477"/>
+        <source>风机2-异常 %1% %2Hz</source>
+        <translation>風機2-異常 %1% %2Hz</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1411"/>
+        <location filename="../views/bmudebug.cpp" line="1483"/>
+        <source>风机2-正常 %1% %2Hz</source>
+        <translation>風機2-正常 %1% %2Hz</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="1737"/>
+        <location filename="../views/bmudebug.cpp" line="1910"/>
         <source>地址:%1,干接点:%2</source>
-        <translation type="unfinished"></translation>
+        <translation>地址:%1,幹接點:%2</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1596"/>
-        <location filename="../views/bmudebug.cpp" line="1764"/>
+        <location filename="../views/bmudebug.cpp" line="1737"/>
+        <location filename="../views/bmudebug.cpp" line="1910"/>
         <source>H</source>
-        <translation type="unfinished"></translation>
+        <translation>H</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="1596"/>
-        <location filename="../views/bmudebug.cpp" line="1764"/>
+        <location filename="../views/bmudebug.cpp" line="1737"/>
+        <location filename="../views/bmudebug.cpp" line="1910"/>
         <source>L</source>
-        <translation type="unfinished"></translation>
+        <translation>L</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2402"/>
+        <location filename="../views/bmudebug.cpp" line="2578"/>
         <source>均衡发生故障时间-------------：{%1}</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡發生故障時間-------------：{%1}</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2411"/>
+        <location filename="../views/bmudebug.cpp" line="2587"/>
         <source>当前正在均衡的通道为%1_A%2：</source>
-        <translation type="unfinished"></translation>
+        <translation>當前正在均衡的通道為%1_A%2：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2412"/>
+        <location filename="../views/bmudebug.cpp" line="2588"/>
         <source>模块A产生了以下告警信息：</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊A產生了以下告警信息：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2413"/>
+        <location filename="../views/bmudebug.cpp" line="2589"/>
         <source>模块A未执行以下过程：</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊A未執行以下過程：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2416"/>
+        <location filename="../views/bmudebug.cpp" line="2592"/>
         <source>当前正在均衡的通道为%1_B%2：</source>
-        <translation type="unfinished"></translation>
+        <translation>當前正在均衡的通道為%1_B%2：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2417"/>
+        <location filename="../views/bmudebug.cpp" line="2593"/>
         <source>模块B产生了以下告警信息：</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊B產生了以下告警信息：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2418"/>
+        <location filename="../views/bmudebug.cpp" line="2594"/>
         <source>模块B未执行以下过程：</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊B未執行以下過程：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2421"/>
+        <location filename="../views/bmudebug.cpp" line="2597"/>
         <source>当前正在均衡的通道为%1_C%2：</source>
-        <translation type="unfinished"></translation>
+        <translation>當前正在均衡的通道為%1_C%2：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2422"/>
+        <location filename="../views/bmudebug.cpp" line="2598"/>
         <source>模块C产生了以下告警信息：</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊C產生了以下告警信息：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2423"/>
+        <location filename="../views/bmudebug.cpp" line="2599"/>
         <source>模块C未执行以下过程：</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊C未執行以下過程：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2426"/>
+        <location filename="../views/bmudebug.cpp" line="2602"/>
         <source>当前正在均衡的通道为%1_D%2：</source>
-        <translation type="unfinished"></translation>
+        <translation>當前正在均衡的通道為%1_D%2：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2427"/>
+        <location filename="../views/bmudebug.cpp" line="2603"/>
         <source>模块D产生了以下告警信息：</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊D產生了以下告警信息：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2428"/>
+        <location filename="../views/bmudebug.cpp" line="2604"/>
         <source>模块D未执行以下过程：</source>
-        <translation type="unfinished"></translation>
+        <translation>模塊D未執行以下過程：</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2765"/>
-        <location filename="../views/bmudebug.cpp" line="2779"/>
+        <location filename="../views/bmudebug.cpp" line="2941"/>
+        <location filename="../views/bmudebug.cpp" line="2955"/>
         <source>设置标准电压值0.0V</source>
-        <translation type="unfinished"></translation>
+        <translation>設置標準電壓值0.0V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2797"/>
-        <location filename="../views/bmudebug.cpp" line="2809"/>
+        <location filename="../views/bmudebug.cpp" line="2973"/>
+        <location filename="../views/bmudebug.cpp" line="2985"/>
         <source>设置标准温度值0.0℃</source>
-        <translation type="unfinished"></translation>
+        <translation>設置標準溫度值0.0℃</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2839"/>
+        <location filename="../views/bmudebug.cpp" line="3015"/>
         <source>设置24V母线电压值(mV)(18000-30000mV)48V母线电压值(mV)(42000-54000mV)</source>
-        <translation type="unfinished"></translation>
+        <translation>設置24V母線電壓值(mV)(18000-30000mV)48V母線電壓值(mV)(42000-54000mV)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2900"/>
+        <location filename="../views/bmudebug.cpp" line="3076"/>
         <source>设置母线电流正向值(1250-2000)</source>
-        <translation type="unfinished"></translation>
+        <translation>設置母線電流正向值(1250-2000)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2929"/>
+        <location filename="../views/bmudebug.cpp" line="3105"/>
         <source>设置母线电流负向值(500-1250)</source>
-        <translation type="unfinished"></translation>
+        <translation>設置母線電流負向值(500-1250)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="2960"/>
+        <location filename="../views/bmudebug.cpp" line="3136"/>
         <source>校准DCDC电压值(mV)</source>
-        <translation type="unfinished"></translation>
+        <translation>校準DCDC電壓值(mV)</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3032"/>
-        <location filename="../views/bmudebug.cpp" line="3047"/>
+        <location filename="../views/bmudebug.cpp" line="3208"/>
+        <location filename="../views/bmudebug.cpp" line="3223"/>
         <source>协议不支持当前条形码格式</source>
         <translation>協議不支持當前條形碼格式</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3129"/>
-        <location filename="../views/bmudebug.cpp" line="3138"/>
+        <location filename="../views/bmudebug.cpp" line="3305"/>
+        <location filename="../views/bmudebug.cpp" line="3314"/>
         <source>只支持48串与52串</source>
-        <translation type="unfinished"></translation>
+        <translation>只支持48串與52串</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3129"/>
-        <location filename="../views/bmudebug.cpp" line="3138"/>
+        <location filename="../views/bmudebug.cpp" line="3305"/>
+        <location filename="../views/bmudebug.cpp" line="3314"/>
         <source>参数配置错误</source>
-        <translation type="unfinished"></translation>
+        <translation>參數配置錯誤</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3164"/>
-        <location filename="../views/bmudebug.cpp" line="3168"/>
+        <location filename="../views/bmudebug.cpp" line="3340"/>
+        <location filename="../views/bmudebug.cpp" line="3344"/>
         <source>此协议不支持此操作</source>
-        <translation type="unfinished"></translation>
+        <translation>此協議不支持此操作</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3195"/>
+        <location filename="../views/bmudebug.cpp" line="3371"/>
         <source>MCU_ID等于0，当前还未接收到此板卡主动上传的MCU_ID</source>
-        <translation type="unfinished"></translation>
+        <translation>MCU_ID等於0，當前還未接收到此板卡主動上傳的MCU_ID</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3291"/>
+        <location filename="../views/bmudebug.cpp" line="3426"/>
+        <source>主动/被动板卡均衡</source>
+        <translation>主動/被動板卡均衡</translation>
+    </message>
+    <message>
+        <location filename="../views/bmudebug.cpp" line="3459"/>
         <source>液冷并充的均衡逻辑较为特殊
 在接收到来自BMU的正确信息前无法开启均衡选择卡</source>
-        <translation type="unfinished"></translation>
+        <translation>液冷並充的均衡邏輯較為特殊
+在接收到來自BMU的正確信息前無法開啟均衡選擇卡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3297"/>
+        <location filename="../views/bmudebug.cpp" line="3465"/>
         <source>读写数据</source>
-        <translation type="unfinished"></translation>
+        <translation>讀寫數據</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3304"/>
+        <location filename="../views/bmudebug.cpp" line="3472"/>
         <source>故障状态解析</source>
-        <translation type="unfinished"></translation>
+        <translation>故障狀態解析</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3320"/>
-        <location filename="../views/bmudebug.cpp" line="3344"/>
-        <location filename="../views/bmudebug.cpp" line="3366"/>
-        <location filename="../views/bmudebug.cpp" line="3387"/>
+        <location filename="../views/bmudebug.cpp" line="3488"/>
+        <location filename="../views/bmudebug.cpp" line="3512"/>
+        <location filename="../views/bmudebug.cpp" line="3534"/>
+        <location filename="../views/bmudebug.cpp" line="3555"/>
         <source>断开</source>
-        <translation type="unfinished"></translation>
+        <translation>斷開</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3406"/>
+        <location filename="../views/bmudebug.cpp" line="3574"/>
         <source>CLR</source>
-        <translation type="unfinished"></translation>
+        <translation>CLR</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3445"/>
-        <location filename="../views/bmudebug.cpp" line="3500"/>
+        <location filename="../views/bmudebug.cpp" line="3613"/>
+        <location filename="../views/bmudebug.cpp" line="3668"/>
         <source>编码流水号不在1-9999范围内</source>
         <translation>編碼流水號不在1-9999範圍內</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3450"/>
-        <location filename="../views/bmudebug.cpp" line="3505"/>
+        <location filename="../views/bmudebug.cpp" line="3618"/>
+        <location filename="../views/bmudebug.cpp" line="3673"/>
         <source>年份不在2019-2025范围内</source>
         <translation>年份不在2019-2025範圍內</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3455"/>
-        <location filename="../views/bmudebug.cpp" line="3510"/>
+        <location filename="../views/bmudebug.cpp" line="3623"/>
+        <location filename="../views/bmudebug.cpp" line="3678"/>
         <source>月份不在1-12范围内</source>
         <translation>月份不在1-12範圍內</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3460"/>
-        <location filename="../views/bmudebug.cpp" line="3515"/>
+        <location filename="../views/bmudebug.cpp" line="3628"/>
+        <location filename="../views/bmudebug.cpp" line="3683"/>
         <source>年号不在1-31范围内</source>
         <translation>年號不在1-31範圍內</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3495"/>
+        <location filename="../views/bmudebug.cpp" line="3663"/>
         <source>编码大类不在1-3范围内</source>
-        <translation type="unfinished"></translation>
+        <translation>編碼大類不在1-3範圍內</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3534"/>
+        <location filename="../views/bmudebug.cpp" line="3702"/>
         <source>条码解析出错</source>
-        <translation type="unfinished"></translation>
+        <translation>條碼解析出錯</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3534"/>
+        <location filename="../views/bmudebug.cpp" line="3702"/>
         <source>条码异常</source>
-        <translation type="unfinished"></translation>
+        <translation>條碼異常</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3541"/>
+        <location filename="../views/bmudebug.cpp" line="3709"/>
         <source>导出</source>
-        <translation type="unfinished"></translation>
+        <translation>導出</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3558"/>
+        <location filename="../views/bmudebug.cpp" line="3726"/>
         <source>单体校准</source>
-        <translation type="unfinished"></translation>
+        <translation>單體校準</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3570"/>
+        <location filename="../views/bmudebug.cpp" line="3738"/>
         <source>设置%1号标准电压值0.0V</source>
-        <translation type="unfinished"></translation>
+        <translation>設置%1號標準電壓值0.0V</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.cpp" line="3655"/>
+        <location filename="../views/bmudebug.cpp" line="3823"/>
         <source>采样数据</source>
-        <translation type="unfinished"></translation>
+        <translation>採樣數據</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="140"/>
+        <location filename="../views/bmudebug.h" line="150"/>
         <source>获取通道</source>
-        <translation type="unfinished"></translation>
+        <translation>獲取通道</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="140"/>
+        <location filename="../views/bmudebug.h" line="150"/>
         <source>预使能通道</source>
-        <translation type="unfinished"></translation>
+        <translation>預使能通道</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="140"/>
+        <location filename="../views/bmudebug.h" line="150"/>
         <source>预充pwm输出</source>
-        <translation type="unfinished"></translation>
+        <translation>預充pwm輸出</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="140"/>
+        <location filename="../views/bmudebug.h" line="150"/>
         <source>停止预充</source>
-        <translation type="unfinished"></translation>
+        <translation>停止預充</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="140"/>
+        <location filename="../views/bmudebug.h" line="150"/>
         <source>闭合均衡通道</source>
-        <translation type="unfinished"></translation>
+        <translation>閉合均衡通道</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="140"/>
+        <location filename="../views/bmudebug.h" line="150"/>
         <source>检查均衡总线正对地电压</source>
-        <translation type="unfinished"></translation>
+        <translation>檢查均衡總線正對地電壓</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="141"/>
+        <location filename="../views/bmudebug.h" line="151"/>
         <source>启动均衡输出</source>
-        <translation type="unfinished"></translation>
+        <translation>啟動均衡輸出</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="141"/>
+        <location filename="../views/bmudebug.h" line="151"/>
         <source>均衡中-VP正常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡中-VP正常</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="141"/>
+        <location filename="../views/bmudebug.h" line="151"/>
         <source>均衡中-VB正常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡中-VB正常</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="141"/>
+        <location filename="../views/bmudebug.h" line="151"/>
         <source>均衡中-IP正常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡中-IP正常</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="141"/>
+        <location filename="../views/bmudebug.h" line="151"/>
         <source>均衡中</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡中</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="141"/>
+        <location filename="../views/bmudebug.h" line="151"/>
         <source>副边电流检查，以及能量统计</source>
-        <translation type="unfinished"></translation>
+        <translation>副邊電流檢查，以及能量統計</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="142"/>
+        <location filename="../views/bmudebug.h" line="152"/>
         <source>副边电容放电占空比初始化</source>
-        <translation type="unfinished"></translation>
+        <translation>副邊電容放電佔空比初始化</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="142"/>
+        <location filename="../views/bmudebug.h" line="152"/>
         <source>停止均衡</source>
-        <translation type="unfinished">停止均衡</translation>
+        <translation>停止均衡</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="142"/>
+        <location filename="../views/bmudebug.h" line="152"/>
         <source>开始副边电容放电</source>
-        <translation type="unfinished"></translation>
+        <translation>開始副邊電容放電</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="142"/>
+        <location filename="../views/bmudebug.h" line="152"/>
         <source> </source>
-        <translation type="unfinished"></translation>
+        <translation></translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="143"/>
+        <location filename="../views/bmudebug.h" line="153"/>
         <source>24V母线电流过流</source>
-        <translation type="unfinished"></translation>
+        <translation>24V母線電流過流</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="143"/>
+        <location filename="../views/bmudebug.h" line="153"/>
         <source>均衡前1.25V参考电压故障</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前1.25V參考電壓故障</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="143"/>
+        <location filename="../views/bmudebug.h" line="153"/>
         <source>均衡前总线正对地电压故障</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前總線正對地電壓故障</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="143"/>
+        <location filename="../views/bmudebug.h" line="153"/>
         <source>均衡中电流与目标电流差值过大</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡中電流與目標電流差值過大</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="144"/>
+        <location filename="../views/bmudebug.h" line="154"/>
         <source>均衡前24V母线电压故障</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前24V母線電壓故障</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="144"/>
+        <location filename="../views/bmudebug.h" line="154"/>
         <source>均衡前单体电压越界</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前單體電壓越界</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="144"/>
+        <location filename="../views/bmudebug.h" line="154"/>
         <source>均衡中VP,VB,IP异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡中VP,VB,IP異常</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="144"/>
+        <location filename="../views/bmudebug.h" line="154"/>
         <source>均衡前副边电压检测异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前副邊電壓檢測異常</translation>
     </message>
     <message>
-        <location filename="../views/bmudebug.h" line="144"/>
+        <location filename="../views/bmudebug.h" line="154"/>
         <source>均衡前电池电流采样异常</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡前電池電流採樣異常</translation>
     </message>
 </context>
 <context>
@@ -4128,56 +4334,57 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../../models/DrawPlot/dataplot.ui" line="14"/>
         <source>Form</source>
-        <translation type="unfinished">窗體</translation>
+        <translation>窗體</translation>
     </message>
     <message>
         <location filename="../../models/DrawPlot/dataplot.ui" line="26"/>
         <source>data none:</source>
-        <translation type="unfinished"></translation>
+        <translation>無數據:</translation>
     </message>
     <message>
         <location filename="../../models/DrawPlot/dataplot.ui" line="33"/>
         <source>全选/全不选</source>
-        <translation type="unfinished"></translation>
+        <translation>全選/全不選</translation>
     </message>
     <message>
         <location filename="../../models/DrawPlot/dataplot.ui" line="58"/>
         <source>滚动</source>
-        <translation type="unfinished"></translation>
+        <translation>滾動</translation>
     </message>
     <message>
         <location filename="../../models/DrawPlot/dataplot.ui" line="73"/>
         <source>锁定纵轴(自动调整)</source>
-        <translation type="unfinished"></translation>
+        <translation>鎖定縱軸(自動調整)</translation>
     </message>
     <message>
         <location filename="../../models/DrawPlot/dataplot.ui" line="88"/>
         <location filename="../../models/DrawPlot/dataplot.cpp" line="548"/>
         <source>光标</source>
-        <translation type="unfinished"></translation>
+        <translation>光標</translation>
     </message>
     <message>
         <location filename="../../models/DrawPlot/dataplot.ui" line="98"/>
         <source>清空数据</source>
-        <translation type="unfinished"></translation>
+        <translation>清空數據</translation>
     </message>
     <message>
         <location filename="../../models/DrawPlot/dataplot.ui" line="118"/>
         <source>说明：滚轮横向缩放，ctrl+滚轮纵向缩放
 取消勾选“滚动”、“锁定纵轴”画面可以拖动</source>
-        <translation type="unfinished"></translation>
+        <translation>說明：滾輪橫向縮放，ctrl+滾輪縱向縮放
+取消勾選“滾動”、“鎖定縱軸”畫面可以拖動</translation>
     </message>
     <message>
         <location filename="../../models/DrawPlot/dataplot.cpp" line="387"/>
         <location filename="../../models/DrawPlot/dataplot.cpp" line="404"/>
         <source> 点:  </source>
-        <translation type="unfinished"></translation>
+        <translation> 點:  </translation>
     </message>
     <message>
         <location filename="../../models/DrawPlot/dataplot.cpp" line="387"/>
         <location filename="../../models/DrawPlot/dataplot.cpp" line="404"/>
         <source> 值:  </source>
-        <translation type="unfinished"></translation>
+        <translation> 值:  </translation>
     </message>
 </context>
 <context>
@@ -4194,7 +4401,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/frmaddrbox.cpp" line="21"/>
         <source>请输入新地址[0,31]：</source>
-        <translation type="unfinished">請輸入新地址[0,63]： {0,31]?}</translation>
+        <translation>請輸入新地址[0,31]：</translation>
     </message>
     <message>
         <location filename="../views/frmaddrbox.cpp" line="28"/>
@@ -4227,11 +4434,11 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="114"/>
         <source>置顶窗口</source>
-        <translation type="unfinished"></translation>
+        <translation>置頂窗口</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="137"/>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="42"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="45"/>
         <source>停止均衡</source>
         <translation>停止均衡</translation>
     </message>
@@ -4290,7 +4497,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="275"/>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="45"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="48"/>
         <source>手动均衡</source>
         <translation>手動均衡</translation>
     </message>
@@ -4311,7 +4518,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="365"/>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="43"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="46"/>
         <source>强制均衡</source>
         <translation>強製均衡</translation>
     </message>
@@ -4341,7 +4548,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="552"/>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="44"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="47"/>
         <source>自动均衡</source>
         <translation>自動均衡</translation>
     </message>
@@ -4361,27 +4568,27 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="432"/>
         <source>充电Cell(1-16)</source>
-        <translation type="unfinished"></translation>
+        <translation>充電Cell(1-16)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="461"/>
         <source>放电Cell(1-16)</source>
-        <translation type="unfinished"></translation>
+        <translation>放電Cell(1-16)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="596"/>
         <source>轮询次数：</source>
-        <translation type="unfinished"></translation>
+        <translation>輪詢次數：</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="609"/>
         <source>最高一百万次</source>
-        <translation type="unfinished"></translation>
+        <translation>最高一百萬次</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="622"/>
         <source>通道切换间隔(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>通道切換間隔(s)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="654"/>
@@ -4391,7 +4598,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="661"/>
         <source>全选</source>
-        <translation type="unfinished"></translation>
+        <translation>全選</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="675"/>
@@ -4476,26 +4683,26 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="858"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;举例假设: 轮询次数2，通道切换时间3s, 勾选通道1，2, 充放电初始状态：充电&lt;/p&gt;&lt;p&gt;执行结果：&lt;/p&gt;&lt;p&gt;交替轮询开始-&amp;gt;&lt;/p&gt;&lt;p&gt;通道1 充电 -&amp;gt;3s -&amp;gt;通道1 放电 -&amp;gt;3s -&amp;gt;通道2 充电 -&amp;gt;3s -&amp;gt;通道2 放电 -&amp;gt;3s -&amp;gt; （第一次轮询结束）&lt;/p&gt;&lt;p&gt;通道1 充电 -&amp;gt;3s -&amp;gt;通道1 放电 -&amp;gt;3s -&amp;gt;通道2 充电 -&amp;gt;3s -&amp;gt;通道2 放电 -&amp;gt;3s -&amp;gt; （第二次轮询结束）&lt;/p&gt;&lt;p&gt;-&amp;gt;交替轮询结束&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;舉例假設: 輪詢次數2，通道切換時間3s, 勾選通道1，2, 充放電初始狀態：充電&lt;/p&gt;&lt;p&gt;執行結果：&lt;/p&gt;&lt;p&gt;交替輪詢開始-&amp;gt;&lt;/p&gt;&lt;p&gt;通道1 充電 -&amp;gt;3s -&amp;gt;通道1 放電 -&amp;gt;3s -&amp;gt;通道2 充電 -&amp;gt;3s -&amp;gt;通道2 放電 -&amp;gt;3s -&amp;gt; （第一次輪詢結束）&lt;/p&gt;&lt;p&gt;通道1 充電 -&amp;gt;3s -&amp;gt;通道1 放電 -&amp;gt;3s -&amp;gt;通道2 充電 -&amp;gt;3s -&amp;gt;通道2 放電 -&amp;gt;3s -&amp;gt; （第二次輪詢結束）&lt;/p&gt;&lt;p&gt;-&amp;gt;交替輪詢結束&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="861"/>
         <source>交替均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>交替均衡</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="868"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;举例假设: 轮询次数2，通道切换时间3s, 勾选通道1，2, 充放电初始状态：充电&lt;/p&gt;&lt;p&gt;执行结果：&lt;/p&gt;&lt;p&gt;轮询开始-&amp;gt;&lt;/p&gt;&lt;p&gt;通道1 充电 -&amp;gt;3s -&amp;gt;通道2 充电 -&amp;gt;3s -&amp;gt; （第一次轮询结束）&lt;/p&gt;&lt;p&gt;通道1 充电 -&amp;gt;3s -&amp;gt;通道2 充电 -&amp;gt;3s -&amp;gt; （第二次轮询结束）&lt;/p&gt;&lt;p&gt;-&amp;gt;轮询结束&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;舉例假設: 輪詢次數2，通道切換時間3s, 勾選通道1，2, 充放電初始狀態：充電&lt;/p&gt;&lt;p&gt;執行結果：&lt;/p&gt;&lt;p&gt;輪詢開始-&amp;gt;&lt;/p&gt;&lt;p&gt;通道1 充電 -&amp;gt;3s -&amp;gt;通道2 充電 -&amp;gt;3s -&amp;gt; （第一次輪詢結束）&lt;/p&gt;&lt;p&gt;通道1 充電 -&amp;gt;3s -&amp;gt;通道2 充電 -&amp;gt;3s -&amp;gt; （第二次輪詢結束）&lt;/p&gt;&lt;p&gt;-&amp;gt;輪詢結束&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox/frmbalancebox.ui" line="871"/>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="46"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="49"/>
         <source>轮询均衡</source>
         <translation>輪詢均衡</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="30"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="33"/>
         <source>均衡控制</source>
         <translation>均衡控制</translation>
     </message>
@@ -4504,620 +4711,932 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation type="vanished">BMU序號</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="148"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="151"/>
         <source>包序号</source>
         <translation>包序號</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="238"/>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="239"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="241"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="242"/>
         <source>Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>Cell</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="243"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="246"/>
         <source>充放电通道不能相同</source>
-        <translation type="unfinished"></translation>
+        <translation>充放電通道不能相同</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="300"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="303"/>
         <source>轮询次数不能为0</source>
-        <translation type="unfinished"></translation>
+        <translation>輪詢次數不能為0</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="300"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="303"/>
         <source>轮询次数错误</source>
-        <translation type="unfinished"></translation>
+        <translation>輪詢次數錯誤</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="308"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="311"/>
         <source>通道数不能为0</source>
-        <translation type="unfinished"></translation>
+        <translation>通道數不能為0</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="308"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="311"/>
         <source>通道选择错误</source>
-        <translation type="unfinished"></translation>
+        <translation>通道選擇錯誤</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="326"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="329"/>
         <source>轮询间隔时间设置错误</source>
         <translation>輪詢間隔時間設置錯誤</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="343"/>
+        <location filename="../views/frmbalancebox/frmbalancebox.cpp" line="346"/>
         <source>通道%1开始%2</source>
-        <translation type="unfinished"></translation>
+        <translation>通道%1開始%2</translation>
+    </message>
+</context>
+<context>
+    <name>frmBalanceBox_M</name>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="37"/>
+        <source>均衡方案配置</source>
+        <translation>均衡方案配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="60"/>
+        <source>勾选选项 打开配置菜单</source>
+        <translation>勾選選項 打開配置菜單</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="80"/>
+        <source>置顶窗口</source>
+        <translation>置頂窗口</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="89"/>
+        <source>通道选择</source>
+        <translation>通道選擇</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="113"/>
+        <source>手动均衡</source>
+        <translation>手動均衡</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="120"/>
+        <source>手动均衡配置</source>
+        <translation>手動均衡配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="148"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="367"/>
+        <source>电流方向：</source>
+        <translation>電流方向：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="164"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="383"/>
+        <source>放电</source>
+        <translation>放電</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="169"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="388"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="174"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="193"/>
+        <source>充电</source>
+        <translation>充電</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="198"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="417"/>
+        <source>电流大小：</source>
+        <translation>電流大小：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="228"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="447"/>
+        <source>A</source>
+        <translation>A</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="265"/>
+        <source>均衡时间：</source>
+        <translation>均衡時間：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="292"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="511"/>
+        <source>秒</source>
+        <translation>秒</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="332"/>
+        <source>自动均衡</source>
+        <translation>自動均衡</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="339"/>
+        <source>自动均衡配置</source>
+        <translation>自動均衡配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="484"/>
+        <source>冷却时间：</source>
+        <translation>冷卻時間：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="549"/>
+        <source>目标电压：</source>
+        <translation>目標電壓：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="567"/>
+        <source>V</source>
+        <translation>V</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="604"/>
+        <source>循环执行均衡指令(不启用时只会发送一组命令，需要手动控制结束)</source>
+        <translation>循環執行均衡指令(不啟用時只會發送一組命令，需要手動控制結束)</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="611"/>
+        <source>循环条件</source>
+        <translation>循環條件</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="634"/>
+        <source>自动循环</source>
+        <translation>自動循環</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="654"/>
+        <source>检测模式STOP就发送命令，最小间隔2秒,需手动停止</source>
+        <translation>檢測模式STOP就發送命令，最小間隔2秒,需手動停止</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="663"/>
+        <source>非自动循环-时间配置</source>
+        <translation>非自動循環-時間配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="686"/>
+        <source>指令执行次数：</source>
+        <translation>指令執行次數：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="721"/>
+        <source>Max</source>
+        <translation>Max</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="741"/>
+        <source>指令下发间隔：</source>
+        <translation>指令下發間隔：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="748"/>
+        <source>精度0.5</source>
+        <translation>精度0.5</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="754"/>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="783"/>
+        <source>剩余时长：10S</source>
+        <translation>剩餘時長：10S</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="808"/>
+        <source>均衡开启的选择变化</source>
+        <translation>均衡開啟的選擇變化</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="815"/>
+        <source>模组内通道变化配置</source>
+        <translation>模組內通道變化配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="838"/>
+        <source>分组内自增</source>
+        <translation>分組內自增</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="861"/>
+        <source>自增数为：</source>
+        <translation>自增數為：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="892"/>
+        <source>交替</source>
+        <translation>交替</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="929"/>
+        <source>均衡指令执行</source>
+        <translation>均衡指令執行</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="950"/>
+        <source>启动均衡</source>
+        <translation>啟動均衡</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="957"/>
+        <source>停止均衡</source>
+        <translation>停止均衡</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.ui" line="984"/>
+        <source>&gt;</source>
+        <translation>&gt;</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="49"/>
+        <source>均衡控制</source>
+        <translation>均衡控制</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="139"/>
+        <source>---&gt; 指令报文数据域内容:</source>
+        <translation>---&gt; 指令報文數據域內容:</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="142"/>
+        <source>空</source>
+        <translation>空</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="173"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="192"/>
+        <source>开启通道：</source>
+        <translation>開啟通道：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="175"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="194"/>
+        <source> 电流%1A</source>
+        <translation> 電流%1A</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="176"/>
+        <source> 时间%1秒</source>
+        <translation> 時間%1秒</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="199"/>
+        <source> 目标电压%1V</source>
+        <translation> 目標電壓%1V</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="200"/>
+        <source> 冷却时间%1秒</source>
+        <translation> 冷卻時間%1秒</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="241"/>
+        <source> 指令发送 手动均衡 
+</source>
+        <translation> 指令發送 手動均衡 
+</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="266"/>
+        <source>[通道号自增</source>
+        <translation>[通道號自增</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="266"/>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="272"/>
+        <source>]</source>
+        <translation>]</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="272"/>
+        <source> [通道反转</source>
+        <translation> [通道反轉</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="278"/>
+        <source> 预选通道变化 
+</source>
+        <translation> 預選通道變化 
+</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="307"/>
+        <source> 指令发送 自动均衡 
+</source>
+        <translation> 指令發送 自動均衡 
+</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="348"/>
+        <source>剩余</source>
+        <translation>剩餘</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="447"/>
+        <source>均衡结束</source>
+        <translation>均衡結束</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_M/frmbalancebox_M.cpp" line="471"/>
+        <source>均衡启动</source>
+        <translation>均衡啟動</translation>
+    </message>
+</context>
+<context>
+    <name>frmBalanceBox_W</name>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="49"/>
+        <source>均衡方案配置</source>
+        <translation>均衡方案配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="72"/>
+        <source>勾选选项 打开配置菜单</source>
+        <translation>勾選選項 打開配置菜單</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="92"/>
+        <source>置顶窗口</source>
+        <translation>置頂窗口</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="107"/>
+        <source>手动均衡</source>
+        <translation>手動均衡</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="119"/>
+        <source>手动均衡配置</source>
+        <translation>手動均衡配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="160"/>
+        <source>A- 电流方向：</source>
+        <translation>A- 電流方向：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="174"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="362"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="550"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="738"/>
+        <source>放电</source>
+        <translation>放電</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="179"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="367"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="555"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="743"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="187"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="188"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="189"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="190"/>
+        <source>充电</source>
+        <translation>充電</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="209"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="397"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="585"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="773"/>
+        <source>电流大小：</source>
+        <translation>電流大小：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="237"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="425"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="613"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="801"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1034"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1176"/>
+        <source>A</source>
+        <translation>A</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="272"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="460"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="648"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="836"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1215"/>
+        <source>均衡时间：</source>
+        <translation>均衡時間：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="300"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="488"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="676"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="864"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1231"/>
+        <source>秒</source>
+        <translation>秒</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="348"/>
+        <source>B- 电流方向：</source>
+        <translation>B- 電流方向：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="536"/>
+        <source>C- 电流方向：</source>
+        <translation>C- 電流方向：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="724"/>
+        <source>D- 电流方向：</source>
+        <translation>D- 電流方向：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="904"/>
+        <source>自动均衡</source>
+        <translation>自動均衡</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="911"/>
+        <source>自动均衡配置</source>
+        <translation>自動均衡配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="934"/>
+        <source>充电BMUid：</source>
+        <translation>充電BMUid：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="976"/>
+        <source>充电CELL：</source>
+        <translation>充電CELL：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1018"/>
+        <source>充电电流：</source>
+        <translation>充電電流：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1073"/>
+        <source>放电BMUid：</source>
+        <translation>放電BMUid：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1115"/>
+        <source>放电CELL：</source>
+        <translation>放電CELL：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1160"/>
+        <source>放电电流：</source>
+        <translation>放電電流：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1262"/>
+        <source>循环执行均衡指令(不启用时只会发送一组命令，需要手动控制结束)</source>
+        <translation>循環執行均衡指令(不啟用時只會發送一組命令，需要手動控制結束)</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1269"/>
+        <source>循环条件</source>
+        <translation>循環條件</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1292"/>
+        <source>自动循环</source>
+        <translation>自動循環</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1312"/>
+        <source>检测模式STOP就发送命令，最小间隔2秒,需手动停止</source>
+        <translation>檢測模式STOP就發送命令，最小間隔2秒,需手動停止</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1321"/>
+        <source>非自动循环-时间配置</source>
+        <translation>非自動循環-時間配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1344"/>
+        <source>指令执行次数：</source>
+        <translation>指令執行次數：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1379"/>
+        <source>Max</source>
+        <translation>Max</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1399"/>
+        <source>指令下发间隔：</source>
+        <translation>指令下發間隔：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1406"/>
+        <source>精度0.5</source>
+        <translation>精度0.5</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1412"/>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1441"/>
+        <source>剩余时长：10S</source>
+        <translation>剩餘時長：10S</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1466"/>
+        <source>均衡开启的选择变化</source>
+        <translation>均衡開啟的選擇變化</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1473"/>
+        <source>模组内通道变化配置</source>
+        <translation>模組內通道變化配置</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1496"/>
+        <source>模组内自增</source>
+        <translation>模組內自增</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1519"/>
+        <source>自增数为：</source>
+        <translation>自增數為：</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1550"/>
+        <source>充放电反转</source>
+        <translation>充放電反轉</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1587"/>
+        <source>均衡指令执行</source>
+        <translation>均衡指令執行</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1608"/>
+        <source>启动均衡</source>
+        <translation>啟動均衡</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1615"/>
+        <source>停止均衡</source>
+        <translation>停止均衡</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.ui" line="1642"/>
+        <source>&gt;</source>
+        <translation>&gt;</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="49"/>
+        <source>均衡控制</source>
+        <translation>均衡控制</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="140"/>
+        <source>---&gt; 指令报文数据域内容:</source>
+        <translation>---&gt; 指令報文數據域內容:</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="143"/>
+        <source>空</source>
+        <translation>空</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="182"/>
+        <source>A 组 通道%1</source>
+        <translation>A 組 通道%1</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="183"/>
+        <source>B 组 通道%1</source>
+        <translation>B 組 通道%1</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="184"/>
+        <source>C 组 通道%1</source>
+        <translation>C 組 通道%1</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="185"/>
+        <source>D 组 通道%1</source>
+        <translation>D 組 通道%1</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="194"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="195"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="196"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="197"/>
+        <source>  电流%1A</source>
+        <translation>  電流%1A</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="201"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="202"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="203"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="204"/>
+        <source>  时间%1秒</source>
+        <translation>  時間%1秒</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="212"/>
+        <source>充电BMU%1</source>
+        <translation>充電BMU%1</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="213"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="217"/>
+        <source> ch%1</source>
+        <translation> ch%1</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="214"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="218"/>
+        <source> %1A， </source>
+        <translation> %1A， </translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="216"/>
+        <source>放电BMU%1</source>
+        <translation>放電BMU%1</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="220"/>
+        <source> 均衡时间%1秒</source>
+        <translation> 均衡時間%1秒</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="284"/>
+        <source> 指令发送 手动均衡 
+</source>
+        <translation> 指令發送 手動均衡 
+</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="310"/>
+        <source>[通道号自增</source>
+        <translation>[通道號自增</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="310"/>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="323"/>
+        <source>]</source>
+        <translation>]</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="323"/>
+        <source> [充放电反转</source>
+        <translation> [充放電反轉</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="328"/>
+        <source> 预选通道变化 
+</source>
+        <translation> 預選通道變化 
+</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="351"/>
+        <source> 错误指令 自动均衡 
+</source>
+        <translation> 錯誤指令 自動均衡 
+</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="352"/>
+        <source>同一个通道无法同时充电和放电 
+</source>
+        <translation>同一個通道無法同時充電和放電 
+</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="358"/>
+        <source> 指令发送 自动均衡 
+</source>
+        <translation> 指令發送 自動均衡 
+</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="400"/>
+        <source>剩余</source>
+        <translation>剩餘</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="498"/>
+        <source>均衡结束</source>
+        <translation>均衡結束</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_W/frmbalancebox_W.cpp" line="522"/>
+        <source>均衡启动</source>
+        <translation>均衡啟動</translation>
     </message>
 </context>
 <context>
     <name>frmBalanceBox_WM</name>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="84"/>
         <source>均衡模式选择</source>
-        <translation type="unfinished">均衡模式選擇</translation>
+        <translation type="obsolete">均衡模式選擇</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="111"/>
-        <source>置顶窗口</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="137"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="73"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="347"/>
         <source>停止均衡</source>
-        <translation type="unfinished">停止均衡</translation>
+        <translation type="obsolete">停止均衡</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="149"/>
-        <source>指令执行参数</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="175"/>
-        <source>执行次数：</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="188"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示间隔多少时间触发一次“手动均衡”或“强制均衡”或&amp;quot;自动均衡&amp;quot;的次数&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="201"/>
-        <source>执行间隔(s)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="214"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示间隔多少时间触发一次“手动均衡”或“强制均衡”或&amp;quot;自动均衡&amp;quot;计算公式：T = (t(max)/2 + t(max)%2 + 1) * 2.8s&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="217"/>
         <source>11.2</source>
-        <translation type="unfinished">500K {11.2?}</translation>
+        <translation type="obsolete">500K {11.2?}</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="233"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示执行一次后，是否需要将四个模块的通道都自增1，增加到最大值后，保持不变&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="236"/>
-        <source>通道自增</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="249"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="265"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;表示执行一次后，是否需要将四个模块的通道都自减1，减小到最小值后，保持不变&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="252"/>
-        <source>通道自减</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="268"/>
-        <source>奇偶交替使能</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="275"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;点击按钮i后，立即执行一次均衡命令，在间隔M时间后继续触发“手动均衡”或“强制均衡”或&amp;quot;自动均衡&amp;quot;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="278"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="710"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="752"/>
-        <source>执行脚本</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="296"/>
         <source>手动均衡参数</source>
-        <translation type="unfinished">手動均衡參數</translation>
+        <translation type="obsolete">手動均衡參數</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="319"/>
         <source>Cell ID(从1开始)</source>
-        <translation type="unfinished">Cell ID(從1開始)</translation>
+        <translation type="obsolete">Cell ID(從1開始)</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="354"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1270"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2508"/>
         <source>Channel:</source>
-        <translation type="unfinished">Channel:</translation>
+        <translation type="obsolete">Channel:</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="361"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1277"/>
-        <source>奇偶交替</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="368"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1284"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2515"/>
-        <source>全选</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="382"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1312"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2529"/>
         <source>8</source>
-        <translation type="unfinished">8</translation>
+        <translation type="obsolete">8</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="389"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1354"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2536"/>
         <source>11</source>
-        <translation type="unfinished">11</translation>
+        <translation type="obsolete">11</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="396"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1361"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2543"/>
         <source>12</source>
-        <translation type="unfinished">12</translation>
+        <translation type="obsolete">12</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="403"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1319"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2550"/>
         <source>16</source>
-        <translation type="unfinished">16</translation>
+        <translation type="obsolete">16</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="410"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1389"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2557"/>
         <source>3</source>
-        <translation type="unfinished">3</translation>
+        <translation type="obsolete">3</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="417"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1382"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2564"/>
         <source>2</source>
-        <translation type="unfinished">2</translation>
+        <translation type="obsolete">2</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="424"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1340"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2571"/>
         <source>6</source>
-        <translation type="unfinished">6</translation>
+        <translation type="obsolete">6</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="431"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1326"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2578"/>
         <source>13</source>
-        <translation type="unfinished">13</translation>
+        <translation type="obsolete">13</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="438"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1305"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2585"/>
         <source>7</source>
-        <translation type="unfinished">7</translation>
+        <translation type="obsolete">7</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="445"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1333"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2592"/>
         <source>10</source>
-        <translation type="unfinished">10</translation>
+        <translation type="obsolete">10</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="452"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1368"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2599"/>
         <source>5</source>
-        <translation type="unfinished">5</translation>
+        <translation type="obsolete">5</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="459"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1298"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2606"/>
         <source>1</source>
-        <translation type="unfinished">1</translation>
+        <translation type="obsolete">1</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="466"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1403"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2613"/>
         <source>15</source>
-        <translation type="unfinished">15</translation>
+        <translation type="obsolete">15</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="473"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1396"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2620"/>
         <source>9</source>
-        <translation type="unfinished">9</translation>
+        <translation type="obsolete">9</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="480"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1347"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2627"/>
         <source>14</source>
-        <translation type="unfinished">14</translation>
+        <translation type="obsolete">14</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="487"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1375"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2634"/>
         <source>4</source>
-        <translation type="unfinished">4</translation>
+        <translation type="obsolete">4</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="504"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="611"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="715"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="819"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="923"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1152"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1535"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1741"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1926"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2108"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2290"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2651"/>
         <source>放电</source>
-        <translation type="unfinished">放電</translation>
+        <translation type="obsolete">放電</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="509"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="616"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="720"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="824"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="928"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1157"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1435"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1690"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1875"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2057"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2239"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2656"/>
         <source>充电</source>
-        <translation type="unfinished">充電</translation>
+        <translation type="obsolete">充電</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="523"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="582"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="630"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="686"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="734"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="790"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="838"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="894"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="942"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2670"/>
         <source>均衡电流</source>
-        <translation type="unfinished">均衡電流</translation>
+        <translation type="obsolete">均衡電流</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="529"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="636"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="740"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="844"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="948"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1519"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1619"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1804"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1989"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2171"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2353"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2676"/>
         <source> A</source>
-        <translation type="unfinished"> A</translation>
+        <translation type="obsolete"> A</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="548"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="658"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="762"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="866"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="970"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1641"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1826"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2011"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2193"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2375"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2695"/>
         <source>均衡持续时间</source>
-        <translation type="unfinished">均衡持續時間</translation>
+        <translation type="obsolete">均衡持續時間</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="551"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="661"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="765"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="869"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="973"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1242"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1647"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1832"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2017"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2199"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2381"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2698"/>
         <source> S</source>
-        <translation type="unfinished"> S</translation>
+        <translation type="obsolete"> S</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="570"/>
-        <source>模块A</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="585"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="689"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="793"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="897"/>
-        <source>通道：</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="674"/>
-        <source>模块B</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="778"/>
-        <source>模块C</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="882"/>
-        <source>模块D</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="988"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="76"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="342"/>
         <source>手动均衡</source>
-        <translation type="unfinished">手動均衡</translation>
+        <translation type="obsolete">手動均衡</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1006"/>
         <source>强制均衡参数</source>
-        <translation type="unfinished">強製均衡參數</translation>
+        <translation type="obsolete">強製均衡參數</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1043"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1165"/>
-        <source>    电流</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1056"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1181"/>
         <source>A</source>
-        <translation type="unfinished">A</translation>
+        <translation type="obsolete">A</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1066"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1191"/>
         <source>目标电压</source>
-        <translation type="unfinished">目標電壓</translation>
+        <translation type="obsolete">目標電壓</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1082"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1207"/>
         <source> V</source>
-        <translation type="unfinished"> V</translation>
+        <translation type="obsolete"> V</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1105"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="74"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="189"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="334"/>
         <source>强制均衡</source>
-        <translation type="unfinished">強製均衡</translation>
+        <translation type="obsolete">強製均衡</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1125"/>
         <source>自动均衡参数</source>
-        <translation type="unfinished">自動均衡參數</translation>
+        <translation type="obsolete">自動均衡參數</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1226"/>
-        <source>冷却时间</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1448"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1703"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1888"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2070"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2252"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;BMU  ID(从1开始)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;BMU  ID(從1開始)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;BMU  ID(從1開始)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1454"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1554"/>
-        <source>ID：</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1479"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1579"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1725"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1773"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1910"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1958"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2092"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2140"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2274"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2322"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Cell ID(从1开始)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Cell ID(从1开始)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Cell ID(从1开始)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1485"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1585"/>
-        <source>CH：</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1510"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;充电电流设置&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1548"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1754"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1939"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2121"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2303"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;BMU ID(从1开始)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;BMU ID(從1開始)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;BMU ID(從1開始)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1610"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;放电电流设置&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1795"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="1980"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2162"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2344"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;均衡电流设置&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;均衡電流設置&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;均衡電流設置&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2400"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="75"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="338"/>
         <source>自动均衡</source>
-        <translation type="unfinished">自動均衡</translation>
+        <translation type="obsolete">自動均衡</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2416"/>
         <source>轮询均衡参数</source>
-        <translation type="unfinished">輪詢均衡參數</translation>
+        <translation type="obsolete">輪詢均衡參數</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2439"/>
         <source>BMU ID(从1开始)</source>
-        <translation type="unfinished">BMU ID(從1開始)</translation>
+        <translation type="obsolete">BMU ID(從1開始)</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2459"/>
-        <source>轮询次数：</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2479"/>
         <source>轮询间隔(ms)</source>
-        <translation type="unfinished">輪詢間隔(ms)</translation>
+        <translation type="obsolete">輪詢間隔(ms)</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2486"/>
         <source>100</source>
-        <translation type="unfinished">100</translation>
+        <translation type="obsolete">100</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2712"/>
-        <source>交替均衡</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.ui" line="2719"/>
         <source>轮询均衡</source>
-        <translation type="unfinished">輪詢均衡</translation>
+        <translation type="obsolete">輪詢均衡</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="30"/>
         <source>均衡控制</source>
-        <translation type="unfinished">均衡控制</translation>
+        <translation type="obsolete">均衡控制</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="566"/>
-        <source>轮询次数不能为0</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="566"/>
-        <source>轮询次数错误</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="574"/>
-        <source>通道数不能为0</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="574"/>
-        <source>通道选择错误</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="592"/>
         <source>轮询间隔时间设置错误</source>
-        <translation type="unfinished">輪詢間隔時間設置錯誤</translation>
+        <translation type="obsolete">輪詢間隔時間設置錯誤</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="601"/>
         <source>BMU序号</source>
-        <translation type="unfinished">BMU序號</translation>
+        <translation type="obsolete">BMU序號</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="611"/>
-        <source>通道%1开始%2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="711"/>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="751"/>
-        <source>停止脚本</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="718"/>
-        <source>脚本执行次数解析异常</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="724"/>
-        <source>脚本执行间隔解析异常</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WM/frmbalancebox_WM.cpp" line="921"/>
         <source>%1</source>
-        <translation type="unfinished">%1</translation>
+        <translation type="obsolete">%1</translation>
     </message>
 </context>
 <context>
@@ -5125,107 +5644,107 @@ li.checked::marker { content: &quot;\2612&quot;; }
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="34"/>
         <source>均衡方案配置</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡方案配置</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="57"/>
         <source>勾选选项 打开配置菜单</source>
-        <translation type="unfinished"></translation>
+        <translation>勾選選項 打開配置菜單</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="77"/>
         <source>置顶窗口</source>
-        <translation type="unfinished"></translation>
+        <translation>置頂窗口</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="86"/>
         <source>启用模组外均衡(整充模组)</source>
-        <translation type="unfinished"></translation>
+        <translation>啟用模組外均衡(整充模組)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="93"/>
         <source>模组外均衡配置</source>
-        <translation type="unfinished"></translation>
+        <translation>模組外均衡配置</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="120"/>
         <source>启用模组内均衡(通道组合)</source>
-        <translation type="unfinished"></translation>
+        <translation>啟用模組內均衡(通道組合)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="127"/>
         <source>模组内均衡配置</source>
-        <translation type="unfinished"></translation>
+        <translation>模組內均衡配置</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="154"/>
         <source>循环执行均衡指令(不启用时只会发送一组命令，需要手动控制结束)</source>
-        <translation type="unfinished"></translation>
+        <translation>循環執行均衡指令(不啟用時只會發送一組命令，需要手動控制結束)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="161"/>
         <source>循环条件</source>
-        <translation type="unfinished"></translation>
+        <translation>循環條件</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="182"/>
         <source>时间配置</source>
-        <translation type="unfinished"></translation>
+        <translation>時間配置</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="205"/>
         <source>指令执行次数：</source>
-        <translation type="unfinished"></translation>
+        <translation>指令執行次數：</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="240"/>
         <source>Max</source>
-        <translation type="unfinished"></translation>
+        <translation>Max</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="260"/>
         <source>指令执行时长：</source>
-        <translation type="unfinished"></translation>
+        <translation>指令執行時長：</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="267"/>
         <source>精度0.5</source>
-        <translation type="unfinished"></translation>
+        <translation>精度0.5</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="273"/>
         <source>S</source>
-        <translation type="unfinished"></translation>
+        <translation>S</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="302"/>
         <source>剩余时长：10S</source>
-        <translation type="unfinished"></translation>
+        <translation>剩餘時長：10S</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="327"/>
         <source>电压保护条件</source>
-        <translation type="unfinished"></translation>
+        <translation>電壓保護條件</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="334"/>
         <source>电压配置</source>
-        <translation type="unfinished"></translation>
+        <translation>電壓配置</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="355"/>
         <source>达到保护条件后会立即关闭保护的通道或模组,下一次执行指令才会开启</source>
-        <translation type="unfinished"></translation>
+        <translation>達到保護條件後會立即關閉保護的通道或模組,下一次執行指令才會開啟</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="362"/>
         <source>开启条件：电压&lt;保护电压-容差    关闭条件：电压&gt;保护电压+容差</source>
-        <translation type="unfinished"></translation>
+        <translation>開啟條件：電壓&lt;保護電壓-容差    關閉條件：電壓&gt;保護電壓+容差</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="371"/>
         <source>单体保护电压：</source>
-        <translation type="unfinished"></translation>
+        <translation>單體保護電壓：</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="381"/>
@@ -5233,157 +5752,159 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="457"/>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="480"/>
         <source>V</source>
-        <translation type="unfinished">V</translation>
+        <translation>V</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="394"/>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="470"/>
         <source>容差</source>
-        <translation type="unfinished"></translation>
+        <translation>容差</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="436"/>
         <source>(参考模组总压)</source>
-        <translation type="unfinished"></translation>
+        <translation>(參考模組總壓)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="447"/>
         <source>模组保护总压：</source>
-        <translation type="unfinished"></translation>
+        <translation>模組保護總壓：</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="512"/>
         <source>(参考单体平均电压)</source>
-        <translation type="unfinished"></translation>
+        <translation>(參考單體平均電壓)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="524"/>
         <source>均衡开启的选择变化</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡開啟的選擇變化</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="531"/>
         <source>模组内通道变化配置</source>
-        <translation type="unfinished"></translation>
+        <translation>模組內通道變化配置</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="554"/>
         <source>自增</source>
-        <translation type="unfinished"></translation>
+        <translation>自增</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="574"/>
         <source>已选择的通道号会进行循环自增，自增数为：</source>
-        <translation type="unfinished"></translation>
+        <translation>已選擇的通道號會進行循環自增，自增數為：</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="605"/>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="660"/>
         <source>交替</source>
-        <translation type="unfinished"></translation>
+        <translation>交替</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="625"/>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="680"/>
         <source>已选择的通道号会在下一次取消，没有开启的将在下一次选择</source>
-        <translation type="unfinished"></translation>
+        <translation>已選擇的通道號會在下一次取消，沒有開啟的將在下一次選擇</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="637"/>
         <source>模组外整充模组配置</source>
-        <translation type="unfinished"></translation>
+        <translation>模組外整充模組配置</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="704"/>
         <source>均衡指令执行</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡指令執行</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="725"/>
         <source>启动均衡</source>
-        <translation type="unfinished"></translation>
+        <translation>啟動均衡</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="732"/>
         <source>停止均衡</source>
-        <translation type="unfinished">停止均衡</translation>
+        <translation>停止均衡</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.ui" line="759"/>
         <source>&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&gt;</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="53"/>
         <source>均衡控制</source>
-        <translation type="unfinished">均衡控制</translation>
+        <translation>均衡控制</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="142"/>
         <source>---&gt; 指令报文数据域内容:</source>
-        <translation type="unfinished"></translation>
+        <translation>---&gt; 指令報文數據域內容:</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="145"/>
         <source>空</source>
-        <translation type="unfinished"></translation>
+        <translation>空</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="203"/>
         <source>(参考单体平均电压%1V)</source>
-        <translation type="unfinished"></translation>
+        <translation>(參考單體平均電壓%1V)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="204"/>
         <source>(参考模组总压%1V)</source>
-        <translation type="unfinished"></translation>
+        <translation>(參考模組總壓%1V)</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="240"/>
         <source>剩余</source>
-        <translation type="unfinished"></translation>
+        <translation>剩餘</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="324"/>
         <source>当前总压信息:
 </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="374"/>
-        <source>[通道号自增</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="374"/>
-        <source>]</source>
-        <translation type="unfinished"></translation>
+        <translation>當前總壓信息:
+</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="381"/>
-        <source>[通道号反转]</source>
-        <translation type="unfinished"></translation>
+        <source>[通道号自增</source>
+        <translation>[通道號自增</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="381"/>
+        <source>]</source>
+        <translation>]</translation>
     </message>
     <message>
         <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="388"/>
-        <source>[模组号反转]</source>
-        <translation type="unfinished"></translation>
+        <source>[通道号反转]</source>
+        <translation>[通道號反轉]</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="394"/>
+        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="395"/>
+        <source>[模组号反转]</source>
+        <translation>[模組號反轉]</translation>
+    </message>
+    <message>
+        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="401"/>
         <source> 预选通道变化 
 </source>
-        <translation type="unfinished"></translation>
+        <translation> 預選通道變化 
+</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="492"/>
+        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="500"/>
         <source>均衡结束</source>
-        <translation type="unfinished">均衡結束</translation>
+        <translation>均衡結束</translation>
     </message>
     <message>
-        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="515"/>
+        <location filename="../views/frmbalancebox_WP/frmbalancebox_WP.cpp" line="524"/>
         <source>均衡启动</source>
-        <translation type="unfinished"></translation>
+        <translation>均衡啟動</translation>
     </message>
 </context>
 <context>

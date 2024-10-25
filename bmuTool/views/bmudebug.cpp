@@ -3423,6 +3423,7 @@ void bmuDebug::pushButton_clicked() {
     }
     else if(btn->objectName() == "pb_StartPBalance")
     {
+        inputBalance->setWindowTitle(tr("主动/被动板卡均衡"));
         inputBalance->CurrentID = ui->canDstAddr->currentData().toInt();
         int mode = this->m_bmu_data.BalanceMode;
 

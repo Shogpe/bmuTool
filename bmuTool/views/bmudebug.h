@@ -132,7 +132,6 @@ private:
 
     frmBalanceBox_M *inputBalance_M = nullptr;// 并充协议的均衡对象
     frmBalanceBox_W *inputBalance_W = nullptr;// 液冷协议主动均衡对象
-//    frmBalanceBox_M  *inputBalance_M = nullptr;// 液冷协议主动均衡对象
     frmBalanceBox_WP *inputBalance_WP = nullptr;// 液冷PLUS协议的主动均衡对象
     void writeBarCode_WM(QString v);
     void ParseBootVer_WM(WM_BMU_DATA_T* pBmuData);
