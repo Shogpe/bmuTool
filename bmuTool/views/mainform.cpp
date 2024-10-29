@@ -1034,7 +1034,6 @@ void MainForm::RefreshUITimerOut()
             ui->statusBar->setText("");
             break;
         }
-
         // 定时刷新主动上传到的信息
         if(isAutoDicHandleRequest())
         {
@@ -1058,6 +1057,21 @@ void MainForm::RefreshUITimerOut()
             ui->com->setStyleSheet(red_Style);
             ui->statusBar_RxState->setText(tr("接收失败"));
             ui->statusBar_RxState->setStyleSheet("color:red");
+        }
+    }
+
+
+    if(m_thread->needROpen)
+    {
+        if(ui->btnOpenPoll->text() == tr("CAN断线")){
+              ui->btnOpenPoll->click();
+
+        }
+        else if(ui->btnOpenPoll->text() == tr("CAN连线")){
+              ui->btnOpenPoll->click();
+              if(_canOpenIsOk == STATUS_OK){
+                  m_thread->needROpen = false;
+              }
         }
     }
 
@@ -1091,7 +1105,9 @@ void MainForm::btnClick() {
             if (_canOpenIsOk == STATUS_OK) {               
                 if (!m_thread->isRunning()) {
                     m_thread->start();
-                    timerForUI.start();
+                    if(!timerForUI.isActive()){
+                        timerForUI.start();
+                    }
                 }
                 ui->status->setStyleSheet("color:green");
                 ui->status->setText(tr("已连接"));

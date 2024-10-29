@@ -22,9 +22,12 @@ private:
     QMutex m_lock;
     bool m_isCanRun = true;
     uint8_t ErrCnt = 0;
+    ERR_INFO err_info;
+
 
 public:
-    bool reciveStatus = false;
+    bool reciveStatus = true;
+    bool needROpen = false;
 
     void run() {
         qDebug() << "Recive THread is run";
@@ -46,21 +49,24 @@ public:
             }
             can_message_t msg;
             if (can->Read(msg, 2000) != 1) {
-                ERR_INFO err_info;
+
                 can->GetErrorText(&err_info);
-                if (err_info.ErrCode == 0) continue;
-                qDebug()<< QString("err_info.ErrCode:0x%1").arg(err_info.ErrCode,4,16,QLatin1Char('0'));
-                qDebug()<< QString("err_info.ArLost_ErrData:0x%1").arg(err_info.ArLost_ErrData,4,16,QLatin1Char('0'));
-                qDebug()<< QString("err_info.Passive_ErrData[0]:0x%1").arg(err_info.Passive_ErrData[0],2,16,QLatin1Char('0'));
-                qDebug()<< QString("err_info.Passive_ErrData[1]:0x%1").arg(err_info.Passive_ErrData[1],2,16,QLatin1Char('0'));
-                qDebug()<< QString("err_info.Passive_ErrData[2]:0x%1").arg(err_info.Passive_ErrData[2],2,16,QLatin1Char('0'));
-                reciveStatus = false;
-                if(err_info.ErrCode){
+                if (err_info.ErrCode != 0){
+
+                    reciveStatus = false;
                     ErrCnt++;
+                    msleep(1000);
                     if(ErrCnt>=3){
                         ErrCnt = 0;
-                        can->Reset();
+                        needROpen = true;
                     }
+
+                    qDebug()<< QString("err_info.ErrCode:0x%1").arg(err_info.ErrCode,4,16,QLatin1Char('0'));
+                    qDebug()<< QString("err_info.ArLost_ErrData:0x%1").arg(err_info.ArLost_ErrData,4,16,QLatin1Char('0'));
+                    qDebug()<< QString("err_info.Passive_ErrData[0]:0x%1").arg(err_info.Passive_ErrData[0],2,16,QLatin1Char('0'));
+                    qDebug()<< QString("err_info.Passive_ErrData[1]:0x%1").arg(err_info.Passive_ErrData[1],2,16,QLatin1Char('0'));
+                    qDebug()<< QString("err_info.Passive_ErrData[2]:0x%1").arg(err_info.Passive_ErrData[2],2,16,QLatin1Char('0'));
+
                     if(err_info.ErrCode & 0x0001)qDebug() << QObject::tr("CAN控制器内部FIFO溢出");
                     if(err_info.ErrCode & 0x0002)qDebug() << QObject::tr("CAN控制器错误报警");
                     if(err_info.ErrCode & 0x0004)qDebug() << QObject::tr("CAN控制器消极错误");
@@ -104,6 +110,9 @@ public:
                     if(err_info.ErrCode&0x0008){
                         qDebug() << QObject::tr("仲裁丢失码:0x%1").arg(err_info.ArLost_ErrData,2,16,QLatin1Char('0'));
                     }
+                }else
+                {
+                    reciveStatus = true;
                 }
             } else {
                 reciveStatus = true;
