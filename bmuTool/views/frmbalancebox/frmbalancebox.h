@@ -1,7 +1,9 @@
-#ifndef FRMBALANCEBOX_H
+﻿#ifndef FRMBALANCEBOX_H
 #define FRMBALANCEBOX_H
 
 #include <QDialog>
+#include <QTimer>
+
 
 namespace Ui {
 class frmBalanceBox;
@@ -17,37 +19,81 @@ class frmBalanceBox : public QDialog {
     void setMessage(const QString title);
 
     QByteArray getValue() const { return Value; }
-    uint8_t getMode() const { return curMode; }
-    bool setMode(uint8_t mode);
-    int CurrentID;
+
+    bool setNcellU(uint8_t u8_NcellU);
+    void setId(uint8_t set);
+
+    void updateVoltData(double* cellV);
+    void updateCurrentBalMode(uint8_t mode) { currentBalMode = mode;}
 
     private:
-    QVariantList loop_ch_List;
-    QList<int> loop_send_list;
-    QTimer *m_timer = NULL;
-    bool btn_AlternateLoop_clickFlag = false;
+    QString cmdDataToFrame(QByteArray data);
+    QString selBitToString(uint16_t bit);
 
-    private slots:
+    void loadSendManuCmd();
+    void loadSendAutoCmd();
+    void loadSendFroceCmd();
+    void balCmdChange();
 
-    void on_btnManually_clicked();
+    QString manuBalValueToString(QByteArray data);
+    QString autoBalValueToString(QByteArray data);
+    QString froceBalValueToString(QByteArray data);
 
-    void on_btnForce_clicked();
+    void selAllConfigEnable(bool set);
+    void cmdLogOut(QString cmd);
+    void cmdLogOut(QString cmd, QColor c);
+    void reloadTimeLeft(void);
+    void updateTimeLeft(int msChange);
 
-    void on_btnMode_clicked();
-    void on_btnAuto_clicked();
+    uint8_t id = 0;
 
-    void on_btnManually_loop_clicked();
+    double cellVolt[64] = {0.0};
+    double modVolt[4]   = {0.0};
+
+    int64_t leftCnt     = 0;
+    int64_t singleGapMs = 0;
+    int64_t leftTimeMs  = 0;
+
+    int64_t lestAutoGap = 0;
+
+    uint8_t currentBalMode = 0x00;
+
+    QTimer* timer;
+    QTimer* timerAutoScan;
+
+
+    void timerTimeOutHandle();
 
 private slots:
-    void timerUpdate();
+ void on_btn_BalStop_clicked();
 
-    void on_btnManually_AlternateLoop_clicked();
+ void on_btn_BalStart_clicked();
 
-    void on_cb_loop_AllSelect_stateChanged(int arg1);
+ void on_chk_balCfgLoop_stateChanged(int arg1);
 
-    void on_chk_keepTop_stateChanged(int arg1);
+ void on_btn_expend_clicked();
 
-   signals:
+ void on_sp_gapTime_textChanged(const QString &arg1);
+
+ void on_sp_loopCnt_textChanged(const QString &arg1);
+
+ void on_btn_setMaxCnt_clicked();
+
+ void on_chk_loopChange_stateChanged(int arg1);
+
+ void on_chk_keepTop_stateChanged(int arg1);
+
+ void on_chk_balCfgManu_stateChanged(int arg1);
+
+ void on_chk_balCfgAuto_stateChanged(int arg1);
+
+ void on_chk_AutoLoop_stateChanged(int arg1);
+
+ void on_chk_balCfgFroce_stateChanged(int arg1);
+
+ void on_chk_chInc_stateChanged(int arg1);
+
+signals:
     void valueChange(QByteArray b);
 
    private:
@@ -56,8 +102,16 @@ private slots:
     void initStyle();  //初始化无边框窗体
     uint8_t curMode;
     QByteArray Value;
-    void loadValue();
-    void saveValue();
-};
 
+    uint64_t chBitCache = 0;    //H B64 -> L B0
+    uint8_t  modBitCache = 0;   //H B8  -> L B0
+
+    int cellNum = 0;
+
+    bool firstStartFlag = false;
+
+    // QDialog interface
+public slots:
+    void open() override;
+};
 #endif  // FRMBALANCEBOX_H

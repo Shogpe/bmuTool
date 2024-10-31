@@ -106,10 +106,11 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     m_timer = new QTimer();
     inputBalance = new frmBalanceBox();
     connect(inputBalance, &frmBalanceBox::valueChange, this, [this](QByteArray b) {
-        qDebug() << inputBalance->getMode() << b.toHex();
         uint16_t value[4] = {0x1200, 0, 0, 0};
-        if (b.size() > 0) {
-            memcpy(value, b.data(), sizeof(value));
+        if (b.size() == 6) {
+            value[1] = uint8_t(b[0])<<8 | uint8_t(b[1])<<0;
+            value[2] = uint8_t(b[2])<<8 | uint8_t(b[3])<<0;
+            value[3] = uint8_t(b[4])<<8 | uint8_t(b[5])<<0;
         }
         doCommand(value, 0);
     });
@@ -1586,6 +1587,11 @@ void bmuDebug::uiUpdate() {
             statusBarText = "";
         }
         ui->statusBar->setText(statusBarText);
+
+        if(inputBalance != nullptr)
+        {
+            inputBalance->updateCurrentBalMode(pBmuData->BalanceMode);
+        }
 
     } else if (BMUPRO(PRO_MERGE)) {
 
@@ -3424,10 +3430,8 @@ void bmuDebug::pushButton_clicked() {
     else if(btn->objectName() == "pb_StartPBalance")
     {
         inputBalance->setWindowTitle(tr("主动/被动板卡均衡"));
-        inputBalance->CurrentID = ui->canDstAddr->currentData().toInt();
-        int mode = this->m_bmu_data.BalanceMode;
-
-        inputBalance->setMode(mode);
+        inputBalance->setId(currentBMUID);
+        inputBalance->setNcellU(16);
         inputBalance->open();
         inputBalance->activateWindow();
     }

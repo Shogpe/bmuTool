@@ -268,6 +268,15 @@ private slots:
     void UpDateBootStatusUI_WM();
     void UpDateBMUStatusUI_WM();
 
+    typedef enum
+    {
+        STATE_FIRST_START    = 0,
+        STATE_SET_ADDR       = 1,
+        STATE_ADDR_CONFIRM   = 2,
+        STATE_FRONT_B_UNSEL  = 3,
+        STATE_UNSEL_CONFIRM  = 4,
+        STATE_END            = 5,
+    }autoAddrState_T;
     void AutoSearchAddr(bool ok);
 
 

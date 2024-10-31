@@ -156,9 +156,9 @@ void MainForm::SendCANMes_AP(uint8_t id,uint8_t value[8],int ptp)
     uint8_t bmu_id = id;
     can_message_t msg;
     if (ptp) {
-        msg.id = 0x0C00F100 | bmu_id;
+        msg.id = 0x0C02F100 | bmu_id;
     } else {
-        msg.id = 0x0C02F1FF;
+        msg.id = 0x0C00F1FF;
     }
     msg.dlc = 8;
     msg.RTR = 0;
@@ -241,12 +241,12 @@ void MainForm::AutoSearchAddr(bool ok)
     if(ok != true){
         return;
     }
-    static uint8_t step = 0;
+    static autoAddrState_T autoAddrState = STATE_FIRST_START;
     static uint8_t ID = 1;
     static uint8_t start_id = 1;
 
     if(autoAddrTriggerFlag){
-        switch (step) {
+        switch (autoAddrState) {
         case 0:
             {
                 // 触发重新寻址 -- 广播
@@ -261,7 +261,7 @@ void MainForm::AutoSearchAddr(bool ok)
                     SendCANMes_WM(0xFF,value,0,0xD0);
                 }
 
-                step = 1;
+                autoAddrState = STATE_SET_ADDR;
                 timerForUI.stop();
                 bool ok;
                 QString v = myHelper::showInputBox(tr("请填入起始ID"), ok);
@@ -270,17 +270,17 @@ void MainForm::AutoSearchAddr(bool ok)
                     start_id = v.toInt(&result,10);
                     if(result == false){
                         myHelper::ShowMessageBoxError(tr("起始ID设置异常"),tr("错误"));
-                        step = 5;
+                        autoAddrState = STATE_END;
                         start_id = 1;
                     }
                     ID = start_id;
                 }else{
-                    step = 5;
+                    autoAddrState = STATE_END;
                 }
                 timerForUI.start();
                 break;
             }
-        case 1:
+        case STATE_SET_ADDR:
             {                
                 if(ID == start_id){
                     timerForUI.stop();
@@ -304,10 +304,10 @@ void MainForm::AutoSearchAddr(bool ok)
                 }
 
                 memset(rxSearchIdTemp,0,8);
-                step = 2;
+                autoAddrState = STATE_ADDR_CONFIRM;
                 break;
             }
-        case 2:
+        case STATE_ADDR_CONFIRM:
             {   // 收到寻址确认命令
                 if(BMUPRO_IS_V1())
                 {
@@ -322,16 +322,10 @@ void MainForm::AutoSearchAddr(bool ok)
                         SendCANMes_AP(ID,value,1);
                         memset(rxSearchIdTemp,0,8);
 
-                        if(ID == start_id){
-                            timerForUI.stop();
-                            myHelper::ShowMessageBoxInfo(tr("请将第一块板子Addr_IN拉高"));
-                            timerForUI.start();
-                        }
-
                         ID++;
-                        step = 3;
+                        autoAddrState = STATE_FRONT_B_UNSEL;
                     }else{
-                        step = 5;
+                        autoAddrState = STATE_END;
                     }
                 }
                 if(BMUPRO_IS_V2())
@@ -346,29 +340,24 @@ void MainForm::AutoSearchAddr(bool ok)
                         SendCANMes_WM(ID,value,1,0xD0);
                         memset(rxSearchIdTemp,0,8);
 
-                        if(ID == start_id){
-                            timerForUI.stop();
-                            myHelper::ShowMessageBoxInfo(tr("请将第一块板子Addr_IN拉高"));
-                            timerForUI.start();
-                        }
-
                         ID++;
-                        step = 3;
+                        autoAddrState = STATE_FRONT_B_UNSEL;
                     }else{
-                        step = 5;
+                        autoAddrState = STATE_END;
                     }
                 }
                 break;
             }
-        case 3:
+        case STATE_FRONT_B_UNSEL:
             {
+
                 if(BMUPRO_IS_V1())
                 {
                     // 收到电平升高成功的回复
                     if(rxSearchIdTemp[0] == 0xA4 &&
                        rxSearchIdTemp[1] == 0x00 &&
                        rxSearchIdTemp[2] == 0x33 &&
-                       rxSearchIdTemp[2] == 0x01){
+                       rxSearchIdTemp[3] == 0x01){
 
                         if(ID>=(start_id+2)){
                             // 将当前ID-1的板子的地址电平输出为低
@@ -376,13 +365,16 @@ void MainForm::AutoSearchAddr(bool ok)
                             // 仅点对点写
                             SendCANMes_AP(ID-1-1,value,1);
                             memset(rxSearchIdTemp,0,8);
-                            step = 4;
+                            autoAddrState = STATE_UNSEL_CONFIRM;
                         }else{
-                            step = 1;
+                            timerForUI.stop();
+                            myHelper::ShowMessageBoxInfo(tr("请将第一块板子Addr_IN拉高"));
+                            timerForUI.start();
+                            autoAddrState = STATE_SET_ADDR;
                         }
 
                     }else{
-                        step = 5;
+                        autoAddrState = STATE_END;
                     }
                 }
                 if(BMUPRO_IS_V2())
@@ -398,18 +390,21 @@ void MainForm::AutoSearchAddr(bool ok)
                             // 仅点对点写
                             SendCANMes_WM(ID-1-1,value,1,0xD0);
                             memset(rxSearchIdTemp,0,8);
-                            step = 4;
+                            autoAddrState = STATE_UNSEL_CONFIRM;
                         }else{
-                            step = 1;
+                            timerForUI.stop();
+                            myHelper::ShowMessageBoxInfo(tr("请将第一块板子Addr_IN拉高"));
+                            timerForUI.start();
+                            autoAddrState = STATE_SET_ADDR;
                         }
 
                     }else{
-                        step = 5;
+                        autoAddrState = STATE_END;
                     }
                 }
                 break;
             }
-        case 4:
+        case STATE_UNSEL_CONFIRM:
             {
                 if(BMUPRO_IS_V1())
                 {
@@ -420,9 +415,9 @@ void MainForm::AutoSearchAddr(bool ok)
                        rxSearchIdTemp[3] == 0x00){
 
                         memset(rxSearchIdTemp,0,8);
-                        step = 1;
+                        autoAddrState = STATE_SET_ADDR;
                     }else{
-                        step = 5;
+                        autoAddrState = STATE_END;
                     }
                 }
                 if(BMUPRO_IS_V2())
@@ -433,19 +428,19 @@ void MainForm::AutoSearchAddr(bool ok)
                        rxSearchIdTemp[2] == 0x00){
 
                         memset(rxSearchIdTemp,0,8);
-                        step = 1;
+                        autoAddrState = STATE_SET_ADDR;
                     }else{
-                        step = 5;
+                        autoAddrState = STATE_END;
                     }
                 }
                 break;
             }
-        case 5:
+        case STATE_END:
             {
             // 未收到寻址确认指令，退出此次寻址
                 autoAddrTriggerFlag = false;
                 ID = start_id;
-                step = 0;
+                autoAddrState = STATE_FIRST_START;
                 memset(rxSearchIdTemp,0,8);
                 myHelper::ShowMessageBoxInfo(tr("搜寻结束"));
                 break;
@@ -531,12 +526,7 @@ void MainForm::recvieCANData(can_message_t &msg)
             }else if(CanPacket.id.ProtoNo == BMSP_PROTNO){
                 if (CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_GET_REPLY && CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_SET_REPLY &&
                     CanPacket.u8MsgType != BMSP_MSGTYPE_BYTE_READ_REPLY&& CanPacket.u8MsgType != BMSP_MSGTYPE_AUTO_LOAD) {
-                    if(value_type == BMSP_MSGTYPE_BYTE_SET_REPLY){
-                        memcpy(rxSearchIdTemp,&msg.data[0],8);
-                        goOn = false;
-                    }else{
-                        goOn = true;
-                    }
+
                 }else{
                     if(CanPacket.u8MsgType == BMSP_MSGTYPE_AUTO_LOAD){
                         // 主动均衡版本APP主动上传报文
@@ -567,6 +557,16 @@ void MainForm::recvieCANData(can_message_t &msg)
                             bmuIDList.append(addr);
                         }
                         goOn = true;
+
+
+                        if(CanPacket.u8MsgType == BMSP_MSGTYPE_BYTE_SET_REPLY){
+                            if(value_type == 0x400)
+                            {
+                                memcpy(rxSearchIdTemp,&msg.data[0],8);
+                                goOn = false;
+                            }
+                        }
+
                     }                   
                 }
             }else if (CanPacket.id.ProtoNo == ATUP_PROTNO){

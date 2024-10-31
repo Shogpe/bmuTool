@@ -6,14 +6,13 @@
 #include <QThread>
 #include <QTimer>
 #include <QWidget>
-//#include <frmBalanceBox_WM.h>
+#include <frmBalanceBox.h>
 #include <frmBalanceBox_W.h>
 #include <frmBalanceBox_M.h>
 #include "frmbalancebox_WP.h"
 
 #include "ECANClass.h"
 #include "dataplot.h"
-#include "frmbalancebox/frmbalancebox.h"
 #include "extremumform.h"
 #include "localidsetform.h"
 #include "singlebmumodel.h"
