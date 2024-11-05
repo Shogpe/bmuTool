@@ -1688,6 +1688,11 @@ void bmuDebug::uiUpdate() {
         }
         ui->statusBar->setText(statusBarText);
 
+        if(inputBalance_M != nullptr)
+        {
+            inputBalance_M->updateCurrentBalMode(pBmuData->A_BlcInfo_1.u8_Mode);
+        }
+
     }else if (BMUPRO(PRO_WATER)) {
 
         double Usum    = 0;
