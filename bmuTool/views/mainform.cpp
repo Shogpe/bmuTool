@@ -1084,6 +1084,14 @@ void MainForm::uiChange()
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
         ui->pb_autoAddr->show();
+    }else if(BMUPRO(PRO_WATER_64A))
+    {
+        if(ui->tb_BMUStatus->columnCount() == 5){
+            QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
+            ui->tb_BMUStatus->setColumnCount(6);
+            ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
+        }
+        ui->pb_autoAddr->show();
     }
 
 }

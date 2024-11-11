@@ -268,17 +268,22 @@
                </item>
                <item>
                 <property name="text">
-                 <string>BMU并充</string>
+                 <string>BMU16串并充</string>
                 </property>
                </item>
                <item>
                 <property name="text">
-                 <string>BMU液冷</string>
+                 <string>BMU液冷48/52串</string>
                 </property>
                </item>
                <item>
                 <property name="text">
-                 <string>BMU液冷PLUS</string>
+                 <string>BMU液冷64串并充</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>BMU液冷64串主动均衡</string>
                 </property>
                </item>
               </widget>

@@ -1,4 +1,4 @@
-#include "debugrw.h"
+﻿#include "debugrw.h"
 #include "qdatetime.h"
 #include "ui_debugrw.h"
 #include "myHelper.h"
@@ -168,7 +168,7 @@ void DebugRW::on_pb_read_clicked()
     b.append(char(u16Temp.u8[0]));
     b.append(char(0x00));
     b.append(char(0x00));
-    cmdSend(b,0xE2);
+    cmdSend(b,0xF2);
     b.clear();
 
     for(int retryCnt = targetLen; retryCnt > 0; retryCnt--)
@@ -237,7 +237,7 @@ void DebugRW::on_pb_write_clicked()
         b.append(char(wBits));
         b.append(char(0x00));
         b.append(char(0x00));
-        cmdSend(b,0xE4);
+        cmdSend(b,0xF4);
         b.clear();
         for(int retryCnt = 5; retryCnt > 0; retryCnt--)
         {
@@ -265,7 +265,7 @@ void DebugRW::on_pb_write_clicked()
         b.append(char(u16Temp.u8[0]));
         b.append(char(0x00));
         b.append(char(0x00));
-        cmdSend(b,0xE6);
+        cmdSend(b,0xF6);
         b.clear();
         for(int retryCnt = 5; retryCnt > 0; retryCnt--)
         {
@@ -290,7 +290,7 @@ void DebugRW::on_pb_write_clicked()
             b.append(char(wData[i]));
             if(((i+1)%8 == 0)||i+1 == ui->sp_wLen->value()||i+1 == wData.length())
             {
-                cmdSend(b,0xE7);
+                cmdSend(b,0xF7);
                 b.clear();
                 for(int retryCnt = 50; retryCnt > 0; retryCnt--)
                 {
@@ -341,9 +341,9 @@ void DebugRW::dealReceiveMsg(uint8_t msgType, uint8_t* data)
 
     switch (msgType)
     {
-        case 0xE4:
-        case 0xE5:
-        case 0xE6:
+        case 0xF4:
+        case 0xF5:
+        case 0xF6:
             if(data[0]==0xAA && data[1] == 0x55)
             {
                 wDoneFlag = true;
@@ -355,7 +355,7 @@ void DebugRW::dealReceiveMsg(uint8_t msgType, uint8_t* data)
             break;
 
 
-        case 0xE7:
+        case 0xF7:
             //写入的回复
             if(data[0]==0xAA && data[1] == 0x55)
             {
@@ -375,7 +375,7 @@ void DebugRW::dealReceiveMsg(uint8_t msgType, uint8_t* data)
             }
             break;
 
-        case 0xE2:
+        case 0xF2:
             //接收的数据
             rData.append(char(data[0]));
             rData.append(char(data[1]));
@@ -392,9 +392,9 @@ void DebugRW::dealReceiveMsg(uint8_t msgType, uint8_t* data)
 
 
             //没有回复
-        case 0xE0:
-        case 0xE1:
-        case 0xE3:
+        case 0xF0:
+        case 0xF1:
+        case 0xF3:
         default:break;
     }
 

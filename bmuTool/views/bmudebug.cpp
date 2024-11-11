@@ -696,6 +696,44 @@ void bmuDebug::uiChange() {
             }
         }
     }
+    else if(BMUPRO(PRO_WATER_64A))
+    {
+        #if ENABLE_DEBUG_CMD
+        ui->tabWidget->setTabVisible(1,TRUE);
+        ui->tabWidget->setTabVisible(2,TRUE);
+        ui->tabWidget->setTabVisible(3,TRUE);
+        #endif
+
+        //ui->gInfo->setTitle(tr("其他信息"));
+        //ui->info->setText("");
+        ui->ld_BalanceBusState->show();
+        ui->tw_BalOverView->show();
+        ui->tw_BalOverView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        ui->tw_BalOverView->setAlternatingRowColors(true);
+        ui->tw_WPBalOverView->hide();
+        ui->Tpole_1->setPrefix(tr("A极柱温度"));
+        ui->Tpole_2->setPrefix(tr("B极柱温度"));
+        ui->Tpole_3->setPrefix(tr("C极柱温度"));
+        ui->Tpole_4->setPrefix(tr("D极柱温度"));
+        ui->ld_FanFB1->hide();
+        ui->ld_FanFB2->hide();
+        ui->cb_currView->hide();
+        QList<QWidget*> allList;
+        allList.append(ui->gCommand->findChildren<QWidget*>());
+        allList.append(ui->gInfo->findChildren<QWidget*>());
+
+        QList<QWidget*> hideList;
+        hideList << ui->setNTcell << ui->pb_localIDSet << ui->setBalanceMode << ui->setBalance<<ui->PCBBalT1<<ui->PCBBalT2
+                 << ui->dSetBanlanceU << ui->dSetBanlanceUdiff << ui->dSetBanlanceT << ui->pb_StartPBalance<<ui->fanControl
+                 << ui->pb_bomaCtrl<<ui->pb_StartPBalance_merge << ui->pb_StartPBalance_waterPlus;
+        foreach (QWidget* w, allList) {
+            if (hideList.contains(w))
+                w->hide();
+            else {
+                w->show();
+            }
+        }
+    }
 }
 
 bool bmuDebug::WriteCANMes(can_message_t &msg)
@@ -1268,7 +1306,7 @@ void bmuDebug::statUpdate(uint16_t statNew, uint16_t balNew, uint16_t errNew)
         err_status |= errNew;
     }
 
-    if(BMUPRO(PRO_WATER_PLUS))
+    if(BMUPRO(PRO_WATER_PLUS)||BMUPRO(PRO_WATER_64A))
     {
         ui->BalStatus->setText(STR_HEADER_BMU_STAT + ":0x" + QString("%1").arg(bmu_status,4,16,QChar('0')).toUpper());
         ui->BalAlertInfor->setText(STR_HEADER_BAL_ERR + ":0x" + QString("%1").arg(balerr_status,4,16,QChar('0')).toUpper());
@@ -1307,7 +1345,7 @@ void bmuDebug::statUpdate(uint16_t statNew, uint16_t balNew, uint16_t errNew)
 
 void bmuDebug::expendStatUpdate(uint16_t* balNewMod)
 {
-    if(!BMUPRO(PRO_WATER_PLUS))
+    if((!BMUPRO(PRO_WATER_PLUS))&&(!BMUPRO(PRO_WATER_64A)))
     {
         return;
     }
@@ -1327,7 +1365,7 @@ void bmuDebug::expendStatUpdate(uint16_t* balNewMod)
         }
     }
 
-    if(BMUPRO(PRO_WATER_PLUS))
+    if(BMUPRO(PRO_WATER_PLUS)||BMUPRO(PRO_WATER_64A))
     {
         ui->BalStatus->setText(STR_HEADER_BMU_STAT + ":0x" + QString("%1").arg(bmu_status,4,16,QChar('0')).toUpper());
         ui->BalAlertInfor->setText(STR_HEADER_BAL_ERR + ":0x" + QString("%1").arg(balerr_status,4,16,QChar('0')).toUpper());
@@ -1974,6 +2012,176 @@ void bmuDebug::uiUpdate() {
         if(inputBalance_WP != nullptr)
         {
             inputBalance_WP->updateVoltData(pBmuData->d_Ucell);
+        }
+
+    }else if(BMUPRO(PRO_WATER_64A)){
+
+        double Usum    = 0;
+
+        int    UMaxId  = 0;
+        double UMax    = 0;
+        int    UMinId  = 0;
+        double UMin    = 0;
+
+        WM_BMU_DATA_T* pBmuData = &m_bmu_data_WM;
+
+        bmuModel->setBmuData(m_bmu_data_WM);
+        this->ReNewBalOverView(m_bmu_data_WM);
+        ui->drawVolwidget->addData(m_bmu_data_WM.d_Ucell,m_bmu_data_WM.u8_NcellU);
+
+        for (int i = 0; i < pBmuData->u8_NcellU; i++) {
+            Usum += pBmuData->d_Ucell[i];
+        }
+
+
+        UMax = pBmuData->d_Ucell[0];
+        UMin = pBmuData->d_Ucell[0];
+        for (int i = 0; i < pBmuData->u8_NcellU; i++) {
+            if (pBmuData->d_Ucell[i] > UMax) {
+                UMaxId = i;
+                UMax = pBmuData->d_Ucell[i];
+            }
+            if (pBmuData->d_Ucell[i] < UMin) {
+                UMinId = i;
+                UMin = pBmuData->d_Ucell[i];
+            }
+            if (pBmuData->d_UcellMaxHis < UMax || pBmuData->d_UcellMaxHis < 0.5f) {
+                pBmuData->d_UcellMaxHis = UMax;
+                pBmuData->u8_UcellMaxHisId = UMaxId;
+            }
+            if (pBmuData->d_UcellMinHis > UMin || pBmuData->d_UcellMinHis < 0.5f) {
+                pBmuData->d_UcellMinHis = UMin;
+                pBmuData->u8_UcellMinHisId = UMinId;
+            }
+        }
+        ui->UcellMaxHis->setText(tr("历史最高电压(%1): %2V").arg(pBmuData->u8_UcellMaxHisId + 1).arg(pBmuData->d_UcellMaxHis));
+        ui->UcellMinHis->setText(tr("历史最低电压(%1): %2V").arg(pBmuData->u8_UcellMinHisId + 1).arg(pBmuData->d_UcellMinHis));
+        ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(UMaxId + 1).arg(UMax));
+        ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(UMinId + 1).arg(UMin));
+
+        ui->Udc->setValue(pBmuData->d_TotalVol);
+        ui->UdcSUM->setValue(Usum);
+        ui->Tpole_1->setValue(pBmuData->d_Tpole[0]);
+        ui->Tpole_2->setValue(pBmuData->d_Tpole[1]);
+        ui->Trise->setText(tr("最高极柱温度: %1℃").arg(pBmuData->d_TpoleMax));
+        ui->SleepStatus->setText(QString("%1,%2").arg(GET_BIT(pBmuData->u16_Status, 0) ? tr("寻址中") : tr("寻址完成"), GET_BIT(pBmuData->u16_Status, 1) ? tr("地址锁定") : tr("地址未锁")));
+        ui->FanStatus->setText(
+            tr("地址:%1,干接点:%2").arg((pBmuData->u16_Status & 0b1000) > 0 ? tr("H") : tr("L"), (pBmuData->u16_Status & 0b100) > 0 ? tr("开路") : tr("闭合")));
+
+        ui->ld_BalanceBusState->setText(tr("均衡总线状态: %1").arg(GET_BIT(pBmuData->u16_Status, 4) ? tr("关闭") : tr("打开")));
+
+        ui->BalSet->setText(GetBalanceValue(pBmuData->A_BlcInfo_1.u8_Mode, pBmuData->A_BlcInfo_1.d_TotalCur*10));
+        ui->BalNchg->setText(tr("充电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_ChgChlN));
+        ui->BalNdischg->setText(tr("放电通道数:%1").arg(pBmuData->A_BlcInfo_1.u8_DisChlN));
+        ui->BalU24->setText(tr("均衡母线电压: %1V").arg(pBmuData->A_BlcInfo_1.d_Vol));
+        ui->BalIa->setText(tr("均衡总电流: %1A").arg(pBmuData->A_BlcInfo_1.d_TotalCur));
+        ui->BalErr->setText(tr("均衡断线: 0x%1").arg(pBmuData->u64_OpenLineCH,0,16).toUpper());
+        if(pBmuData->u64_OpenLineCH)
+        {
+            ui->BalErr->setStyleSheet("color:red");
+        }
+        else
+        {
+            ui->BalErr->setStyleSheet("color:black");
+        }
+
+        statUpdate(pBmuData->u16_Status&0x00FF,
+                   pBmuData->A_BlcInfo_1.u16_Alarm,
+                   pBmuData->u16_BMUAlarm);
+
+        uiExpendUpdateForBMU(pBmuData);
+
+        #if ENABLE_DEBUG_CMD
+        {
+//            ui->lw_BalStep_A_water->clear();
+//            ui->lw_BalStep_B_water->clear();
+//            ui->lw_BalStep_C_water->clear();
+//            ui->lw_BalStep_D_water->clear();
+            QList<QTextEdit*>lwlist;
+            lwlist.append(ui->lw_BalStep_A_water);
+            lwlist.append(ui->lw_BalStep_B_water);
+            lwlist.append(ui->lw_BalStep_C_water);
+            lwlist.append(ui->lw_BalStep_D_water);
+            uint16_t tmp = 0;
+            uint8_t bitLen = 16;
+            for (int i = 0; i < 4; ++i) {
+                tmp = pBmuData->u64_BalStep>>(i*bitLen);
+                lwlist[i]->clear();
+//                if(tmp != 0){
+//                    lwlist[i]->clear();
+//                }else{
+//                    continue;
+//                }
+                for (int j = 0; j < bitLen; ++j) {
+                    lwlist[i]->append(BalStepStr[j]);
+                    if( ((tmp>>j)&0x0001) == 0x00){
+                        QTextCursor tc = lwlist[i]->textCursor();
+                        tc.select(QTextCursor::BlockUnderCursor);
+
+                        QTextCharFormat tf;
+                        tf.setForeground(Qt::red);
+                        tc.setCharFormat(tf);
+                        tc.clearSelection();
+                    }
+                }
+                for (int j = 0; j < bitLen; ++j) {
+                    if( ((tmp>>(bitLen-1-j))&0x0001) == 0x00){
+                        QTextCursor tc = lwlist[i]->textCursor();
+                        tc.select(QTextCursor::BlockUnderCursor);
+                        tc.removeSelectedText();
+                        tc.clearSelection();
+
+                    }else
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+        {
+            ui->lw_BalAlert_A_water->clear();
+            ui->lw_BalAlert_B_water->clear();
+            ui->lw_BalAlert_C_water->clear();
+            ui->lw_BalAlert_D_water->clear();
+            QList<QTextEdit*>lwlist1;
+            lwlist1.append(ui->lw_BalAlert_A_water);
+            lwlist1.append(ui->lw_BalAlert_B_water);
+            lwlist1.append(ui->lw_BalAlert_C_water);
+            lwlist1.append(ui->lw_BalAlert_D_water);
+            uint16_t tmp = 0;
+            for (int i = 0; i < 4; ++i) {
+                tmp = (pBmuData->u64_BalAlert>>(i*16))&0x01FF;
+                for (int j = 8; j > -1; --j) {
+                    if( ((tmp>>j)&0x0001) == 0x01){
+                        lwlist1[i]->append(BalAlertStr[j]);
+                        lwlist1[i]->setTextColor(Qt::red);
+                    }
+                }
+            }
+        }
+        #endif
+
+        if(statusBarMulChl == ch_BMUVersion)
+        {
+            ParseBMUVer_WM(pBmuData);
+        }
+        else if(statusBarMulChl == ch_BootVersion)
+        {
+            ParseBootVer_WM(pBmuData);
+        }
+        else if(statusBarMulChl == ch_BarCode)
+        {
+            ParseBarCode_WM(pBmuData);
+        }
+        else
+        {
+            statusBarText = "";
+        }
+        ui->statusBar->setText(statusBarText);
+
+        if(inputBalance_W != nullptr)
+        {
+            inputBalance_W->updateCurrentBalMode(pBmuData->A_BlcInfo_1.u8_Mode);
         }
 
     }
@@ -3324,6 +3532,10 @@ void bmuDebug::pushButton_clicked() {
                     else{
                         myHelper::ShowMessageBoxError(tr("只支持48串与52串"),tr("参数配置错误"));
                     }
+                }
+                else if(BMUPRO(PRO_WATER_64A))
+                {
+
                 }
             }
         }

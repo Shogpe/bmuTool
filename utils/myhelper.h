@@ -1,4 +1,4 @@
-#ifndef MYHELPER_H
+﻿#ifndef MYHELPER_H
 #define MYHELPER_H
 
 #include <QtCore>

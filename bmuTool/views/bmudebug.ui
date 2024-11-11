@@ -79,26 +79,31 @@
         <bool>false</bool>
        </property>
        <property name="currentText">
-        <string>BMU主动&amp;被动均衡</string>
+        <string>BMU16串主动&amp;被动均衡</string>
        </property>
        <item>
         <property name="text">
-         <string>BMU主动&amp;被动均衡</string>
+         <string>BMU16串主动&amp;被动均衡</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>BMU并充</string>
+         <string>BMU16串并充</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>BMU液冷</string>
+         <string>BMU旧液冷48/52串主动均衡</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>BMU液冷PLUS</string>
+         <string>BMU液冷PLUS64串并充</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>BMU新液冷64串主动均衡</string>
         </property>
        </item>
       </widget>
@@ -261,6 +266,9 @@
               </property>
               <property name="maximum">
                <double>4.200000000000000</double>
+              </property>
+              <property name="singleStep">
+               <double>0.050000000000000</double>
               </property>
               <property name="value">
                <double>3.400000000000000</double>
@@ -1504,7 +1512,7 @@
               <property name="geometry">
                <rect>
                 <x>0</x>
-                <y>-218</y>
+                <y>0</y>
                 <width>142</width>
                 <height>350</height>
                </rect>

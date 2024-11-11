@@ -1,4 +1,4 @@
-#include "resoveform.h"
+﻿#include "resoveform.h"
 #include "ECANClass.h"
 #include "qdebug.h"
 #include "ui_resoveform.h"
@@ -81,6 +81,15 @@ void ResoveForm::refreashValue(QString value, int can_proto_ver)
             stateStr     = &BmuStateStr_wp;
             balErrStr    = &BmuBalErrStr_wp;
             bmuErrStr    = &BmuErrStr_wp;
+        }
+        else if(BMUPRO(PRO_WATER_64A))
+        {
+            stateBitSize = BmuStateStr_wf.size()/2;
+            balErrSize   = BmuBalErrStr_wf.size();
+            bmuErrSize   = BmuErrStr_wf.size();
+            stateStr     = &BmuStateStr_wf;
+            balErrStr    = &BmuBalErrStr_wf;
+            bmuErrStr    = &BmuErrStr_wf;
         }
         else
         {
@@ -270,7 +279,7 @@ void ResoveForm::refreashStdTable(void)
 void ResoveForm::refreashResTable(int can_proto_ver)
 {
     int colNumMax = COL_NUM_MAX_3;
-    if(BMUPRO(PRO_WATER_PLUS))
+    if(BMUPRO(PRO_WATER_PLUS)||BMUPRO(PRO_WATER_64A))
     {
         colNumMax = COL_NUM_MAX_7;
     }
