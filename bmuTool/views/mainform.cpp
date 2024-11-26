@@ -1265,6 +1265,7 @@ void MainForm::btnClick() {
         } else {
             if (m_thread->isRunning()) {
                 m_thread->stopImmediately();
+                m_thread->wait();
             }
             btn->setText(tr("CAN连线"));
             m_can->Uninitialize();
