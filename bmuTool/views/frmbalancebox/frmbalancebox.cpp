@@ -269,8 +269,9 @@ void frmBalanceBox::loadSendFroceCmd()
     u16Temp.u16 = ui->sp_voltFroce->value() * 1000;
     Value.append(u16Temp.u8[1]);
     Value.append(u16Temp.u8[0]);
-    Value.append(char(0x00));
-    Value.append(char(0x00));
+    u16Temp.u16 = ui->sp_voltDiff->value();
+    Value.append(u16Temp.u8[1]);
+    Value.append(u16Temp.u8[0]);
 
     cmdLogOut(tr(" 指令发送 强制均衡 \n")
               + froceBalValueToString(Value) + "\n"
@@ -493,7 +494,7 @@ void frmBalanceBox::timerTimeOutHandle()
 
 void frmBalanceBox::on_btn_BalStop_clicked()
 {
-    if(ui->chk_balCfgManu->isChecked()||ui->chk_balCfgAuto->isChecked())
+    if(ui->chk_balCfgFroce->isChecked()||ui->chk_balCfgManu->isChecked()||ui->chk_balCfgAuto->isChecked())
     {
         ui->btn_BalStart->setEnabled(true);
     }

@@ -570,8 +570,8 @@ void bmuDebug::uiChange() {
         ui->ld_BalanceBusState->hide();
         ui->tw_BalOverView->hide();
         ui->tw_WPBalOverView->hide();
-        ui->Tpole_1->setPrefix(tr("正极柱温度"));
-        ui->Tpole_2->setPrefix(tr("负极柱温度"));
+        ui->Tpole_1->setPrefix(tr("正极柱温度: "));
+        ui->Tpole_2->setPrefix(tr("负极柱温度: "));
         ui->Tpole_3->hide();
         ui->Tpole_4->hide();
         ui->ld_FanFB1->hide();
@@ -610,10 +610,10 @@ void bmuDebug::uiChange() {
         ui->tw_BalOverView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         ui->tw_BalOverView->setAlternatingRowColors(true);
         ui->tw_WPBalOverView->hide();
-        ui->Tpole_1->setPrefix(tr("A极柱温度"));
-        ui->Tpole_2->setPrefix(tr("B极柱温度"));
-        ui->Tpole_3->setPrefix(tr("C极柱温度"));
-        ui->Tpole_4->setPrefix(tr("D极柱温度"));
+        ui->Tpole_1->setPrefix(tr("A极柱温度: "));
+        ui->Tpole_2->setPrefix(tr("B极柱温度: "));
+        ui->Tpole_3->setPrefix(tr("C极柱温度: "));
+        ui->Tpole_4->setPrefix(tr("D极柱温度: "));
         ui->ld_FanFB1->hide();
         ui->ld_FanFB2->hide();
         ui->cb_currView->hide();
@@ -639,8 +639,8 @@ void bmuDebug::uiChange() {
         ui->ld_BalanceBusState->show();
         ui->tw_BalOverView->hide();
         ui->tw_WPBalOverView->hide();
-        ui->Tpole_1->setPrefix(tr("正极柱温度"));
-        ui->Tpole_2->setPrefix(tr("负极柱温度"));
+        ui->Tpole_1->setPrefix(tr("正极柱温度: "));
+        ui->Tpole_2->setPrefix(tr("负极柱温度: "));
         ui->Tpole_3->hide();
         ui->Tpole_4->hide();
         ui->ld_FanFB1->hide();
@@ -671,8 +671,8 @@ void bmuDebug::uiChange() {
 
         ui->tw_WPBalOverView->setAlternatingRowColors(true);
 
-        ui->Tpole_1->setPrefix(tr("A极柱温度"));
-        ui->Tpole_2->setPrefix(tr("B极柱温度"));
+        ui->Tpole_1->setPrefix(tr("A极柱温度: "));
+        ui->Tpole_2->setPrefix(tr("B极柱温度: "));
         ui->Tpole_3->show();
         ui->Tpole_4->show();
         ui->ld_BalanceBusState->hide();
@@ -711,10 +711,10 @@ void bmuDebug::uiChange() {
         ui->tw_BalOverView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         ui->tw_BalOverView->setAlternatingRowColors(true);
         ui->tw_WPBalOverView->hide();
-        ui->Tpole_1->setPrefix(tr("A极柱温度"));
-        ui->Tpole_2->setPrefix(tr("B极柱温度"));
-        ui->Tpole_3->setPrefix(tr("C极柱温度"));
-        ui->Tpole_4->setPrefix(tr("D极柱温度"));
+        ui->Tpole_1->setPrefix(tr("A极柱温度: "));
+        ui->Tpole_2->setPrefix(tr("B极柱温度: "));
+        ui->Tpole_3->setPrefix(tr("C极柱温度: "));
+        ui->Tpole_4->setPrefix(tr("D极柱温度: "));
         ui->ld_FanFB1->hide();
         ui->ld_FanFB2->hide();
         ui->cb_currView->hide();
@@ -1390,10 +1390,10 @@ void bmuDebug::uiExpendUpdateForBMU(BMU_DATA_T* pBmuData)
         ui->Tpole_2->show();
         ui->Tpole_3->show();
         ui->Tpole_4->show();
-        ui->Tpole_1->setPrefix(tr("极柱温度1"));
-        ui->Tpole_2->setPrefix(tr("极柱温度2"));
-        ui->Tpole_3->setPrefix(tr("极柱温度3"));
-        ui->Tpole_4->setPrefix(tr("极柱温度4"));
+        ui->Tpole_1->setPrefix(tr("极柱温度1: "));
+        ui->Tpole_2->setPrefix(tr("极柱温度2: "));
+        ui->Tpole_3->setPrefix(tr("极柱温度3: "));
+        ui->Tpole_4->setPrefix(tr("极柱温度4: "));
 
         ui->Tpole_3->setValue(pBmuData->Tpole[2]);
         ui->Tpole_4->setValue(pBmuData->Tpole[3]);
@@ -1463,10 +1463,10 @@ void bmuDebug::uiExpendUpdateForBMU(WM_BMU_DATA_T* pBmuData)
         ui->Tpole_2->show();
         ui->Tpole_3->show();
         ui->Tpole_4->show();
-        ui->Tpole_1->setPrefix(tr("极柱温度1"));
-        ui->Tpole_2->setPrefix(tr("极柱温度2"));
-        ui->Tpole_3->setPrefix(tr("极柱温度3"));
-        ui->Tpole_4->setPrefix(tr("极柱温度4"));
+        ui->Tpole_1->setPrefix(tr("极柱温度1: "));
+        ui->Tpole_2->setPrefix(tr("极柱温度2: "));
+        ui->Tpole_3->setPrefix(tr("极柱温度3: "));
+        ui->Tpole_4->setPrefix(tr("极柱温度4: "));
 
         ui->Tpole_3->setValue(pBmuData->d_Tpole[2]);
         ui->Tpole_4->setValue(pBmuData->d_Tpole[3]);
