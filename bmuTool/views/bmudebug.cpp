@@ -170,26 +170,25 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     });
 
     inputBalance_WP = new frmBalanceBox_WP();
-    connect(inputBalance_WP, &frmBalanceBox_WP::valueChange, this, [this](QByteArray b) {
+    connect(inputBalance_WP, &frmBalanceBox_WP::valueChange, this, [this](QByteArray b, uint8_t mode) {
 
         uint8_t value[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-        uint8_t mode = b[0];
-
-        // qDebug() << mode << b.toHex();
 
         if (b.size() > 0){
             memcpy(value, b.data(), sizeof(value));
         }
-
         switch (mode){
-            case 0x00:// 停止均衡
-                doCommandV2_0(value,0,0xD4);
+            case 0xE1:// 停止均衡
+                doCommandV2_0(value,0,mode);
                 break;
-            case 0x55:// 模组外均衡
-                doCommandV2_0(value,1,0xD4);
+            case 0xE2:// 模组外均衡
+                doCommandV2_0(value,1,mode);
                 break;
-            case 0xAA:// 模组内均衡
-                doCommandV2_0(value,1,0xD4);
+            case 0xE3:// 模组内均衡
+            case 0xE4:// 模组内均衡
+            case 0xE5:// 模组内均衡
+            case 0xE6:// 模组内均衡
+                doCommandV2_0(value,1,mode);
                 break;
 
             default:
@@ -1019,7 +1018,17 @@ void bmuDebug::ParseBootVer_WM(WM_BMU_DATA_T* pBmuData)
     QString bigsv   = QString::number(pBmuData->u8_BMU_BOOTVer[4], 10).rightJustified(2,'0');
     QString smallsv = QString::number(pBmuData->u8_BMU_BOOTVer[5], 10).rightJustified(2,'0');
 
-    statusBarText = tr("BOOT版本号：V") + bigpv + "." + smallpv + "." + bigsv + "." + smallsv;
+    union
+    {
+        uint8_t u8[2];
+        uint16_t u16;
+    }u16Temp;
+    u16Temp.u8[1] = pBmuData->u8_BMUVerInfor[6];
+    u16Temp.u8[0] = pBmuData->u8_BMUVerInfor[7];
+
+    QString hwver = QString::number(u16Temp.u16, 16).rightJustified(4,'0').toUpper();
+
+    statusBarText = tr("BOOT版本号：V") + bigpv + "." + smallpv + "." + bigsv + tr(" 固件版本:") + hwver;
 }
 
 void bmuDebug::ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData)
@@ -1075,7 +1084,24 @@ void bmuDebug::ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData)
     QString smallsv = QString::number(pBmuData->u8_BMUVerInfor[5], 10).rightJustified(2,'0');
     QString debugsv = QString::number(pBmuData->u8_BMUVerInfor[6], 10).rightJustified(2,'0');
 
-    statusBarText = "HW:" + bighv + smallhv + " SW:V"  + bigpv + "." + smallpv+ "." + bigsv + "." + smallsv + "T" + debugsv;
+    union
+    {
+        uint8_t u8[2];
+        uint16_t u16;
+    }u16Temp;
+    u16Temp.u8[1] = pBmuData->u8_BMUVerInfor[6];
+    u16Temp.u8[0] = pBmuData->u8_BMUVerInfor[7];
+
+    QString hwver = QString::number(u16Temp.u16, 16).rightJustified(4,'0').toUpper();
+    if(pBmuData->u8_BMUVerInfor[6]<0xA0)
+    {
+        statusBarText = "HW:" + bighv + smallhv + " SW:V"  + bigpv + "." + smallpv+ "." + bigsv + "." + smallsv + "T" + debugsv;
+    }
+    else
+    {
+        statusBarText = "HW:" + bighv + smallhv + " SW:V"  + bigpv + "." + smallpv+ "." + bigsv + "." + smallsv + tr(" 固件版本:") + hwver;
+    }
+
 }
 
 void bmuDebug::ParseBarCode_WM(WM_BMU_DATA_T* pBmuData)
@@ -2091,6 +2117,8 @@ void bmuDebug::uiUpdate() {
 
         uiExpendUpdateForBMU(pBmuData);
 
+        expendStatUpdate(pBmuData->u16_BalAlarm_Mod);
+
         #if ENABLE_DEBUG_CMD
         {
 //            ui->lw_BalStep_A_water->clear();
@@ -2411,6 +2439,13 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                 pBmuData->u16_BMUAlarm = pu8ToU16(&CanPacket.u8Data[4]);              // BMU告警信息
                 pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[6]);                // BMU状态信息
             }
+            else if(BMUPRO(PRO_WATER_64A))
+            {
+                pBmuData->d_TotalVol = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;        // 总电压，单位V
+                pBmuData->u16_BalAlarm = pu8ToU16(&CanPacket.u8Data[2]);              // 均衡告警信息
+                pBmuData->u16_BMUAlarm = pu8ToU16(&CanPacket.u8Data[4]);              // BMU告警信息
+                pBmuData->u16_Status = pu8ToU16(&CanPacket.u8Data[6]);                // BMU状态信息
+            }
             else
             {
                 pBmuData->d_TotalVol = pu8ToU16(&CanPacket.u8Data[0]) / 100.0;        // 总电压，单位V
@@ -2420,8 +2455,26 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             }
 
             break;
+
         case 0x01: // 状态信息
             if(BMUPRO(PRO_WATER_PLUS))
+            {
+                pBmuData->d_Tpole[0] = (pu8ToU16(&CanPacket.u8Data[0])-500) / 10.0;   // 极柱温度1，单位℃
+                pBmuData->d_Tpole[1] = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0;   // 极柱温度2，单位℃
+                pBmuData->d_Tpole[2] = (pu8ToU16(&CanPacket.u8Data[4])-500) / 10.0;   // 极柱温度3，单位℃
+                pBmuData->d_Tpole[3] = (pu8ToU16(&CanPacket.u8Data[6])-500) / 10.0;   // 极柱温度4，单位℃
+
+                pBmuData->d_TpoleMax = pBmuData->d_Tpole[0];
+                for(int i = 0; i<3; i++)
+                {
+                    if(pBmuData->d_Tpole[i] < pBmuData->d_Tpole[i+1])
+                    {
+                        pBmuData->d_TpoleMax = pBmuData->d_Tpole[i + 1];
+                    }
+                }
+
+            }
+            else if(BMUPRO(PRO_WATER_64A))
             {
                 pBmuData->d_Tpole[0] = (pu8ToU16(&CanPacket.u8Data[0])-500) / 10.0;   // 极柱温度1，单位℃
                 pBmuData->d_Tpole[1] = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0;   // 极柱温度2，单位℃
@@ -2472,6 +2525,13 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                 pBmuData->u16_BalAlarm_Mod[1] = pu8ToU16(&CanPacket.u8Data[4]);
                 pBmuData->u16_BalAlarm_Mod[0] = pu8ToU16(&CanPacket.u8Data[6]);
             }
+            else if(BMUPRO(PRO_WATER_64A))
+            {
+                pBmuData->u16_BalAlarm_Mod[3] = pu8ToU16(&CanPacket.u8Data[0]);
+                pBmuData->u16_BalAlarm_Mod[2] = pu8ToU16(&CanPacket.u8Data[2]);
+                pBmuData->u16_BalAlarm_Mod[1] = pu8ToU16(&CanPacket.u8Data[4]);
+                pBmuData->u16_BalAlarm_Mod[0] = pu8ToU16(&CanPacket.u8Data[6]);
+            }
             break;
 
         case 0x07:  // 被动均衡概要信息
@@ -2495,6 +2555,16 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                 pBmuData->chgModuleInfo[2].curr   = (CanPacket.u8Data[5]-100) / 10.0;            //B模块外均衡电流
                 pBmuData->chgModuleInfo[1].curr   = (CanPacket.u8Data[6]-100) / 10.0;            //C模块外均衡电流
                 pBmuData->chgModuleInfo[0].curr   = (CanPacket.u8Data[7]-100) / 10.0;            //D模块外均衡电流
+            }
+            else if(BMUPRO(PRO_WATER_64A))
+            {
+                pBmuData->A_BlcInfo_1.u8_Mode     = CanPacket.u8Data[0];                         //均衡模式
+                pBmuData->A_BlcInfo_1.d_Vol       = pu8ToU16(&CanPacket.u8Data[1]) / 1000.0;     //均衡电压V
+                pBmuData->A_BlcInfo_1.d_TotalCur  = (CanPacket.u8Data[3]-100) / 10.0;            //均衡电流A
+                pBmuData->d_BalanceCurWater[3]   = (CanPacket.u8Data[4]-100) / 10.0;            //A模块外均衡电流
+                pBmuData->d_BalanceCurWater[2]   = (CanPacket.u8Data[5]-100) / 10.0;            //B模块外均衡电流
+                pBmuData->d_BalanceCurWater[1]   = (CanPacket.u8Data[6]-100) / 10.0;            //C模块外均衡电流
+                pBmuData->d_BalanceCurWater[0]   = (CanPacket.u8Data[7]-100) / 10.0;            //D模块外均衡电流
             }
             else
             {
@@ -2525,7 +2595,13 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                 pBmuData->d_BalanceCurWater[2] = (CanPacket.u8Data[2]-100) / 10.0;  //模块C均衡电流
                 pBmuData->d_BalanceCurWater[3] = (CanPacket.u8Data[3]-100) / 10.0;  //模块D均衡电流
                 pBmuData->bl_isWaterVersion = true;
-            }else
+            }else if(BMUPRO(PRO_WATER_PLUS)){
+                pBmuData->A_BlcInfo_1.u8_DisChlN  = CanPacket.u8Data[0];                         //放电通道数
+                pBmuData->A_BlcInfo_1.u8_ChgChlN  = CanPacket.u8Data[1];                         //充电通道数
+            }else if(BMUPRO(PRO_WATER_64A)){
+                pBmuData->A_BlcInfo_1.u8_DisChlN  = CanPacket.u8Data[0];                         //放电通道数
+                pBmuData->A_BlcInfo_1.u8_ChgChlN  = CanPacket.u8Data[1];                         //充电通道数
+            }
             break;
         case 0x0B:  // 主动均衡概要信息4
             if(BMUPRO(PRO_MERGE)){

@@ -50,6 +50,12 @@ class frmBalanceBox_WP : public QDialog {
 
     void timerTimeOutHandle();
 
+    void loadSendModCmd();
+    void loadSendChsCmd();
+
+    QString modBalValueToString(QByteArray data,uint8_t mode);
+    QString chsBalValueToString(QByteArray data,uint8_t mode);
+
 private slots:
  void on_btn_BalStop_clicked();
 
@@ -84,7 +90,7 @@ private slots:
  void on_chk_keepTop_stateChanged(int arg1);
 
 signals:
-    void valueChange(QByteArray b);
+    void valueChange(QByteArray b, uint8_t mode);
 
    private:
     Ui::frmBalanceBox_WP *ui;

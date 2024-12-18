@@ -7,7 +7,9 @@
 
 #define TIMER_INTERVAL_MS   500
 
-
+#define BAL_STOP      0xE1
+#define BAL_MOD   0xE2
+#define BAL_CH(m) (0xE3+m)
 frmBalanceBox_WP::frmBalanceBox_WP(QWidget *parent) : QDialog(parent), ui(new Ui::frmBalanceBox_WP) {
     ui->setupUi(this);
     this->initStyle();
@@ -329,6 +331,173 @@ void frmBalanceBox_WP::getModVoltProtectBit(bool newCmdFlag)
     }
 }
 
+void frmBalanceBox_WP::loadSendModCmd()
+{
+    Value.clear();
+
+    uint8_t data = 0x00;
+    for(int i = 0; i < 4; i++)
+    {
+        if(((modBitCache >> i)&0x01) == 0x01)
+        {
+            data |= 0x02 << 2*i;
+        }
+    }
+    Value.append(data);
+    Value.append(char(0x00));
+    Value.append(char(0x00));
+    Value.append(char(0x00));
+    Value.append(char(0x00));
+    Value.append(char(0x00));
+
+    cmdLogOut(" 指令发送 整模组均衡:\n"
+              + modBalValueToString(Value,BAL_MOD) + "\n"
+              + cmdDataToFrame(Value) + "\n"
+              + "------------------------------",
+              Qt::darkYellow);
+    emit valueChange(Value,BAL_MOD);
+}
+
+void frmBalanceBox_WP::loadSendChsCmd()
+{
+
+
+    union
+    {
+        uint64_t word;
+        uint8_t  buf[8];
+    }data64;
+
+    data64.word = chBitCache;
+
+    uint8_t gNum = cellNum/4;
+    uint16_t gMask = 0;
+    for(int i = 0; i < gNum; i++)
+    {
+        gMask |= 0x01<<i;
+    }
+    for(int i = 0; i < 4; i++)
+    {
+        Value.clear();
+        data64.word = 0;
+        uint16_t bitSel = (chBitCache>>i*gNum)&gMask;
+        for(int ch = 0; ch < gNum; ch++)
+        {
+            if((bitSel>>ch)&0x01 == 0x01)
+            {
+                data64.word |= 0x02<<ch*2;
+            }
+
+        }
+        for(int i = 7; i >= 0; i--)
+        {
+            Value.append(data64.buf[i]);
+        }
+        cmdLogOut(" 指令发送 通道均衡:\n"
+                  + chsBalValueToString(Value,BAL_CH(i)) + "\n"
+                  + cmdDataToFrame(Value) + "\n"
+                  + "------------------------------",
+                  Qt::darkMagenta);
+        emit valueChange(Value,BAL_CH(i));
+
+    }
+
+}
+
+QString frmBalanceBox_WP::modBalValueToString(QByteArray data,uint8_t mode)
+{
+    QString res = "";
+    if(mode != BAL_MOD)
+    {
+        return tr("异常配置");
+    }
+    if(data.size() == 0)
+    {
+        return tr("异常配置");
+    }
+
+    uint8_t u8Temp = uint8_t(data[0]);
+
+    for(int i= 0; i < 4; i++)
+    {
+        uint8_t bit2 = (u8Temp>>(i*2))&0x03;
+        QString cmd = "";
+        switch(bit2)
+        {
+            case 0x00:
+            cmd = tr("停止");
+            break;
+
+            case 0x01:
+            cmd = tr("放电");
+            break;
+
+            case 0x02:
+            cmd = tr("充电");
+            break;
+
+            case 0x03:
+            cmd = tr("无效");
+            break;
+        }
+
+        res += tr("模块") + QString(i+'A') + cmd + "  ";
+    }
+    return res;
+}
+
+QString frmBalanceBox_WP::chsBalValueToString(QByteArray data,uint8_t mode)
+{
+    QString res = "";
+    if(mode != BAL_CH(0) && mode != BAL_CH(1) && mode != BAL_CH(2) && mode != BAL_CH(3))
+    {
+        return tr("异常配置");
+    }
+    if(data.size() == 0)
+    {
+        return tr("异常配置");
+    }
+
+    res += tr("模块") + QString(mode - BAL_CH(0) +'A') + ":";
+    union
+    {
+        uint64_t word;
+        uint8_t  buf[8];
+    }data64;
+    for(int i = 7; i >= 0; i--)
+    {
+        data64.buf[i] = data[7-i];
+    }
+    uint8_t gNum = cellNum/4;
+    QString cmd = "";
+    for(int ch = 0; ch < gNum; ch++)
+    {
+        uint8_t bit2 = (data64.word>>(ch*2))&0x03;
+        switch(bit2)
+        {
+            case 0x00:
+            cmd = tr("-停止");
+            break;
+
+            case 0x01:
+            cmd = tr("-放电");
+            break;
+
+            case 0x02:
+            cmd = tr("-充电");
+            break;
+
+            case 0x03:
+            cmd = tr("-无效");
+            break;
+        }
+        res += QString::number(ch+1)  + cmd + "  ";
+    }
+
+
+
+    return res;
+}
 
 //----------------------------------------------------------------------timer槽----------------------------------------------------------------------
 void frmBalanceBox_WP::timerTimeOutHandle()
@@ -430,54 +599,12 @@ void frmBalanceBox_WP::timerTimeOutHandle()
     {
         if(ui->chk_balCfgInside->isChecked())
         {
-            Value.clear();
-            Value.append(char(0xAA));
-
-            union
-            {
-                uint64_t word;
-                uint8_t  buf[8];
-            }data64;
-
-            data64.word = chBitCache;
-            for(int i = 6; i >= 0; i--)
-            {
-                Value.append(data64.buf[i]);
-            }
-            cmdLogOut(" 指令发送 通道均衡 通道:\n"
-                      + selBitToString(chBitCache) + "\n"
-                      + cmdDataToFrame(Value) + "\n"
-                      + "------------------------------",
-                      Qt::darkMagenta);
-            emit valueChange(Value);
+            loadSendChsCmd();
         }
         QThread::msleep(20);
         if(ui->chk_balCfgOutside->isChecked())
         {
-            Value.clear();
-            Value.append(char(0x55));
-
-            uint8_t data = 0x00;
-            for(int i = 0; i < 4; i++)
-            {
-                if(((modBitCache >> i)&0x01) == 0x01)
-                {
-                    data |= 0x02 << 2*i;
-                }
-            }
-            Value.append(data);
-            Value.append(char(0x00));
-            Value.append(char(0x00));
-            Value.append(char(0x00));
-            Value.append(char(0x00));
-            Value.append(char(0x00));
-
-            cmdLogOut(" 指令发送 整模组均衡 模组:\n"
-                      + selBitToString(modBitCache) + "\n"
-                      + cmdDataToFrame(Value) + "\n"
-                      + "------------------------------",
-                      Qt::darkYellow);
-            emit valueChange(Value);
+            loadSendModCmd();
         }
 
     }
@@ -510,7 +637,7 @@ void frmBalanceBox_WP::on_btn_BalStop_clicked()
     Value.append(char(0x00));
     Value.append(char(0x00));
     Value.append(char(0x00));
-    emit valueChange(Value);
+    emit valueChange(Value,BAL_STOP);
 }
 
 
