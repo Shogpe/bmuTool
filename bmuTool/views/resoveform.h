@@ -68,44 +68,44 @@ class ResoveForm : public QWidget {
                                tr(""),tr(""),tr(""),tr("")};
 
     //液冷Plus
-    QList<QString> BmuStateStr_wp = {tr("硬件版本号LSB 1"),tr("硬件版本号 1"),tr("硬件版本号 1"),tr("硬件版本号MSB 1"),
-                                     tr("地址输入状态 H"),tr("地址输出状态 H"),tr("模块DCDC使能状态 H"),tr("模块Adcdc使能状态 H"),
-                                     tr("模块Bdcdc使能状态 H"),tr("模块Cdcdc使能状态 H"),tr("模块Ddcdc使能状态 H"),tr("5VHV使能状态 H"),
-                                     tr("均衡总线A使能状态 H"),tr("均衡总线B使能状态 H"),tr("均衡总线C使能状态 H"),tr("均衡总线D使能状态 H"),
-                                     tr("硬件版本号LSB 0"),tr("硬件版本号 0"),tr("硬件版本号 0"),tr("硬件版本号MSB 0"),
-                                     tr("地址输入状态 L"),tr("地址输出状态 L"),tr("模块DCDC使能状态 L"),tr("模块Adcdc使能状态 L"),
-                                     tr("模块Bdcdc使能状态 L"),tr("模块Cdcdc使能状态 L"),tr("模块Ddcdc使能状态 L"),tr("5VHV使能状态 L"),
-                                     tr("均衡总线A使能状态 L"),tr("均衡总线B使能状态 L"),tr("均衡总线C使能状态 L"),tr("均衡总线D使能状态 L")};
+    QList<QString> BmuStateStr_wp = {tr("自动寻址过程中 H"),tr("CAN通信地址锁定"),tr("气溶胶干接点 H"),tr("地址输入状态 H"),
+                                     tr("AFE_A_5V辅源状态 H"),tr("AFE_B_5V辅源状态 H"),tr("AFE_C_5V辅源状态 H"),tr("AFE_D_5V辅源状态 H"),
+                                     tr(" "),tr(" "),tr(" "),tr(" "),
+                                     tr(" "),tr(" "),tr(" "),tr(" "),
+                                     tr("自动寻址过程中 L"),tr("CAN地址由自动寻址分配"),tr("气溶胶干接点 L"),tr("地址输入状态 L"),
+                                     tr("AFE_A_5V辅源状态 L"),tr("AFE_B_5V辅源状态 L"),tr("AFE_C_5V辅源状态 L"),tr("AFE_D_5V辅源状态 L"),
+                                     tr(" "),tr(" "),tr(" "),tr(" "),
+                                     tr(" "),tr(" "),tr(" "),tr(" ")};
 
-    QList<QString> BmuBalErrStr_wp = {tr("bit0 "),tr("bit1 "),tr("bit2 "),tr("bit3 "),
-                                   tr("bit4 "),tr("bit5 "),tr("bit6 "),tr("bit7 "),
-                                   tr("bit8 "),tr("bit9 "),tr("bit10"),tr("bit11"),
+    QList<QString> BmuBalErrStr_wp = {tr("均衡前5V开关未开启"),tr("均衡前模块总线开关未开启"),tr("均衡前模组电压采集错误"),tr("均衡前单体原边电流采集错误"),
+                                   tr("均衡中模组电压采集错误"),tr("均衡中单体原边电流采集错误"),tr("均衡中通道DCDC闭合异常"),tr("均衡中单体过压"),
+                                   tr("均衡结束通道DCDC断开异常 "),tr("bit9 "),tr("bit10"),tr("bit11"),
                                    tr("bit12"),tr("bit13"),tr("bit14"),tr("bit15")};
 
-    QList<QString> BmuErrStr_wp =   {tr("AFE A通信错误"),tr("AFE B通信错误"),tr("AFE C通信错误"),tr("AFE D通信错误"),
-                                  tr("AFE A参数配置错误"),tr("AFE B参数配置错误"),tr("AFE C参数配置错误"),tr("AFE D参数配置错误"),
-                                  tr("系统参数写错误"),tr("系统参数读错误"),tr("运行参数写错误"),tr("运行参数读错误"),
-                                  tr("单体校准参数写错误"),tr("单体校准参数读错误"),tr("G03通信异常告警"),tr("rsv")};
+    QList<QString> BmuErrStr_wp =   {tr("AFE故障"),tr("AFE参数配置故障"),tr("单体断线故障"),tr("电池温度断线故障"),
+                                     tr("电池PACK正断线"),tr("电池PACK负断线"),tr("单体电压采集异常"),tr("电池温度采集异常"),
+                                     tr("PCB温度异常"),tr("系统参数写故障"),tr("系统参数读故障"),tr("单体电压校准参数写故障"),
+                                     tr("单体电压校准参数读故障"),tr("运行参数写故障"),tr("运行参数读故障"),tr("G03离线故障")};
 
     //液冷64串主动均衡 full
-    QList<QString> BmuStateStr_wf = {tr("硬件版本号LSB 1"),tr("硬件版本号 1"),tr("硬件版本号 1"),tr("硬件版本号MSB 1"),
-                                     tr("地址输入状态 H"),tr("地址输出状态 H"),tr("模块DCDC使能状态 H"),tr("模块Adcdc使能状态 H"),
-                                     tr("模块Bdcdc使能状态 H"),tr("模块Cdcdc使能状态 H"),tr("模块Ddcdc使能状态 H"),tr("5VHV使能状态 H"),
-                                     tr("均衡总线A使能状态 H"),tr("均衡总线B使能状态 H"),tr("均衡总线C使能状态 H"),tr("均衡总线D使能状态 H"),
-                                     tr("硬件版本号LSB 0"),tr("硬件版本号 0"),tr("硬件版本号 0"),tr("硬件版本号MSB 0"),
-                                     tr("地址输入状态 L"),tr("地址输出状态 L"),tr("模块DCDC使能状态 L"),tr("模块Adcdc使能状态 L"),
-                                     tr("模块Bdcdc使能状态 L"),tr("模块Cdcdc使能状态 L"),tr("模块Ddcdc使能状态 L"),tr("5VHV使能状态 L"),
-                                     tr("均衡总线A使能状态 L"),tr("均衡总线B使能状态 L"),tr("均衡总线C使能状态 L"),tr("均衡总线D使能状态 L")};
+    QList<QString> BmuStateStr_wf = {tr("硬件版本号b1 1"),tr("硬件版本号b2 1"),tr("硬件版本号b3 1"),tr("ADDR_IN电平状态 H"),
+                                     tr("AFE_A_5V辅源状态 H"),tr("AFE_B_5V辅源状态 H"),tr("AFE_C_5V辅源状态 H"),tr("AFE_D_5V辅源状态 H"),
+                                     tr(" "),tr(" "),tr(" "),tr(" "),
+                                     tr(" "),tr(" "),tr(" "),tr(" "),
+                                     tr("硬件版本号b1 0"),tr("硬件版本号b2 0"),tr("硬件版本号b3 0"),tr("ADDR_IN电平状态 L"),
+                                     tr("AFE_A_5V辅源状态 L"),tr("AFE_B_5V辅源状态 L"),tr("AFE_C_5V辅源状态 L"),tr("AFE_D_5V辅源状态 L"),
+                                     tr(" "),tr(" "),tr(" "),tr(" "),
+                                     tr(" "),tr(" "),tr(" "),tr(" ")};
 
-    QList<QString> BmuBalErrStr_wf = {tr("bit0 "),tr("bit1 "),tr("bit2 "),tr("bit3 "),
-                                   tr("bit4 "),tr("bit5 "),tr("bit6 "),tr("bit7 "),
-                                   tr("bit8 "),tr("bit9 "),tr("bit10"),tr("bit11"),
+    QList<QString> BmuBalErrStr_wf = {tr("24V母线电流过流"),tr("均衡前1.25V参考电压故障"),tr("均衡前总线正对地电压故障"),tr("均衡中电流与目标电流差值过大"),
+                                   tr("均衡前24V母线电压故障"),tr("均衡前单体电压越界"),tr("均衡中VP,VB,IP异常"),tr("均衡前副边电压检测异常"),
+                                   tr("均衡前电流异常"),tr("bit9 "),tr("bit10"),tr("bit11"),
                                    tr("bit12"),tr("bit13"),tr("bit14"),tr("bit15")};
 
-    QList<QString> BmuErrStr_wf =   {tr("AFE A通信错误"),tr("AFE B通信错误"),tr("AFE C通信错误"),tr("AFE D通信错误"),
-                                  tr("AFE A参数配置错误"),tr("AFE B参数配置错误"),tr("AFE C参数配置错误"),tr("AFE D参数配置错误"),
-                                  tr("系统参数写错误"),tr("系统参数读错误"),tr("运行参数写错误"),tr("运行参数读错误"),
-                                  tr("单体校准参数写错误"),tr("单体校准参数读错误"),tr("G03通信异常告警"),tr("rsv")};
+    QList<QString> BmuErrStr_wf =   {tr("AFE故障"),tr("AFE参数配置故障"),tr("单体断线故障"),tr("电池温度断线故障"),
+                                  tr("电池PACK正断线"),tr("电池PACK负断线"),tr("单体电压采集异常"),tr("电池温度采集异常"),
+                                  tr("PCB温度异常"),tr("系统参数写故障"),tr("系统参数读故障"),tr("单体电压校准参数写故障"),
+                                  tr("单体电压校准参数读故障"),tr("运行参数写故障"),tr("运行参数读故障"),tr("rsv")};
 
     int canProVerCache = 9999;
 

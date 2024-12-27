@@ -46,7 +46,7 @@ void ResoveForm::refreashValue(QString value, int can_proto_ver)
     if(canProVerCache != can_proto_ver)
     {
         canProVerCache = can_proto_ver;
-        if(BMUPRO(PRO_ACTIVE_AND_PASSIVE))
+        if(BMUPRO(PRO_AP_MOS_16))
         {
             stateBitSize = BmuStateStr_a.size()/2;
             balErrSize   = BmuBalErrStr_a.size();
@@ -55,7 +55,7 @@ void ResoveForm::refreashValue(QString value, int can_proto_ver)
             balErrStr    = &BmuBalErrStr_a;
             bmuErrStr    = &BmuErrStr_a;
         }
-        else if(BMUPRO(PRO_MERGE))
+        else if(BMUPRO(PRO_A_PAR_16))
         {
             stateBitSize = BmuStateStr_m.size()/2;
             balErrSize   = BmuBalErrStr_m.size();
@@ -64,7 +64,7 @@ void ResoveForm::refreashValue(QString value, int can_proto_ver)
             balErrStr    = &BmuBalErrStr_m;
             bmuErrStr    = &BmuErrStr_m;
         }
-        else if(BMUPRO(PRO_WATER))
+        else if(BMUPRO(PRO_A_MOS_52))
         {
             stateBitSize = BmuStateStr_w.size()/2;
             balErrSize   = BmuBalErrStr_w.size();
@@ -73,7 +73,7 @@ void ResoveForm::refreashValue(QString value, int can_proto_ver)
             balErrStr    = &BmuBalErrStr_w;
             bmuErrStr    = &BmuErrStr_w;
         }
-        else if(BMUPRO(PRO_WATER_PLUS))
+        else if(BMUPRO(PRO_A_PAR_64))
         {
             stateBitSize = BmuStateStr_wp.size()/2;
             balErrSize   = BmuBalErrStr_wp.size();
@@ -82,7 +82,7 @@ void ResoveForm::refreashValue(QString value, int can_proto_ver)
             balErrStr    = &BmuBalErrStr_wp;
             bmuErrStr    = &BmuErrStr_wp;
         }
-        else if(BMUPRO(PRO_WATER_64A))
+        else if(BMUPRO(PRO_A_MOS_64))
         {
             stateBitSize = BmuStateStr_wf.size()/2;
             balErrSize   = BmuBalErrStr_wf.size();
@@ -279,7 +279,7 @@ void ResoveForm::refreashStdTable(void)
 void ResoveForm::refreashResTable(int can_proto_ver)
 {
     int colNumMax = COL_NUM_MAX_3;
-    if(BMUPRO(PRO_WATER_PLUS)||BMUPRO(PRO_WATER_64A))
+    if(BMUPRO(PRO_A_PAR_64)||BMUPRO(PRO_A_MOS_64))
     {
         colNumMax = COL_NUM_MAX_7;
     }

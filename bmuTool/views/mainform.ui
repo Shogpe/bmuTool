@@ -20,6 +20,15 @@
    <string>Form</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
+   <property name="topMargin">
+    <number>4</number>
+   </property>
+   <property name="bottomMargin">
+    <number>4</number>
+   </property>
+   <property name="verticalSpacing">
+    <number>2</number>
+   </property>
    <item row="0" column="0" colspan="2">
     <widget class="QSplitter" name="splitter">
      <property name="orientation">
@@ -259,11 +268,11 @@
                 <bool>false</bool>
                </property>
                <property name="currentText">
-                <string>BMU主动&amp;被动均衡</string>
+                <string>BMU16串主动&amp;被动均衡</string>
                </property>
                <item>
                 <property name="text">
-                 <string>BMU主动&amp;被动均衡</string>
+                 <string>BMU16串主动&amp;被动均衡</string>
                 </property>
                </item>
                <item>
@@ -273,7 +282,7 @@
                </item>
                <item>
                 <property name="text">
-                 <string>BMU液冷48/52串</string>
+                 <string>BMU液冷48/52串主动均衡</string>
                 </property>
                </item>
                <item>

@@ -138,6 +138,9 @@ private slots:
     void on_chkSelAll_stateChanged(int arg1);
     void on_chkCursor_stateChanged(int arg1);
     void on_clearAll_clicked();
+
+protected:
+    void resizeEvent(QResizeEvent *event);
 };
 
 #endif // DATAPLOT_H

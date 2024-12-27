@@ -159,7 +159,7 @@ private:
     QMutex m_upDatetex;
     uint32_t m_rx_count = 0;
     uint32_t m_tx_count = 0;
-    int can_proto_ver = PRO_ACTIVE_AND_PASSIVE;
+    int can_proto_ver = PRO_AP_MOS_16;
     QTimer *m_timer; 
     QString statusBarText;
     status_bar_chl_em statusBarMulChl;   // 状态栏复用通道
@@ -218,6 +218,10 @@ private slots:
 public slots:
     void deal_msg(const QString &msg);   
     void sendData();
+
+protected:
+    int fontPt = 0;
+    void resizeEvent(QResizeEvent *event);
 };
 
 #endif  // BMUDEBUG_H

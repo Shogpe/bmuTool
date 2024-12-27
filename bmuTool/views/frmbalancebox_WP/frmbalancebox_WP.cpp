@@ -383,7 +383,7 @@ void frmBalanceBox_WP::loadSendChsCmd()
         uint16_t bitSel = (chBitCache>>i*gNum)&gMask;
         for(int ch = 0; ch < gNum; ch++)
         {
-            if((bitSel>>ch)&0x01 == 0x01)
+            if(((bitSel>>ch)&0x01) == 0x01)
             {
                 data64.word |= 0x02<<ch*2;
             }

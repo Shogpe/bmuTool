@@ -350,8 +350,7 @@ typedef struct
         double   d_Vol;                  // 均衡电压
         uint8_t  u8_DisChlN;             // 放电通道数量
         uint8_t  u8_ChgChlN;             // 充电通道数量
-        uint16_t u16_Alarm;              // 均衡告警信息
-    }A_BlcInfo_1;
+    }A_BlcInfo;
 
     uint16_t u16_BalAlarm_Mod[4];
     // windows是小端模式bit56-1对应ch56_1

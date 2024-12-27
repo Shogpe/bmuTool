@@ -20,22 +20,22 @@
 #define TPCANBitrateFD   LPSTR  // Represents a PCAN-FD bit rate string
 
 //------PRO-V1------
-#define PRO_ACTIVE_AND_PASSIVE 0 // 主动与被动均衡
+#define PRO_AP_MOS_16 0 // 主动与被动均衡
 
 //------PRO-V2------
-#define PRO_MERGE              1 // 并充
-#define PRO_WATER              2 // 液冷
-#define PRO_WATER_PLUS         3 // 64串并充
-#define PRO_WATER_64A          4 // 64串主动均衡
+#define PRO_A_PAR_16              1 // 并充 parallel
+#define PRO_A_MOS_52              2 // 液冷
+#define PRO_A_PAR_64         3 // 64串并充
+#define PRO_A_MOS_64          4 // 64串主动均衡
 #define ENABLE_DEBUG_CMD       1
 
 //can_proto_ver变量在每一个会用到的类里同名，所以放心用宏
 #define BMUPRO(NUM)     (can_proto_ver == NUM)
-#define BMUPRO_IS_V2()  (can_proto_ver == PRO_MERGE \
-                      || can_proto_ver == PRO_WATER \
-                      || can_proto_ver == PRO_WATER_PLUS \
-                      || can_proto_ver == PRO_WATER_64A)
-#define BMUPRO_IS_V1()  (can_proto_ver == PRO_ACTIVE_AND_PASSIVE)
+#define BMUPRO_IS_V2()  (can_proto_ver == PRO_A_PAR_16 \
+                      || can_proto_ver == PRO_A_MOS_52 \
+                      || can_proto_ver == PRO_A_PAR_64 \
+                      || can_proto_ver == PRO_A_MOS_64)
+#define BMUPRO_IS_V1()  (can_proto_ver == PRO_AP_MOS_16)
 
 enum CAN_BAUDRATE {
     CAN_10K = 1,  // 10k

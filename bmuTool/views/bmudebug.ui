@@ -26,6 +26,15 @@
    <string>Form</string>
   </property>
   <layout class="QGridLayout" name="gridLayout_3">
+   <property name="topMargin">
+    <number>2</number>
+   </property>
+   <property name="bottomMargin">
+    <number>2</number>
+   </property>
+   <property name="verticalSpacing">
+    <number>2</number>
+   </property>
    <item row="0" column="0">
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
@@ -202,12 +211,12 @@
              <x>0</x>
              <y>0</y>
              <width>126</width>
-             <height>695</height>
+             <height>667</height>
             </rect>
            </property>
            <layout class="QVBoxLayout" name="verticalLayout_8">
             <property name="spacing">
-             <number>2</number>
+             <number>1</number>
             </property>
             <property name="leftMargin">
              <number>2</number>
@@ -1001,7 +1010,7 @@
                <number>1</number>
               </property>
               <property name="maximum">
-               <number>13</number>
+               <number>16</number>
               </property>
              </widget>
             </item>
@@ -1032,7 +1041,7 @@
                <number>1</number>
               </property>
               <property name="maximum">
-               <number>13</number>
+               <number>16</number>
               </property>
              </widget>
             </item>
@@ -1063,7 +1072,7 @@
                <number>1</number>
               </property>
               <property name="maximum">
-               <number>13</number>
+               <number>16</number>
               </property>
              </widget>
             </item>
@@ -1094,7 +1103,7 @@
                <number>1</number>
               </property>
               <property name="maximum">
-               <number>13</number>
+               <number>16</number>
               </property>
              </widget>
             </item>
@@ -1145,7 +1154,7 @@
             <item>
              <widget class="QLabel" name="label_8">
               <property name="text">
-               <string>12V_HV</string>
+               <string>CMD 03</string>
               </property>
              </widget>
             </item>
@@ -1163,7 +1172,7 @@
             <item>
              <widget class="QLabel" name="label_9">
               <property name="text">
-               <string>5V_CAN</string>
+               <string>CMD 04</string>
               </property>
              </widget>
             </item>
@@ -1231,16 +1240,16 @@
          <number>0</number>
         </property>
         <property name="leftMargin">
-         <number>0</number>
+         <number>1</number>
         </property>
         <property name="topMargin">
          <number>5</number>
         </property>
         <property name="rightMargin">
-         <number>0</number>
+         <number>1</number>
         </property>
         <property name="bottomMargin">
-         <number>0</number>
+         <number>1</number>
         </property>
         <item>
          <widget class="QDoubleSpinBox" name="Udc">
@@ -1492,13 +1501,19 @@
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_4">
            <property name="spacing">
-            <number>2</number>
+            <number>1</number>
            </property>
            <property name="leftMargin">
-            <number>0</number>
+            <number>1</number>
+           </property>
+           <property name="topMargin">
+            <number>5</number>
            </property>
            <property name="rightMargin">
-            <number>0</number>
+            <number>1</number>
+           </property>
+           <property name="bottomMargin">
+            <number>1</number>
            </property>
            <item>
             <widget class="QScrollArea" name="scrollArea">
@@ -1513,8 +1528,8 @@
                <rect>
                 <x>0</x>
                 <y>0</y>
-                <width>142</width>
-                <height>350</height>
+                <width>138</width>
+                <height>320</height>
                </rect>
               </property>
               <property name="sizePolicy">
@@ -1525,7 +1540,7 @@
               </property>
               <layout class="QVBoxLayout" name="verticalLayout_2">
                <property name="spacing">
-                <number>2</number>
+                <number>0</number>
                </property>
                <property name="leftMargin">
                 <number>2</number>

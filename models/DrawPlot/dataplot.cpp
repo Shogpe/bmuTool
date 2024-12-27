@@ -14,7 +14,8 @@ dataPlot::dataPlot(QWidget *parent) :
     seriesChkLy = new QGridLayout(ui->chkW);
 
     QVBoxLayout *layout = new QVBoxLayout(ui->widget);
-
+    layout->setSpacing(2);
+    layout->setMargin(2);
     xLine = new QGraphicsLineItem();
     yLine = new QGraphicsLineItem();
     cursorText = new QGraphicsTextItem();
@@ -564,3 +565,15 @@ void dataPlot::on_clearAll_clicked()
     clearAllData();
 }
 
+
+void dataPlot::resizeEvent(QResizeEvent *event)
+{
+    if(this->width()<430)
+    {
+        ui->dataWidget->hide();
+    }
+    else
+    {
+        ui->dataWidget->show();
+    }
+}

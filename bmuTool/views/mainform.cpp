@@ -1056,35 +1056,35 @@ void MainForm::uiChange()
 {
     ui->statusBar->setText("");
 
-    if (BMUPRO(PRO_ACTIVE_AND_PASSIVE)) {
+    if (BMUPRO(PRO_AP_MOS_16)) {
         if(ui->tb_BMUStatus->columnCount() == 6){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("MCU_ID(H)")};
             ui->tb_BMUStatus->setColumnCount(5);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
         ui->pb_autoAddr->show();
-    }else if (BMUPRO(PRO_MERGE)){
+    }else if (BMUPRO(PRO_A_PAR_16)){
         if(ui->tb_BMUStatus->columnCount() == 5){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
             ui->tb_BMUStatus->setColumnCount(6);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
         ui->pb_autoAddr->hide();
-    }else if(BMUPRO(PRO_WATER)){
+    }else if(BMUPRO(PRO_A_MOS_52)){
         if(ui->tb_BMUStatus->columnCount() == 5){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
             ui->tb_BMUStatus->setColumnCount(6);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
         ui->pb_autoAddr->show();
-    }else if(BMUPRO(PRO_WATER_PLUS)){
+    }else if(BMUPRO(PRO_A_PAR_64)){
         if(ui->tb_BMUStatus->columnCount() == 5){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
             ui->tb_BMUStatus->setColumnCount(6);
             ui->tb_BMUStatus->setHorizontalHeaderLabels(strs);
         }
         ui->pb_autoAddr->show();
-    }else if(BMUPRO(PRO_WATER_64A))
+    }else if(BMUPRO(PRO_A_MOS_64))
     {
         if(ui->tb_BMUStatus->columnCount() == 5){
             QStringList strs = {tr("ID地址"),tr("拨码地址"),tr("通信地址"),tr("状态信息(H)"),tr("告警信息(H)"),tr("MCU_ID(H)")};
