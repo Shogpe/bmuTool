@@ -606,7 +606,6 @@ void frmBalanceBox_WP::timerTimeOutHandle()
         {
             loadSendModCmd();
         }
-
     }
 
     if(ui->chk_balCfgLoop->isChecked())

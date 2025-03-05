@@ -18,7 +18,7 @@ class CHchkerSingle : public QWidget {
     void setCellNum(int n);
     uint64_t value(void);
     void setIncrease(int n);    //配置通道自增
-
+    void setEachChByOffset(int n);
    private slots:
     void clearOtherChker(int arg);    //注意arg 不是通道号的意思
 

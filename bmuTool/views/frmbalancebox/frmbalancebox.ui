@@ -668,6 +668,13 @@
          </widget>
         </item>
         <item>
+         <widget class="Line" name="line">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QCheckBox" name="chk_balCfgLoop">
           <property name="text">
            <string>循环执行均衡指令(不启用时只会发送一组命令，需要手动控制结束)</string>

@@ -32,6 +32,7 @@ void CHchkerSingle::setCellNum(int n)
     }
 
     cellNum = n;
+
     clearAllChk();
     for(int i = 0; i < eachNum; i++)
     {
@@ -130,6 +131,30 @@ void CHchkerSingle::setIncrease(int n)
 //            }
 
         }
+    }
+
+}
+
+void CHchkerSingle::setEachChByOffset(int n)
+{
+    int groupNum = cellNum/4;
+    int offset = n % groupNum;
+
+    for(int gp = 0; gp < 4; gp++)
+    {
+        foreach(QCheckBox* chk,chkList[gp])
+        {
+            int idx = chk->text().toInt()-1 - gp*groupNum;
+            if(idx == offset)
+            {
+                chk->setChecked(true);
+            }
+            else
+            {
+                chk->setChecked(false);
+            }
+        }
+
     }
 
 }

@@ -1257,6 +1257,7 @@ void bmuDebug::statUpdate(uint16_t statNew, uint16_t balNew, uint16_t errNew)
         ui->errStatus->setText(STR_HEADER_BMU_ERR + ":0x" + QString("%1").arg(err_status,4,16,QChar('0')).toUpper());
     }
 
+
     statResoverUpdate();
 
     if(balNew)
@@ -1528,6 +1529,11 @@ void bmuDebug::uiUpdate() {
         ui->FanStatus->setText(
             tr("风机:%1,干接点:%2").arg((pBmuData->Status & 0b1000) > 0 ? tr("开启") : tr("关闭"), (pBmuData->Status & 0b100) > 0 ? tr("开路") : tr("闭合")));
 
+        uint16_t afeFlag = pBmuData->Err&0x0001;
+        afeFlag = !afeFlag;
+
+        pBmuData->Err = pBmuData->Err&0xfffe;
+        pBmuData->Err = pBmuData->Err | afeFlag;
         statUpdate(pBmuData->Status & 0x00FF,
                    (pBmuData->Status>>8) & 0x00FF,
                    pBmuData->Err);

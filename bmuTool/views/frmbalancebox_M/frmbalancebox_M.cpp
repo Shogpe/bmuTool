@@ -413,6 +413,7 @@ void frmBalanceBox_M::timerTimeOutHandle()
         /*== 自动检测模式的均衡循环 ==*/
         if((lestAutoGap >= LEST_AUTO_GAP_MS)&&(currentBalMode == 0x00))
         {
+            chBitCache  = ui->chchker16->value();
             lestAutoGap = 0;
 
             balCmdChange();

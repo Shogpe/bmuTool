@@ -70,6 +70,8 @@ bool frmBalanceBox_W::setNcellU(uint8_t u8_NcellU)
 
         ui->sp_chInc->setMaximum(1);
         ui->sp_chInc->setMinimum(-1);
+        ui->sp_chAl1->setMaximum(u8_NcellU/4);
+        ui->sp_chAl2->setMaximum(u8_NcellU/4);
 
         ui->sp_chgCellId->setMaximum(u8_NcellU);
         ui->sp_dsgCellId->setMaximum(u8_NcellU);
@@ -298,7 +300,7 @@ void frmBalanceBox_W::balCmdChange()
         return;
     }
 
-    loopCnt++;
+
     //指令切换
     QString type = "";
     if(ui->chk_loopChange->isChecked())
@@ -308,20 +310,47 @@ void frmBalanceBox_W::balCmdChange()
         {
             ui->chchkerSingle->setIncrease(ui->sp_chInc->value());
             type += tr("[通道号自增") + QString::number(ui->sp_chInc->value())+tr("]");
+
+            if(ui->chk_dsgchgReverse->isChecked()&&++loopCnt>=cellNum/4)
+            {
+                loopCnt = 0;
+                ui->cb_dirA->setCurrentIndex(!ui->cb_dirA->currentIndex());
+                ui->cb_dirB->setCurrentIndex(!ui->cb_dirB->currentIndex());
+                ui->cb_dirC->setCurrentIndex(!ui->cb_dirC->currentIndex());
+                ui->cb_dirD->setCurrentIndex(!ui->cb_dirD->currentIndex());
+                type += tr(" [充放电反转") + tr("]");
+            }
+        }
+
+        if(ui->chk_chAl->isChecked())
+        {
+            if(alSel == 1)
+            {
+                ui->chchkerSingle->setEachChByOffset(ui->sp_chAl1->value() - 1);
+                alSel = 2;
+                type += tr("[通道号交替第一组") + tr("]");
+            }
+            else
+            {
+                ui->chchkerSingle->setEachChByOffset(ui->sp_chAl2->value() - 1);
+                alSel = 1;
+                type += tr("[通道号交替第二组") + tr("]");
+            }
+            if(ui->chk_dsgchgReverse->isChecked()&&++loopCnt>=2)
+            {
+                loopCnt = 0;
+                ui->cb_dirA->setCurrentIndex(!ui->cb_dirA->currentIndex());
+                ui->cb_dirB->setCurrentIndex(!ui->cb_dirB->currentIndex());
+                ui->cb_dirC->setCurrentIndex(!ui->cb_dirC->currentIndex());
+                ui->cb_dirD->setCurrentIndex(!ui->cb_dirD->currentIndex());
+                type += tr(" [充放电反转") + tr("]");
+            }
         }
     }
 
 
 
-    if(ui->chk_dsgchgReverse->isChecked()&&loopCnt>=cellNum/4)
-    {
-        loopCnt = 0;
-        ui->cb_dirA->setCurrentIndex(!ui->cb_dirA->currentIndex());
-        ui->cb_dirB->setCurrentIndex(!ui->cb_dirB->currentIndex());
-        ui->cb_dirC->setCurrentIndex(!ui->cb_dirC->currentIndex());
-        ui->cb_dirD->setCurrentIndex(!ui->cb_dirD->currentIndex());
-        type += tr(" [充放电反转") + tr("]");
-    }
+
 
     if(type != "")
     {
@@ -464,8 +493,11 @@ void frmBalanceBox_W::timerTimeOutHandle()
     else if(((QTimer* )sender()) == timerAutoScan)
     {
         /*== 自动检测模式的均衡循环 ==*/
+        //---第一次进入---
+
         if((lestAutoGap >= LEST_AUTO_GAP_MS)&&(currentBalMode == 0x00))
         {
+            chBitCache  = ui->chchkerSingle->value();
             lestAutoGap = 0;
             //手动均衡
             if(ui->chk_balCfgManu->isChecked())
@@ -676,6 +708,31 @@ void frmBalanceBox_W::on_chk_AutoLoop_stateChanged(int arg1)
     else
     {
         ui->gp_loopTime->setEnabled(true);
+    }
+}
+
+
+void frmBalanceBox_W::on_chk_chInc_stateChanged(int arg1)
+{
+    if(ui->chk_chInc->isChecked())
+    {
+        if(ui->chk_chAl->isChecked())
+        {
+            ui->chk_chAl->setChecked(false);
+        }
+    }
+
+}
+
+
+void frmBalanceBox_W::on_chk_chAl_stateChanged(int arg1)
+{
+    if(ui->chk_chAl->isChecked())
+    {
+        if(ui->chk_chInc->isChecked())
+        {
+            ui->chk_chInc->setChecked(false);
+        }
     }
 }
 

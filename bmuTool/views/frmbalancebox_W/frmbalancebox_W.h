@@ -84,6 +84,10 @@ private slots:
 
  void on_chk_AutoLoop_stateChanged(int arg1);
 
+ void on_chk_chInc_stateChanged(int arg1);
+
+ void on_chk_chAl_stateChanged(int arg1);
+
 signals:
     void valueChange(QByteArray b);
 
@@ -98,6 +102,7 @@ signals:
     uint8_t  modBitCache = 0;   //H B8  -> L B0
 
     uint8_t  loopCnt =0;
+    uint8_t  alSel = 1;
 
     bool firstStartFlag = false;
 
