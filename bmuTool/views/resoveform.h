@@ -88,14 +88,16 @@ class ResoveForm : public QWidget {
                                      tr("单体电压校准参数读故障"),tr("运行参数写故障"),tr("运行参数读故障"),tr("G03离线故障")};
 
     //液冷64串主动均衡 full
-    QList<QString> BmuStateStr_wf = {tr("硬件版本号b1 1"),tr("硬件版本号b2 1"),tr("硬件版本号b3 1"),tr("ADDR_IN电平状态 H"),
+    QList<QString> BmuStateStr_wf = {tr("硬件版本号b1 1"),tr("硬件版本号b2 1"),tr("硬件版本号b3 1"),tr("硬件版本号b4 1"),tr("硬件版本号b5 1"),
+                                     tr("ADDR_IN电平状态 H"),
                                      tr("AFE_A_5V辅源状态 H"),tr("AFE_B_5V辅源状态 H"),tr("AFE_C_5V辅源状态 H"),tr("AFE_D_5V辅源状态 H"),
-                                     tr(" "),tr(" "),tr(" "),tr(" "),
-                                     tr(" "),tr(" "),tr(" "),tr(" "),
-                                     tr("硬件版本号b1 0"),tr("硬件版本号b2 0"),tr("硬件版本号b3 0"),tr("ADDR_IN电平状态 L"),
+                                     tr("AFE_A_4.096V温度辅源状态H"),tr("AFE_B_4.096V温度辅源状态H"),tr("AFE_C_4.096V温度辅源状态H"),tr("AFE_D_4.096V温度辅源状态H"),
+                                     tr("备用 1"),tr(" "),
+                                     tr("硬件版本号b1 0"),tr("硬件版本号b2 0"),tr("硬件版本号b3 0"),tr("硬件版本号b4 0"),tr("硬件版本号b5 0"),
+                                     tr("ADDR_IN电平状态 L"),
                                      tr("AFE_A_5V辅源状态 L"),tr("AFE_B_5V辅源状态 L"),tr("AFE_C_5V辅源状态 L"),tr("AFE_D_5V辅源状态 L"),
-                                     tr(" "),tr(" "),tr(" "),tr(" "),
-                                     tr(" "),tr(" "),tr(" "),tr(" ")};
+                                     tr("AFE_A_4.096V温度辅源状态L"),tr("AFE_B_4.096V温度辅源状态L"),tr("AFE_C_4.096V温度辅源状态L"),tr("AFE_D_4.096V温度辅源状态L"),
+                                     tr("备用 0"),tr(" ")};
 
     QList<QString> BmuBalErrStr_wf = {tr("24V母线电流过流"),tr("均衡前1.25V参考电压故障"),tr("均衡前总线正对地电压故障"),tr("均衡中电流与目标电流差值过大"),
                                    tr("均衡前24V母线电压故障"),tr("均衡前单体电压越界"),tr("均衡中VP,VB,IP异常"),tr("均衡前副边电压检测异常"),

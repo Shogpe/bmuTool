@@ -1998,8 +1998,8 @@ void bmuDebug::uiUpdate() {
         }
         ui->UcellMaxHis->setText(tr("历史最高电压(%1): %2V").arg(pBmuData->u8_UcellMaxHisId + 1).arg(pBmuData->d_UcellMaxHis));
         ui->UcellMinHis->setText(tr("历史最低电压(%1): %2V").arg(pBmuData->u8_UcellMinHisId + 1).arg(pBmuData->d_UcellMinHis));
-        ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(UMaxId + 1).arg(UMax));
-        ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(UMinId + 1).arg(UMin));
+        ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(pBmuData->u8_UMaxId + 1).arg(pBmuData->d_UMax));
+        ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(pBmuData->u8_UMinId + 1).arg(pBmuData->d_UMin));
 
         ui->Udc->setValue(pBmuData->d_TotalVol);
         ui->UdcSUM->setValue(Usum);
@@ -2404,8 +2404,12 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             pBmuData->d_UMax = pu8ToU16(&CanPacket.u8Data[1]) / 1000.0;  //最高单体电压值 V
             pBmuData->u8_UMinId = CanPacket.u8Data[3];                   //最低单体编号
             pBmuData->d_UMin = pu8ToU16(&CanPacket.u8Data[4]) / 1000.0;  //最低单体电压值 V
-            pBmuData->u8_NcellU = CanPacket.u8Data[6];                   //电池pack单体数量
-            pBmuData->u64_OpenLineCH |= CanPacket.u8Data[7]& 0xFF00000000000000;
+            pBmuData->u8_NcellU = CanPacket.u8Data[6];                   //电池pack单体数量            
+            if(BMUPRO(PRO_A_MOS_64) || BMUPRO(PRO_A_PAR_64)){
+                pBmuData->u8_OpenLineCH = CanPacket.u8Data[7]& 0xFF00000000000000;
+            }else{
+                pBmuData->u64_OpenLineCH |= CanPacket.u8Data[7]& 0xFF00000000000000;
+            }
             break;
         case 0x03:  // 温度概要信息
             pBmuData->u8_TMaxId = CanPacket.u8Data[0];                       //最高温度编号
@@ -2578,9 +2582,13 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             }
             break;
         case 0x41: {  // 电压采样线束状态
-            uint64_t status = pu8ToU64(CanPacket.u8Data);
-            pBmuData->u64_OpenLineCH = status & 0x00FFFFFFFFFFFFFF;
-            pBmuData->u8_OpenLineCH = CanPacket.u8Data[0];
+            uint64_t status = pu8ToU64(CanPacket.u8Data);           
+            if(BMUPRO(PRO_A_MOS_64) || BMUPRO(PRO_A_PAR_64)){
+                pBmuData->u64_OpenLineCH = status & 0xFFFFFFFFFFFFFFFF;
+            }else{
+                pBmuData->u64_OpenLineCH = status & 0x00FFFFFFFFFFFFFF;
+                pBmuData->u8_OpenLineCH = CanPacket.u8Data[0];
+            }
         } break;
         case 0x42:  // BMU 版本号
             memcpy(&pBmuData->u8_BMUVerInfor[0],&CanPacket.u8Data[0],8);
@@ -3500,17 +3508,23 @@ void bmuDebug::pushButton_clicked() {
                     }
                 }
                 else if(BMUPRO(PRO_A_PAR_64)){
-                    if(cmd == 48 || cmd == 52){
+                    if(cmd == 48 || cmd == 52|| cmd == 64){
                         uint8_t value[8] = {0xC9, 0x01, (uint8_t)cmd, 0, 0, 0, 0, 0};
                         doCommandV2_0(value, PTPFlag,0xD0);
                     }
                     else{
-                        myHelper::ShowMessageBoxError(tr("只支持48串与52串"),tr("参数配置错误"));
+                        myHelper::ShowMessageBoxError(tr("只支持48串，52串，64串"),tr("参数配置错误"));
                     }
                 }
                 else if(BMUPRO(PRO_A_MOS_64))
                 {
-
+                    if(cmd == 48 || cmd == 52 || cmd == 64){
+                        uint8_t value[8] = {0xC9, 0x01, (uint8_t)cmd, 0, 0, 0, 0, 0};
+                        doCommandV2_0(value, PTPFlag,0xD0);
+                    }
+                    else{
+                        myHelper::ShowMessageBoxError(tr("只支持48串，52串，64串"),tr("参数配置错误"));
+                    }
                 }
             }
         }
