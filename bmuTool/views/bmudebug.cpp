@@ -991,7 +991,7 @@ void bmuDebug::ParseBootVer_WM(WM_BMU_DATA_T* pBmuData)
 
     QString hwver = QString::number(u16Temp.u16, 16).rightJustified(4,'0').toUpper();
 
-    statusBarText = tr("BOOT版本号：V") + bigpv + "." + smallpv + "." + bigsv + tr(" 固件版本:") + hwver;
+    statusBarText = tr("BOOT版本号：V") + bigpv + "." + smallpv + "." + bigsv + "." +smallsv;
 }
 
 void bmuDebug::ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData)
@@ -1717,8 +1717,10 @@ void bmuDebug::uiUpdate() {
         }
         ui->UcellMaxHis->setText(tr("历史最高电压(%1): %2V").arg(pBmuData->u8_UcellMaxHisId + 1).arg(pBmuData->d_UcellMaxHis));
         ui->UcellMinHis->setText(tr("历史最低电压(%1): %2V").arg(pBmuData->u8_UcellMinHisId + 1).arg(pBmuData->d_UcellMinHis));
-        ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(UMaxId + 1).arg(UMax));
-        ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(UMinId + 1).arg(UMin));
+        //ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(UMaxId + 1).arg(UMax));
+        //ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(UMinId + 1).arg(UMin));
+        ui->UcellMax->setText(tr("最高电压(%1): %2V").arg(pBmuData->u8_UMaxId + 1).arg(pBmuData->d_UMax));
+        ui->UcellMin->setText(tr("最低电压(%1): %2V").arg(pBmuData->u8_UMinId + 1).arg(pBmuData->d_UMin));
 
         ui->Udc->setValue(pBmuData->d_TotalVol);
         ui->UdcSUM->setValue(Usum);
