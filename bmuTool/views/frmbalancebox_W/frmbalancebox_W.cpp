@@ -68,8 +68,8 @@ bool frmBalanceBox_W::setNcellU(uint8_t u8_NcellU)
 
         reloadTimeLeft();
 
-        ui->sp_chInc->setMaximum(1);
-        ui->sp_chInc->setMinimum(-1);
+        ui->sp_chInc->setMaximum(99);
+        ui->sp_chInc->setMinimum(-99);
         ui->sp_chAl1->setMaximum(u8_NcellU/4);
         ui->sp_chAl2->setMaximum(u8_NcellU/4);
 
