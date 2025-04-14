@@ -996,8 +996,9 @@ void bmuDebug::ParseBootVer_WM(WM_BMU_DATA_T* pBmuData)
 
 void bmuDebug::ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData)
 {
-
-    QString bighv   = QString::number(pBmuData->u8_BMUVerInfor[0], 16).toUpper();
+    uint32_t hw = pBmuData->u8_BMUVerInfor[0];
+    QChar A = 'A' + hw;
+    QString bighv   = QString(A);
     QString smallhv = QString::number(pBmuData->u8_BMUVerInfor[1], 10).rightJustified(2,'0');
     QString bigpv   = QString::number(pBmuData->u8_BMUVerInfor[2], 10).rightJustified(2,'0');
     QString smallpv = QString::number(pBmuData->u8_BMUVerInfor[3], 10).rightJustified(2,'0');
