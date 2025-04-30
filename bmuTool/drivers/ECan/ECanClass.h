@@ -27,7 +27,8 @@
 #define PRO_A_MOS_52              2 // 液冷
 #define PRO_A_PAR_64         3 // 64串并充
 #define PRO_A_MOS_64          4 // 64串主动均衡
-#define ENABLE_DEBUG_CMD       1
+
+#define ENABLE_DEBUG_CMD           1
 
 //can_proto_ver变量在每一个会用到的类里同名，所以放心用宏
 #define BMUPRO(NUM)     (can_proto_ver == NUM)

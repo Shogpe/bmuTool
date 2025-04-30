@@ -556,16 +556,15 @@ void bmuDebug::uiChange() {
     can_proto_ver = ui->cbProtoVer->currentIndex();
     stateCacheClear();
     ui->sn->setText("");
-    ui->tabWidget->setTabVisible(1,false);
-    ui->tabWidget->setTabVisible(2,false);
-    ui->tabWidget->setTabVisible(3,false);
+    ui->tabWidget->setTabVisible(ui->tabWidget->indexOf(ui->tab_LQCtrl),true);
+    ui->tabWidget->setTabVisible(ui->tabWidget->indexOf(ui->tab_draw),false);
 
     uiExFlagTPole = false;//扩展极柱温度，仅在接收到后才展示
     uiExFlagTPCB  = false;//主动均衡的pcb温度，仅在接收到后才显示
     uiExFlagFanFB = false;//风机反馈信息，仅在接收到后才显示
 
     if (BMUPRO(PRO_AP_MOS_16)) {
-        ui->tabWidget->setTabVisible(3,TRUE);
+        ui->tabWidget->setTabVisible(ui->tabWidget->indexOf(ui->tab_draw),true);
 
         ui->gInfo->setTitle(tr("均衡信息"));
         ui->ld_BalanceBusState->hide();
@@ -599,12 +598,10 @@ void bmuDebug::uiChange() {
         ui->errStatus->setStyleSheet("QLabel { color : red; }");
 
     } else if (BMUPRO(PRO_A_MOS_52)) {
-        #if ENABLE_DEBUG_CMD
-        ui->tabWidget->setTabVisible(1,TRUE);
-        ui->tabWidget->setTabVisible(2,TRUE);
-        ui->tabWidget->setTabVisible(3,TRUE);
-        #endif
-
+#if ENABLE_DEBUG_CMD
+        ui->tabWidget->setTabVisible(ui->tabWidget->indexOf(ui->tab_LQCtrl),true);
+#endif
+        ui->tabWidget->setTabVisible(ui->tabWidget->indexOf(ui->tab_draw),true);
         //ui->gInfo->setTitle(tr("其他信息"));
         //ui->info->setText("");
         ui->ld_BalanceBusState->show();
@@ -636,9 +633,8 @@ void bmuDebug::uiChange() {
             }
         }
     }else if (BMUPRO(PRO_A_PAR_16)) {
-        ui->tabWidget->setTabVisible(3,TRUE);
-        //ui->gInfo->setTitle(tr("其他信息"));
-        //ui->info->setText("");
+        ui->tabWidget->setTabVisible(ui->tabWidget->indexOf(ui->tab_draw),true);
+
         ui->ld_BalanceBusState->show();
         ui->tw_BalOverView->hide();
         ui->tw_WPBalOverView->hide();
@@ -666,7 +662,7 @@ void bmuDebug::uiChange() {
             }
         }
     }else if (BMUPRO(PRO_A_PAR_64)) {
-        ui->tabWidget->setTabVisible(3,TRUE);
+        ui->tabWidget->setTabVisible(ui->tabWidget->indexOf(ui->tab_draw),true);
 
         ui->tw_WPBalOverView->show();
         ui->tw_BalOverView->hide();
@@ -703,11 +699,10 @@ void bmuDebug::uiChange() {
     }
     else if(BMUPRO(PRO_A_MOS_64))
     {
-        #if ENABLE_DEBUG_CMD
-        ui->tabWidget->setTabVisible(1,TRUE);
-        ui->tabWidget->setTabVisible(2,TRUE);
-        ui->tabWidget->setTabVisible(3,TRUE);
-        #endif
+#if ENABLE_DEBUG_CMD
+        ui->tabWidget->setTabVisible(ui->tabWidget->indexOf(ui->tab_LQCtrl),true);
+#endif
+        ui->tabWidget->setTabVisible(ui->tabWidget->indexOf(ui->tab_draw),true);
 
         //ui->gInfo->setTitle(tr("其他信息"));
         //ui->info->setText("");
@@ -1755,76 +1750,6 @@ void bmuDebug::uiUpdate() {
 
         uiExpendUpdateForBMU(pBmuData);
 
-        #if ENABLE_DEBUG_CMD
-        {
-//            ui->lw_BalStep_A_water->clear();
-//            ui->lw_BalStep_B_water->clear();
-//            ui->lw_BalStep_C_water->clear();
-//            ui->lw_BalStep_D_water->clear();
-            QList<QTextEdit*>lwlist;
-            lwlist.append(ui->lw_BalStep_A_water);
-            lwlist.append(ui->lw_BalStep_B_water);
-            lwlist.append(ui->lw_BalStep_C_water);
-            lwlist.append(ui->lw_BalStep_D_water);
-            uint16_t tmp = 0;
-            uint8_t bitLen = 16;
-            for (int i = 0; i < 4; ++i) {
-                tmp = pBmuData->u64_BalStep>>(i*bitLen);
-                lwlist[i]->clear();
-//                if(tmp != 0){
-//                    lwlist[i]->clear();
-//                }else{
-//                    continue;
-//                }
-                for (int j = 0; j < bitLen; ++j) {
-                    lwlist[i]->append(BalStepStr[j]);
-                    if( ((tmp>>j)&0x0001) == 0x00){
-                        QTextCursor tc = lwlist[i]->textCursor();
-                        tc.select(QTextCursor::BlockUnderCursor);
-
-                        QTextCharFormat tf;
-                        tf.setForeground(Qt::red);
-                        tc.setCharFormat(tf);
-                        tc.clearSelection();
-                    }
-                }
-                for (int j = 0; j < bitLen; ++j) {
-                    if( ((tmp>>(bitLen-1-j))&0x0001) == 0x00){
-                        QTextCursor tc = lwlist[i]->textCursor();
-                        tc.select(QTextCursor::BlockUnderCursor);
-                        tc.removeSelectedText();
-                        tc.clearSelection();
-
-                    }else
-                    {
-                        break;
-                    }
-                }
-            }
-        }
-        {
-            ui->lw_BalAlert_A_water->clear();
-            ui->lw_BalAlert_B_water->clear();
-            ui->lw_BalAlert_C_water->clear();
-            ui->lw_BalAlert_D_water->clear();
-            QList<QTextEdit*>lwlist1;
-            lwlist1.append(ui->lw_BalAlert_A_water);
-            lwlist1.append(ui->lw_BalAlert_B_water);
-            lwlist1.append(ui->lw_BalAlert_C_water);
-            lwlist1.append(ui->lw_BalAlert_D_water);
-            uint16_t tmp = 0;
-            for (int i = 0; i < 4; ++i) {
-                tmp = (pBmuData->u64_BalAlert>>(i*16))&0x01FF;
-                for (int j = 8; j > -1; --j) {
-                    if( ((tmp>>j)&0x0001) == 0x01){
-                        lwlist1[i]->append(BalAlertStr[j]);
-                        lwlist1[i]->setTextColor(Qt::red);
-                    }
-                }
-            }
-        }
-        #endif
-
         if(statusBarMulChl == ch_BMUVersion)
         {
             ParseBMUVer_WM(pBmuData);
@@ -2037,76 +1962,6 @@ void bmuDebug::uiUpdate() {
         uiExpendUpdateForBMU(pBmuData);
 
         expendStatUpdate(pBmuData->u16_BalAlarm_Mod);
-
-        #if ENABLE_DEBUG_CMD
-        {
-//            ui->lw_BalStep_A_water->clear();
-//            ui->lw_BalStep_B_water->clear();
-//            ui->lw_BalStep_C_water->clear();
-//            ui->lw_BalStep_D_water->clear();
-            QList<QTextEdit*>lwlist;
-            lwlist.append(ui->lw_BalStep_A_water);
-            lwlist.append(ui->lw_BalStep_B_water);
-            lwlist.append(ui->lw_BalStep_C_water);
-            lwlist.append(ui->lw_BalStep_D_water);
-            uint16_t tmp = 0;
-            uint8_t bitLen = 16;
-            for (int i = 0; i < 4; ++i) {
-                tmp = pBmuData->u64_BalStep>>(i*bitLen);
-                lwlist[i]->clear();
-//                if(tmp != 0){
-//                    lwlist[i]->clear();
-//                }else{
-//                    continue;
-//                }
-                for (int j = 0; j < bitLen; ++j) {
-                    lwlist[i]->append(BalStepStr[j]);
-                    if( ((tmp>>j)&0x0001) == 0x00){
-                        QTextCursor tc = lwlist[i]->textCursor();
-                        tc.select(QTextCursor::BlockUnderCursor);
-
-                        QTextCharFormat tf;
-                        tf.setForeground(Qt::red);
-                        tc.setCharFormat(tf);
-                        tc.clearSelection();
-                    }
-                }
-                for (int j = 0; j < bitLen; ++j) {
-                    if( ((tmp>>(bitLen-1-j))&0x0001) == 0x00){
-                        QTextCursor tc = lwlist[i]->textCursor();
-                        tc.select(QTextCursor::BlockUnderCursor);
-                        tc.removeSelectedText();
-                        tc.clearSelection();
-
-                    }else
-                    {
-                        break;
-                    }
-                }
-            }
-        }
-        {
-            ui->lw_BalAlert_A_water->clear();
-            ui->lw_BalAlert_B_water->clear();
-            ui->lw_BalAlert_C_water->clear();
-            ui->lw_BalAlert_D_water->clear();
-            QList<QTextEdit*>lwlist1;
-            lwlist1.append(ui->lw_BalAlert_A_water);
-            lwlist1.append(ui->lw_BalAlert_B_water);
-            lwlist1.append(ui->lw_BalAlert_C_water);
-            lwlist1.append(ui->lw_BalAlert_D_water);
-            uint16_t tmp = 0;
-            for (int i = 0; i < 4; ++i) {
-                tmp = (pBmuData->u64_BalAlert>>(i*16))&0x01FF;
-                for (int j = 8; j > -1; --j) {
-                    if( ((tmp>>j)&0x0001) == 0x01){
-                        lwlist1[i]->append(BalAlertStr[j]);
-                        lwlist1[i]->setTextColor(Qt::red);
-                    }
-                }
-            }
-        }
-        #endif
 
         if(statusBarMulChl == ch_BMUVersion)
         {
@@ -2665,22 +2520,31 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
             }
             break;
 
-        #if ENABLE_DEBUG_CMD
-        case 0xA0: {  //
-            //调试信息 均衡阶段信息
-            if(BMUPRO(PRO_A_MOS_52)){
-                uint64_t status = pu8ToU64(CanPacket.u8Data);
-                pBmuData->u64_BalStep = status;
-            }
+        case 0xA0:
+        case 0xA1:
+        case 0xA2:
+        case 0xA3:
+        case 0xA4:
+        case 0xA5:
+        case 0xA6:
+        case 0xA7:
+        case 0xA8:
+        case 0xA9:
+        case 0xAA:
+        case 0xAB:
+        case 0xAC:
+        case 0xAD:
+        case 0xAE:
+        case 0xAF:{
+            uint16_t offset_id = (value_type - 0xA0) * 4U;
+            uint16_t loop = MIN(SYS_MAX_BMU_CellNum - offset_id, 4);
+            for (uint8_t i = 0; i < loop; i++) {
+                if (i + offset_id >= SYS_MAX_BMU_CellNum) break;
+                pBmuData->d_CaliPara[i + offset_id] = pu8ToU16(&CanPacket.u8Data[2 * i]) / 10000.0;
+            };
+
         }break;
-        case 0xA1:{
-            //调试信息 均衡告警信息
-            if(BMUPRO(PRO_A_MOS_52)){
-                uint64_t status = pu8ToU64(CanPacket.u8Data);
-                pBmuData->u64_BalAlert = status;
-            }
-        }break;
-        #endif
+
         default:
             break;
     }
@@ -2759,7 +2623,6 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
                 QTableWidgetItem *wItem = new QTableWidgetItem(balInfor.values()[r][c]);
                 ui->tw_BalOverView->setItem(balInfor.keys().at(r)/(bmu_data.u8_NcellU/SYS_Modules_WATER),c,wItem);
             }
-            BalAlarmChlLog[r] = balInfor.keys().at(r);
 
         }
 
@@ -2784,51 +2647,7 @@ void bmuDebug::ReNewBalOverView(WM_BMU_DATA_T &bmu_data)
         qWarning()<<"bmu_data.u64_BalAlert"<<QString::number(bmu_data.u64_BalAlert,16);
         qWarning()<<"bmu_data.u64_BalStep"<<QString::number(bmu_data.u64_BalStep,16);
     }
-    for (int k = 0; k < 4; ++k) {
-        uint16_t alert = (bmu_data.u64_BalAlert>>(k*16))&0x01FF;
-        if(alert == 0)continue;
-        switch (k) {
-        case 0:
-            qWarning()<<tr("当前正在均衡的通道为%1_A%2：").arg(BalAlarmChlLog[0]+1).arg(BalAlarmChlLog[0]%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
-            qWarning()<<tr("模块A产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,0,9,true);
-            qWarning()<<tr("模块A未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,0,16,false);
-            break;
-        case 1:
-            qWarning()<<tr("当前正在均衡的通道为%1_B%2：").arg(BalAlarmChlLog[1]+1).arg(BalAlarmChlLog[1]%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
-            qWarning()<<tr("模块B产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,16,9,true);
-            qWarning()<<tr("模块B未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,16,16,false);
-            break;
-        case 2:
-            qWarning()<<tr("当前正在均衡的通道为%1_C%2：").arg(BalAlarmChlLog[2]+1).arg(BalAlarmChlLog[2]%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
-            qWarning()<<tr("模块C产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,32,9,true);
-            qWarning()<<tr("模块C未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,32,16,false);
-            break;
-        case 3:
-            qWarning()<<tr("当前正在均衡的通道为%1_D%2：").arg(BalAlarmChlLog[3]+1).arg(BalAlarmChlLog[3]%(bmu_data.u8_NcellU/SYS_Modules_WATER)+1);
-            qWarning()<<tr("模块D产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,48,9,true);
-            qWarning()<<tr("模块D未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,48,16,false);
-            break;
-        default:
-            break;
-        }
-    }
-//    if(bmu_data.u64_BalAlert != 0){
-//        //this->bl_ReNewBalOverViewPause = TRUE;
-//        //qWarning()<< tr("出现均衡告警，暂停刷新均衡告警信息，bmu_data.u64_BalAlert = 0x%1").arg(bmu_data.u64_BalAlert,16,16,QChar('0'));
-//        qWarning()<<tr("均衡发生故障时间-------------：{%1}").arg(QTime::currentTime().toString());
-//        qWarning()<<tr("当前正在均衡的通道为：")<<balInfor.values();
-//        qWarning()<<"bmu_data.u64_BalAlert"<<QString::number(bmu_data.u64_BalAlert,16);
-//        qWarning()<<tr("模块A产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,0,8,true);
-//        qWarning()<<tr("模块B产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,16,8,true);
-//        qWarning()<<tr("模块C产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,32,8,true);
-//        qWarning()<<tr("模块D产生了以下告警信息：")<<ConverBitToInfortring_WM(BalAlertStr,bmu_data.u64_BalAlert,48,8,true);
-//        qWarning()<<tr("此均衡过程中：");
-//        qWarning()<<"bmu_data.u64_BalStep"<<QString::number(bmu_data.u64_BalStep,16);
-//        qWarning()<<tr("模块A未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,0,16,false);
-//        qWarning()<<tr("模块B未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,16,16,false);
-//        qWarning()<<tr("模块C未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,32,16,false);
-//        qWarning()<<tr("模块D未执行以下过程：")<<ConverBitToInfortring_WM(BalStepStr,bmu_data.u64_BalStep,48,16,false);
-//    }
+
 }
 
 

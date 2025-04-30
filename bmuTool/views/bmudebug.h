@@ -144,15 +144,6 @@ private:
 
     ResoveForm* resoveForm = nullptr;
 
-    #if ENABLE_DEBUG_CMD
-    QList<int>BalAlarmChlLog = {0,0,0,0};
-    QString BalStepStr[16] = {tr("获取通道"),tr("预使能通道"),tr("预充pwm输出"),tr("停止预充"),tr("闭合均衡通道"),tr("检查均衡总线正对地电压"),
-                              tr("启动均衡输出"),tr("均衡中-VP正常"),tr("均衡中-VB正常"),tr("均衡中-IP正常"),tr("均衡中"),tr("副边电流检查，以及能量统计"),
-                              tr("副边电容放电占空比初始化"),tr("停止均衡"),tr("开始副边电容放电"),tr(" ")};
-    QString BalAlertStr[9] = {tr("24V母线电流过流"),tr("均衡前1.25V参考电压故障"),tr("均衡前总线正对地电压故障"),tr("均衡中电流与目标电流差值过大"),
-                              tr("均衡前24V母线电压故障"),tr("均衡前单体电压越界"),tr("均衡中VP,VB,IP异常"),tr("均衡前副边电压检测异常"),tr("均衡前电池电流采样异常")};
-    #endif
-
 private:
     Ui::bmuDebug *ui;
     QMutex m_mutex;

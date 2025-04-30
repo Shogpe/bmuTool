@@ -242,6 +242,8 @@ typedef struct {
     uint16_t Echg[SYS_MAX_BMU_CellNum];
     uint16_t Edischg[SYS_MAX_BMU_CellNum];
 
+    double CaliPara[SYS_MAX_BMU_CellNum];          // 单体电压校准参数
+
     uint8_t BalanceMode;
     int8_t BalanceIset;
     uint8_t BalanceNchg;  // 充电均衡通道数
@@ -377,7 +379,7 @@ typedef struct
     uint64_t u64_BalStep;                         // 均衡阶段bit60-1对应DCBA
     uint64_t u64_BalAlert;                        // 均衡告警bit32-1对应DCBA
 
-
+    double d_CaliPara[SYS_MAX_BMU_CellNum];          // 单体电压校准参数
     uint8_t u8_BMUVerInfor[8];                // BMU版本信息
 
     uint8_t u8_BMU_BOOTVer[8];                // BMUboot版本信息

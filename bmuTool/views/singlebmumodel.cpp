@@ -2,7 +2,7 @@
 #include <QDebug>
 SingleBmuModel::SingleBmuModel(QObject *parent) : QAbstractTableModel(parent) {
     headers = QStringList{
-        "Number", "Cell Vol(V)", "Vol Diff(mV)", "Pack Temp(℃)", "DisChgAh", "ChgAh", "BalanceStatus"
+        "Number", "Cell Vol(V)", "Vol Diff(mV)", "Pack Temp(℃)", "DisChgAh", "ChgAh", "BalanceStatus","Cali Para"
     };
 }
 
@@ -143,6 +143,8 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
         if ((bmu_data.BalanceErr >> row) & 0x01) {
             status << tr("均衡故障");
         }
+
+
 //        if (bmu_data.BalanceN > 0) {
 //            int i = row / 8;
 //            int r = row % 8;
@@ -151,6 +153,15 @@ void SingleBmuModel::setBmuData(BMU_DATA_T &bmu_data) {
 //            }
 //        }
         row_data << status.join(",");
+
+        // 单体电压校准状态
+        if (row < bmu_data.NcellU) {
+            // 显示单体电压
+            row_data << QString::number(bmu_data.CaliPara[row],'f',4);
+        } else {
+            row_data << "";
+        }
+
         data.append(row_data);
     }
     if (list.count() != data.count()) {
@@ -249,8 +260,16 @@ void SingleBmuModel::setBmuData(WM_BMU_DATA_T &bmu_data) {
 //            }
 //        }
 
-
         row_data << status.join(",");
+
+        // 单体电压校准状态
+        if (row < bmu_data.u8_NcellU) {
+            // 显示单体电压
+            row_data << QString::number(bmu_data.d_CaliPara[row],'f',4);
+        } else {
+            row_data << "";
+        }
+
         data.append(row_data);
     }
     if (list.count() != data.count()) {
