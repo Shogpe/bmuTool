@@ -526,7 +526,7 @@ void bmuDebug::deal_msg(const QString& msg) {
             uint8_t addr = (msg.id >> 8) & 0xFF;
             uint8_t pf = (msg.id >> 16) & 0xFF;
             uint32_t uid = pu8ToU32(&msg.data[4]);
-            if ((pf == 0xD0 || pf == 0xFE) && (uid != 0)) {
+            if ((pf == 0xFE) && (uid != 0)) {
                 if (dlg) dlg->setList(uid, addr);
             }
 
