@@ -462,15 +462,19 @@ void MainForm::deal_msg(const QString& msg) {
             return;
         }
         QList <int> deviceId;
+
         foreach (bmuDebug *var ,bmuMap) {
             var->EnableAutoSend(false);//关闭每个设备的定时发送
             deviceId.append(var->GetBmuID());
+            qInfo() << "关闭发送和界面-ID:"<< var->GetBmuID();
         }
-        while(bmuMap.count() >= 1)
+
+        for(int tryCnt = 0; (ui->listView->model()->rowCount() >= 0)&&(tryCnt < 100) ; tryCnt++)
         {
-            remove_device(ui->stackedWidget->currentIndex()-1);
+            remove_device(0);
             myHelper::Sleep(DEVICE_OP_TIME_MS);
         }
+
         //
         auto dlg = new UpdateDialog();
         auto id = connect(
@@ -491,15 +495,19 @@ void MainForm::deal_msg(const QString& msg) {
             },
             Qt::UniqueConnection);
 
-
+        disconnect(&timerForUI,&QTimer::timeout,this,&MainForm::RefreshUITimerOut);
         dlg->exec();
+        connect(&timerForUI,&QTimer::timeout,this,&MainForm::RefreshUITimerOut);
 
         m_thread->setCan(m_can);
         disconnect(id);
         m_can->ClearBuf();
 
         foreach (int id ,deviceId) {
-            add_device(id, true);
+            if (!bmuMap.contains(id))
+            {
+                add_device(id, true);
+            }
             myHelper::Sleep(DEVICE_OP_TIME_MS);
         }
         //        dlg->deleteLater();
@@ -1101,6 +1109,7 @@ void MainForm::RefreshUITimerOut()
     static int Cnt = 1;
     static bool loopFlag = false;
 
+
     QMap<int, bmuDebug*>::const_iterator bmuMapIter;
 
     // qDebug()<<"100ms";
@@ -1118,6 +1127,7 @@ void MainForm::RefreshUITimerOut()
 
                 if(bmuMapIter.value()->GetAutoSendState()){
                     bmuMapIter.value()->SendCANAskData();
+                    qInfo() << "auto Send Id:" << bmuMapIter.key() << bmuMapIter.value()->CurrentBMUID() ;
                     if(bmuMapIter.value()->BmuInfor.RxCnt++ >= 10){
                         bmuMapIter.value()->UpdataBmuReciveState(false);
                     }
@@ -1395,10 +1405,10 @@ void MainForm::add_device(int addr,bool needstart) {
     if ((addr < 0) || (addr > 31)) return;
 
     if (bmuMap.contains(addr)) {
-        myHelper::ShowMessageBoxError(tr("Device already exists."));
+//        myHelper::ShowMessageBoxError(tr("Device already exists."));
         return;
     }    
-    qDebug() << "add dev " << addr;
+    qInfo() << "add dev " << addr;
 
     bmuDebug *page = new bmuDebug();
     connect(page,&bmuDebug::AskMCUID,this,&MainForm::GetMCUID);
@@ -1427,11 +1437,12 @@ void MainForm::add_device(int addr,bool needstart) {
 
 void MainForm::remove_device(int page_id) {
 
-    qDebug()<<"remove id:"<<page_id;
+    qInfo()<<"remove id:"<<page_id;
     if(page_id <= -1)return;
 
     // pagelist是从0开时操作的，其0对应stackedWidget的1，因为stackedWidget的0是主页面
     bmuDebug* page = (bmuDebug*)ui->stackedWidget->widget(page_id + 1);
+
 
     if (page) {
 
@@ -1445,8 +1456,16 @@ void MainForm::remove_device(int page_id) {
     }
     else
     {
-        qDebug()<< "page not found" << page_id;
+        qInfo()<< "page not found" << page_id;
     }
+
+    QString idRemain;
+    foreach(bmuDebug* page ,ui->stackedWidget->findChildren<bmuDebug*>())
+    {
+        idRemain += QString::number(ui->stackedWidget->indexOf(page)) + ",";
+    }
+
+    qInfo() << "ui->stackedWidget remain widgets:" << idRemain;
 }
 
 void MainForm::on_cbProtoVer_currentIndexChanged(int index)
@@ -1481,26 +1500,6 @@ void MainForm::ClearAddrMap()
     }
     MainForm::addrDic.clear();
 }
-
-//void MainForm::on_pushButton_clicked()
-//{
-//    bmutestList.append(new bmuDebug());
-//    qDebug()<<"Add :"<<bmutestList.count();
-//}
-
-
-//void MainForm::on_pushButton_2_clicked()
-//{
-//    bmuDebug*t;
-//    if(bmutestList.count()!=0){
-//        t = bmutestList.last();
-//        //t->deleteLater();
-//        delete t;
-//        t = nullptr;
-//        bmutestList.removeLast();
-//    }
-//    qDebug()<<"Dev :"<<bmutestList.count();
-//}
 
 
 void MainForm::on_cb_ListenOnly_stateChanged(int arg1)

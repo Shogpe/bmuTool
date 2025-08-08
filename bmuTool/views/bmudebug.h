@@ -98,6 +98,7 @@ public:
     void uiExpendUpdateForBMU(BMU_DATA_T*   pBmuData);
     void uiExpendUpdateForBMU(WM_BMU_DATA_T* pBmuData);
 
+    int CurrentBMUID() {return currentBMUID;}
 private slots:
     void on_tableView_customContextMenuRequested(const QPoint &pos);
 

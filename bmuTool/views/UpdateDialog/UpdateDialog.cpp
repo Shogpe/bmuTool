@@ -336,6 +336,8 @@ void UpdateDialog::timerUpdate() {
     qint64 t = timecost.elapsed()/1000;
     uint8_t min = t/60;
     uint8_t sec = t%60;
+    uint16_t mSec = timecost.elapsed()%1000;
+//    ui->info_2->setText(tr("耗时：%1分%2秒%3ms").arg(min).arg(sec).arg(mSec));
     ui->info_2->setText(tr("耗时：%1分%2秒").arg(min).arg(sec));
 }
 

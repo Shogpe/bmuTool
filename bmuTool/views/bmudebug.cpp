@@ -609,10 +609,10 @@ void bmuDebug::uiChange() {
         ui->tw_BalOverView->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         ui->tw_BalOverView->setAlternatingRowColors(true);
         ui->tw_WPBalOverView->hide();
-        ui->Tpole_1->setPrefix(tr("A极柱温度: "));
-        ui->Tpole_2->setPrefix(tr("B极柱温度: "));
-        ui->Tpole_3->setPrefix(tr("C极柱温度: "));
-        ui->Tpole_4->setPrefix(tr("D极柱温度: "));
+        ui->Tpole_1->setPrefix(tr("极柱温度1: "));
+        ui->Tpole_2->setPrefix(tr("极柱温度2: "));
+        ui->Tpole_3->setPrefix(tr("极柱温度3: "));
+        ui->Tpole_4->setPrefix(tr("极柱温度4: "));
         ui->Trise->show();
         ui->ld_FanFB1->hide();
         ui->ld_FanFB2->hide();
@@ -1258,7 +1258,7 @@ void bmuDebug::statUpdate(uint16_t statNew, uint16_t balNew, uint16_t errNew)
 
     if(balNew)
     {
-        qInfo()<<STR_HEADER_BAL_ERR + ":0x" + QString("%1").arg((balNew),4,16,QChar('0'));
+//        qInfo()<<STR_HEADER_BAL_ERR + ":0x" + QString("%1").arg((balNew),4,16,QChar('0'));
         ui->BalAlertInfor->setStyleSheet("color:red");
     }
     else
@@ -1268,7 +1268,7 @@ void bmuDebug::statUpdate(uint16_t statNew, uint16_t balNew, uint16_t errNew)
 
     if(errNew)
     {
-        qInfo()<< STR_HEADER_BMU_ERR + ":0x"+QString("%1").arg(errNew,4,16,QChar('0'));
+//        qInfo()<< STR_HEADER_BMU_ERR + ":0x"+QString("%1").arg(errNew,4,16,QChar('0'));
         ui->errStatus->setStyleSheet("color:red");
     }
     else
@@ -2292,6 +2292,12 @@ bool bmuDebug::parseData_v2_0(can_message_t& msg) {
                 pBmuData->u16_BalAlarm_Mod[1] = pu8ToU16(&CanPacket.u8Data[4]);
                 pBmuData->u16_BalAlarm_Mod[0] = pu8ToU16(&CanPacket.u8Data[6]);
             }
+            else if(BMUPRO(PRO_A_MOS_52))
+            {
+                uiExFlagTPole = true;
+                pBmuData->d_Tpole[2] = (pu8ToU16(&CanPacket.u8Data[0])-500) / 10.0;
+                pBmuData->d_Tpole[3] = (pu8ToU16(&CanPacket.u8Data[2])-500) / 10.0;
+            }
             break;
 
         case 0x07:  // 被动均衡概要信息
@@ -2669,7 +2675,7 @@ int bmuDebug::get_all_addr() {
     memset(msg.data, 0, msg.dlc);
     msg.data[0] = 0x3F;
     msg.data[1] = 0xE0;
-    qDebug() << "get all addr";
+    qInfo() << "get all addr";
     m_mutex.lock();
     WriteCANMes(msg);
     m_mutex.unlock();
