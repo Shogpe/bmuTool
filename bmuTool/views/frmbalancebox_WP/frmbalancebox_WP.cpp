@@ -36,11 +36,14 @@ frmBalanceBox_WP::frmBalanceBox_WP(QWidget *parent) : QDialog(parent), ui(new Ui
     timer = new QTimer();
     timer->setInterval(TIMER_INTERVAL_MS);
     connect(timer,&QTimer::timeout,this,&frmBalanceBox_WP::timerTimeOutHandle);
+    connect(this, &frmBalanceBox_WP::valueChange, this, [this](){save_config();});
 
+    load_ui();
 }
 
 frmBalanceBox_WP::~frmBalanceBox_WP() {
     // delete m_timer;
+    save_config();
     delete ui;
 }
 
@@ -815,6 +818,82 @@ void frmBalanceBox_WP::on_chk_keepTop_stateChanged(int arg1)
     }
 }
 
+int frmBalanceBox_WP::save_config() {
+    QSettings* settings = new QSettings("balConfig.ini", QSettings::IniFormat);
 
+    foreach(QCheckBox* chk, this->findChildren<QCheckBox* >())
+    {
+        if((!chk->objectName().isEmpty())&&(!chk->objectName().contains("chk_keepTop")))
+        {
+            settings->setValue(iniGroupStr + chk->objectName(), chk->isChecked());
+        }
+    }
+
+    foreach(QSpinBox* sp, this->findChildren<QSpinBox* >())
+    {
+        if(!sp->objectName().isEmpty())
+        {
+            settings->setValue(iniGroupStr + sp->objectName(), sp->value());
+        }
+    }
+
+    foreach(QDoubleSpinBox* dsp, this->findChildren<QDoubleSpinBox* >())
+    {
+        if(!dsp->objectName().isEmpty())
+        {
+            settings->setValue(iniGroupStr + dsp->objectName(), dsp->value());
+        }
+    }
+
+    foreach(QComboBox* cb, this->findChildren<QComboBox* >())
+    {
+        if(!cb->objectName().isEmpty())
+        {
+            settings->setValue(iniGroupStr + cb->objectName(), cb->currentIndex());
+        }
+    }
+
+    qDebug() << "save_config" << iniGroupStr;
+    settings->deleteLater();
+    return 0;
+}
+int frmBalanceBox_WP::load_ui() {
+    QSettings* settings = new QSettings("balConfig.ini", QSettings::IniFormat);
+
+    foreach(QCheckBox* chk, this->findChildren<QCheckBox* >())
+    {
+        if((!chk->objectName().isEmpty())&&(!chk->objectName().contains("chk_keepTop")))
+        {
+            chk->setChecked(settings->value(iniGroupStr + chk->objectName(),"false").toBool());
+        }
+    }
+
+    foreach(QSpinBox* sp, this->findChildren<QSpinBox* >())
+    {
+        if(!sp->objectName().isEmpty())
+        {
+            sp->setValue(settings->value(iniGroupStr + sp->objectName(),"0").toInt());
+        }
+    }
+
+    foreach(QDoubleSpinBox* dsp, this->findChildren<QDoubleSpinBox* >())
+    {
+        if(!dsp->objectName().isEmpty())
+        {
+            dsp->setValue(settings->value(iniGroupStr + dsp->objectName(),"0").toDouble());
+        }
+    }
+
+    foreach(QComboBox* cb, this->findChildren<QComboBox* >())
+    {
+        if(!cb->objectName().isEmpty())
+        {
+            cb->setCurrentIndex(settings->value(iniGroupStr + cb->objectName(),"0").toInt());
+        }
+    }
+
+    qDebug() << "load_ui" << iniGroupStr;
+    return 0;
+}
 
 

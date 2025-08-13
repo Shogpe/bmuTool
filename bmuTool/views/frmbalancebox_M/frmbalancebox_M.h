@@ -9,12 +9,21 @@ namespace Ui {
 class frmBalanceBox_M;
 }
 
+typedef struct
+{
+
+}fbbIniM_T;
+
 class frmBalanceBox_M : public QDialog {
     Q_OBJECT
 
    public:
     explicit frmBalanceBox_M(QWidget *parent = 0);
     ~frmBalanceBox_M();
+
+    const QString iniGroupStr = "frmBalanceBox_M/";
+    int save_config();
+    int load_ui();
 
     void setMessage(const QString title);
 

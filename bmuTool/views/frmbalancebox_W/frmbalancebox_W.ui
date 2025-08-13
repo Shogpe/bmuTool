@@ -169,6 +169,9 @@
                  <pointsize>9</pointsize>
                 </font>
                </property>
+               <property name="currentIndex">
+                <number>1</number>
+               </property>
                <item>
                 <property name="text">
                  <string>放电</string>
@@ -243,7 +246,7 @@
                 <number>15</number>
                </property>
                <property name="value">
-                <number>1</number>
+                <number>2</number>
                </property>
               </widget>
              </item>
@@ -309,7 +312,7 @@
                 <number>15</number>
                </property>
                <property name="value">
-                <number>15</number>
+                <number>4</number>
                </property>
               </widget>
              </item>
@@ -359,6 +362,9 @@
                  <family>Microsoft YaHei UI</family>
                  <pointsize>9</pointsize>
                 </font>
+               </property>
+               <property name="currentIndex">
+                <number>1</number>
                </property>
                <item>
                 <property name="text">
@@ -434,7 +440,7 @@
                 <number>15</number>
                </property>
                <property name="value">
-                <number>0</number>
+                <number>2</number>
                </property>
               </widget>
              </item>
@@ -500,7 +506,7 @@
                 <number>15</number>
                </property>
                <property name="value">
-                <number>15</number>
+                <number>4</number>
                </property>
               </widget>
              </item>
@@ -550,6 +556,9 @@
                  <family>Microsoft YaHei UI</family>
                  <pointsize>9</pointsize>
                 </font>
+               </property>
+               <property name="currentIndex">
+                <number>1</number>
                </property>
                <item>
                 <property name="text">
@@ -625,7 +634,7 @@
                 <number>15</number>
                </property>
                <property name="value">
-                <number>0</number>
+                <number>2</number>
                </property>
               </widget>
              </item>
@@ -691,7 +700,7 @@
                 <number>15</number>
                </property>
                <property name="value">
-                <number>15</number>
+                <number>4</number>
                </property>
               </widget>
              </item>
@@ -741,6 +750,9 @@
                  <family>Microsoft YaHei UI</family>
                  <pointsize>9</pointsize>
                 </font>
+               </property>
+               <property name="currentIndex">
+                <number>1</number>
                </property>
                <item>
                 <property name="text">
@@ -816,7 +828,7 @@
                 <number>15</number>
                </property>
                <property name="value">
-                <number>0</number>
+                <number>2</number>
                </property>
               </widget>
              </item>
@@ -882,7 +894,7 @@
                 <number>15</number>
                </property>
                <property name="value">
-                <number>15</number>
+                <number>4</number>
                </property>
               </widget>
              </item>

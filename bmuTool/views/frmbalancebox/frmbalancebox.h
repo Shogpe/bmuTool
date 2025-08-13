@@ -16,6 +16,12 @@ class frmBalanceBox : public QDialog {
     explicit frmBalanceBox(QWidget *parent = 0);
     ~frmBalanceBox();
 
+    const QString iniGroupStr = "frmBalanceBox/";
+    int save_config();
+    int load_ui();
+
+
+
     void setMessage(const QString title);
 
     QByteArray getValue() const { return Value; }

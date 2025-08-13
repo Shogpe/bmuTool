@@ -317,8 +317,10 @@ bmuDebug::bmuDebug(QWidget* parent) : QWidget(parent), ui(new Ui::bmuDebug) {
     // 校准操作
     ui->pb_Adjusting->setContextMenuPolicy(Qt::CustomContextMenu);
     QMenu* AdjlMenu = new QMenu(this);
-    AdjlMenu->addAction(tr("单体电压"), this, &bmuDebug::menuClicked);
+    AdjlMenu->addAction(tr("所有单体电压"), this, &bmuDebug::menuClicked);
     AdjlMenu->actions().constLast()->setObjectName("adj_Ucell");
+    AdjlMenu->addAction(tr("单个单体电压"), this, &bmuDebug::menuClicked);
+    AdjlMenu->actions().constLast()->setObjectName("adj_singleUcell");
     AdjlMenu->addAction(tr("电池包温度"), this, &bmuDebug::menuClicked);
     AdjlMenu->actions().constLast()->setObjectName("adj_PackTemp");
     AdjlMenu->addAction(tr("原边母线均衡电压"), this, &bmuDebug::menuClicked);
@@ -412,7 +414,6 @@ bmuDebug::~bmuDebug() {
 
     delete bmuModel;
     delete inputBalance;
-//    delete inputBalance_WM;
     delete inputBalance_WP;
     delete inputBalance_W;
     delete inputBalance_M;
@@ -2991,6 +2992,35 @@ void bmuDebug::menuClicked() {
                     uint16_t value[4] = {0xAA55, cmd, 0, 0};
                     // 仅点对点
                     doCommandV2_0(value, 0xB2, 1,0xD0);
+                }
+            }
+        }
+    }
+    else if( act->objectName() == "adj_singleUcell" )
+    {
+        if(BMUPRO_IS_V2())
+        {
+            bool ok;
+            QString idStr = myHelper::showInputBox(tr("设置校准通道号（从1开始）："), ok);
+            uint8_t id = idStr.toUInt() - 1;
+            if((id >= 64))
+            {
+                ok = false;
+            }
+
+            if (ok)
+            {
+                QString v = myHelper::showInputBox(tr("设置标准电压值0.0V"), ok);
+                if (ok)
+                {
+                    uint16_t cmd = v.toDouble(&ok) * 1000;
+                    if (ok)
+                    {
+                        qInfo() << "校准单个通道:" << id << cmd;
+                        uint16_t value[4] = {(0xAA00 + id), cmd, 0, 0};
+                        // 仅点对点
+                        doCommandV2_0(value, 0xB2, 1,0xD0);
+                    }
                 }
             }
         }
