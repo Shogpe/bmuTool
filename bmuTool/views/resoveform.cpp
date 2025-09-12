@@ -14,8 +14,11 @@ const QString modBalErrHeader[4] = {"mA Error","mB Error","mC Error","mD Error"}
 #define COL_BAL_MB 4
 #define COL_BAL_MC 5
 #define COL_BAL_MD 6
+#define COL_BAL_EX 3
+#define COL_ERR_EX 4
 
 #define COL_NUM_MAX_3  3
+#define COL_NUM_MAX_5  5
 #define COL_NUM_MAX_7  7
 
 ResoveForm::ResoveForm(QWidget *parent) : QWidget(parent), ui(new Ui::ResoveForm)
@@ -23,11 +26,13 @@ ResoveForm::ResoveForm(QWidget *parent) : QWidget(parent), ui(new Ui::ResoveForm
     ui->setupUi(this);
     this->setAttribute(Qt::WA_QuitOnClose,false);
 
-    ui->tb_std->setColumnCount(3);
+    ui->tb_std->setColumnCount(5);
     ui->tb_std->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_STAT, QHeaderView::ResizeToContents);
     ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_BAL, QHeaderView::ResizeToContents);
     ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_ERR, QHeaderView::ResizeToContents);
+    ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_BAL_EX, QHeaderView::ResizeToContents);
+    ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_ERR_EX, QHeaderView::ResizeToContents);
     ui->tb_std->setAlternatingRowColors(true);
 
     this->layout()->setSizeConstraint(QLayout::SetFixedSize);
@@ -69,9 +74,13 @@ void ResoveForm::refreashValue(QString value, int can_proto_ver)
             stateBitSize = BmuStateStr_w.size()/2;
             balErrSize   = BmuBalErrStr_w.size();
             bmuErrSize   = BmuErrStr_w.size();
+            balErrExSize   = BmuBalErrStrEx_w.size();
+            bmuErrExSize   = BmuErrStrEx_w.size();
             stateStr     = &BmuStateStr_w;
             balErrStr    = &BmuBalErrStr_w;
             bmuErrStr    = &BmuErrStr_w;
+            balErrExStr    = &BmuBalErrStrEx_w;
+            bmuErrExStr    = &BmuErrStrEx_w;
         }
         else if(BMUPRO(PRO_A_PAR_64))
         {
@@ -96,7 +105,7 @@ void ResoveForm::refreashValue(QString value, int can_proto_ver)
             return;
         }
         //qDebug() << "stateBitSize" << stateBitSize << "balErrSize" << balErrSize << "bmuErrSize" << bmuErrSize;
-        refreashStdTable();
+        refreashStdTable(can_proto_ver);
         refreashResTable(can_proto_ver);
     }
     if(stateBitSize == 0 || balErrSize == 0 || bmuErrSize == 0
@@ -217,6 +226,38 @@ void ResoveForm::refreashValue(QString value, int can_proto_ver)
             }
         }
     }
+    else if(value.startsWith(STR_HEADER_BAL_ERR_EX))
+    {
+        ui->tb_res->setHorizontalHeaderItem(COL_BAL_EX,new QTableWidgetItem(value));
+        for(int row = 0; row < balErrExSize; row++)
+        {
+            if((u16ValueWord>>row) & 0x01)
+            {
+                ui->tb_res->setItem(row,COL_BAL_EX,new QTableWidgetItem(balErrExStr->at(row)));
+            }
+            else
+            {
+                ui->tb_res->setItem(row,COL_BAL_EX,new QTableWidgetItem(""));
+            }
+        }
+        // qDebug()<<STR_HEADER_BAL_ERR << u16ValueWord;
+    }
+    else if(value.startsWith(STR_HEADER_BMU_ERR_EX))
+    {
+        ui->tb_res->setHorizontalHeaderItem(COL_ERR_EX,new QTableWidgetItem(value));
+        for(int row = 0; row < bmuErrExSize; row++)
+        {
+            if((u16ValueWord>>row) & 0x01)
+            {
+                ui->tb_res->setItem(row,COL_ERR_EX,new QTableWidgetItem(bmuErrExStr->at(row)));
+            }
+            else
+            {
+                ui->tb_res->setItem(row,COL_ERR_EX,new QTableWidgetItem(""));
+            }
+        }
+        // qDebug()<<STR_HEADER_BMU_ERR << u16ValueWord;
+    }
     else
     {
         return;
@@ -251,29 +292,76 @@ void ResoveForm::tableSizeFix(void)
     }
 }
 
-void ResoveForm::refreashStdTable(void)
+void ResoveForm::refreashStdTable(int can_proto_ver)
 {
     ui->tb_std->setRowCount(0);
     ui->tb_std->setRowCount(this->maxSize());
-    ui->tb_std->setHorizontalHeaderLabels({STR_HEADER_BMU_STAT,STR_HEADER_BAL_ERR,STR_HEADER_BMU_ERR});
+    if(BMUPRO(PRO_A_MOS_52))
+    {
+        ui->tb_std->setColumnCount(5);
+        ui->tb_std->setHorizontalHeaderLabels({STR_HEADER_BMU_STAT,STR_HEADER_BAL_ERR,STR_HEADER_BMU_ERR,STR_HEADER_BAL_ERR_EX,STR_HEADER_BMU_ERR_EX});
 
-    for(int row = 0; row < ui->tb_std->rowCount(); row++)
+        for(int row = 0; row < ui->tb_std->rowCount(); row++)
+        {
+            ui->tb_std->setVerticalHeaderItem(row, new QTableWidgetItem(QString("%1").arg(row)));
+        }
+
+        for(int row = 0; row < stateBitSize; row++)
+        {
+            ui->tb_std->setItem(row, COL_STAT, new QTableWidgetItem(stateStr->at(row)));
+        }
+        for(int row = 0; row < balErrSize; row++)
+        {
+            ui->tb_std->setItem(row, COL_BAL, new QTableWidgetItem(balErrStr->at(row)));
+        }
+        for(int row = 0; row < bmuErrSize; row++)
+        {
+            ui->tb_std->setItem(row, COL_ERR, new QTableWidgetItem(bmuErrStr->at(row)));
+        }
+        for(int row = 0; row < balErrExSize; row++)
+        {
+            ui->tb_std->setItem(row, COL_BAL_EX, new QTableWidgetItem(balErrExStr->at(row)));
+        }
+        for(int row = 0; row < bmuErrExSize; row++)
+        {
+            ui->tb_std->setItem(row, COL_ERR_EX, new QTableWidgetItem(bmuErrExStr->at(row)));
+        }
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_STAT, QHeaderView::ResizeToContents);
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_BAL, QHeaderView::ResizeToContents);
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_ERR, QHeaderView::ResizeToContents);
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_BAL_EX, QHeaderView::ResizeToContents);
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_ERR_EX, QHeaderView::ResizeToContents);
+    }
+    else
     {
-        ui->tb_std->setVerticalHeaderItem(row, new QTableWidgetItem(QString("%1").arg(row)));
+        ui->tb_std->setColumnCount(3);
+        ui->tb_std->setHorizontalHeaderLabels({STR_HEADER_BMU_STAT,STR_HEADER_BAL_ERR,STR_HEADER_BMU_ERR});
+
+        for(int row = 0; row < ui->tb_std->rowCount(); row++)
+        {
+            ui->tb_std->setVerticalHeaderItem(row, new QTableWidgetItem(QString("%1").arg(row)));
+        }
+
+        for(int row = 0; row < stateBitSize; row++)
+        {
+            ui->tb_std->setItem(row, COL_STAT, new QTableWidgetItem(stateStr->at(row)));
+        }
+        for(int row = 0; row < balErrSize; row++)
+        {
+            ui->tb_std->setItem(row, COL_BAL, new QTableWidgetItem(balErrStr->at(row)));
+        }
+        for(int row = 0; row < bmuErrSize; row++)
+        {
+            ui->tb_std->setItem(row, COL_ERR, new QTableWidgetItem(bmuErrStr->at(row)));
+        }
+
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_STAT, QHeaderView::ResizeToContents);
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_BAL, QHeaderView::ResizeToContents);
+        ui->tb_std->horizontalHeader()->setSectionResizeMode(COL_ERR, QHeaderView::ResizeToContents);
     }
 
-    for(int row = 0; row < stateBitSize; row++)
-    {
-        ui->tb_std->setItem(row, COL_STAT, new QTableWidgetItem(stateStr->at(row)));
-    }
-    for(int row = 0; row < balErrSize; row++)
-    {
-        ui->tb_std->setItem(row, COL_BAL, new QTableWidgetItem(balErrStr->at(row)));
-    }
-    for(int row = 0; row < bmuErrSize; row++)
-    {
-        ui->tb_std->setItem(row, COL_ERR, new QTableWidgetItem(bmuErrStr->at(row)));
-    }
 }
 
 void ResoveForm::refreashResTable(int can_proto_ver)
@@ -282,6 +370,10 @@ void ResoveForm::refreashResTable(int can_proto_ver)
     if(BMUPRO(PRO_A_PAR_64)||BMUPRO(PRO_A_MOS_64))
     {
         colNumMax = COL_NUM_MAX_7;
+    }
+    else if(BMUPRO(PRO_A_MOS_52))
+    {
+        colNumMax = COL_NUM_MAX_5;
     }
     ui->tb_res->setColumnCount(colNumMax);
     ui->tb_res->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);

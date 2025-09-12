@@ -38,12 +38,10 @@ frmBalanceBox_WP::frmBalanceBox_WP(QWidget *parent) : QDialog(parent), ui(new Ui
     connect(timer,&QTimer::timeout,this,&frmBalanceBox_WP::timerTimeOutHandle);
     connect(this, &frmBalanceBox_WP::valueChange, this, [this](){save_config();});
 
-    load_ui();
 }
 
 frmBalanceBox_WP::~frmBalanceBox_WP() {
     // delete m_timer;
-    save_config();
     delete ui;
 }
 
@@ -81,7 +79,6 @@ bool frmBalanceBox_WP::setNcellU(uint8_t u8_NcellU)
         ui->sp_chInc->setMaximum(u8_NcellU/4 - 1);
         ui->sp_chInc->setMinimum(-u8_NcellU/4 + 1);
 
-        return true;
     }
     else
     {
@@ -654,7 +651,7 @@ void frmBalanceBox_WP::on_btn_BalStart_clicked()
         timer->start();
     }
     selAllConfigEnable(false);
-
+    save_config();
 
 }
 
@@ -858,6 +855,11 @@ int frmBalanceBox_WP::save_config() {
     return 0;
 }
 int frmBalanceBox_WP::load_ui() {
+    if(isLoadedUi)
+    {
+        return 0;
+    }
+    isLoadedUi = true;
     QSettings* settings = new QSettings("balConfig.ini", QSettings::IniFormat);
 
     foreach(QCheckBox* chk, this->findChildren<QCheckBox* >())

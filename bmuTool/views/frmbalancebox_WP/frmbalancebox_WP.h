@@ -24,6 +24,7 @@ class frmBalanceBox_WP : public QDialog {
     const QString iniGroupStr = "frmBalanceBox_WP/";
     int save_config();
     int load_ui();
+    bool isLoadedUi = false;
 
     void setMessage(const QString title);
 

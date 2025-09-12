@@ -19,7 +19,7 @@ class frmBalanceBox : public QDialog {
     const QString iniGroupStr = "frmBalanceBox/";
     int save_config();
     int load_ui();
-
+    bool isLoadedUi = false;
 
 
     void setMessage(const QString title);
@@ -104,6 +104,7 @@ signals:
 
    private:
     Ui::frmBalanceBox *ui;
+
 
     void initStyle();  //初始化无边框窗体
     uint8_t curMode;

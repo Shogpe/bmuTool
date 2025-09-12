@@ -71,7 +71,8 @@ public:
     void ChangeUI(int index);
     void uiUpdate();
     void statUpdate(uint16_t statNew, uint16_t balNew, uint16_t errNew);
-    void expendStatUpdate(uint16_t* balNewMod);
+    void liq64_expendStatUpdate(uint16_t* balNewMod);
+    void liq52_expendStatUpdate(uint16_t balAlmExNew, uint16_t errExNew);
     void statResoverUpdate();
     ECanClass *m_can;
     CanReadThread *m_thread;
@@ -93,6 +94,7 @@ public:
 
     //ui 扩展flag
     bool uiExFlagTPole = false; //极柱温度3、4的ui扩展
+    bool uiExFlagStat = false; //液冷的扩展状态
     bool uiExFlagTPCB  = false; //pcb温度的ui扩展
     bool uiExFlagFanFB = false; //风机反馈信息的ui扩展
     void uiExpendUpdateForBMU(BMU_DATA_T*   pBmuData);
@@ -133,7 +135,7 @@ private:
     frmBalanceBox_M *inputBalance_M = nullptr;// 并充协议的均衡对象
     frmBalanceBox_W *inputBalance_W = nullptr;// 液冷协议主动均衡对象
     frmBalanceBox_WP *inputBalance_WP = nullptr;// 液冷PLUS协议的主动均衡对象
-    void writeBarCode_WM(QString v);
+    void writeBarCode_WM(QString sn);
     void ParseBootVer_WM(WM_BMU_DATA_T* pBmuData);
     void ParseBMUVer_WM(WM_BMU_DATA_T* pBmuData);
     void ParseBarCode_WM(WM_BMU_DATA_T* pBmuData);
@@ -160,25 +162,29 @@ private:
     int  currentBMUID;
     bool PTPFlag;                  // 广播报文标志
 
-    uint16_t errStateCache = 0xFFFF, balAlCache = 0xFFFF, stateCache = 0xFFFF;
-    uint16_t bmu_status = 0, err_status = 0, balerr_status = 0;
+    uint16_t errStateCache = 0xFFFF, balAlCache = 0xFFFF, stateCache = 0xFFFF, balAlExCache = 0xFFFF, errStateExCache = 0xFFFF;
+    uint16_t bmu_status = 0, err_status = 0, bal_Alarm = 0, err_status_ex = 0, bal_Alarm_ex = 0;
 
     uint16_t balAlCacheMod[4] = {0xFFFF,0xFFFF,0xFFFF,0xFFFF};
-    uint16_t balerr_status_mod[4] = {0x0000,0x0000,0x0000,0x0000};
+    uint16_t bal_Alarm_mod[4] = {0x0000,0x0000,0x0000,0x0000};
 
     void stateCacheClear() {
         errStateCache = 0xFFFF;
         balAlCache = 0xFFFF;
         stateCache = 0xFFFF;
+        balAlExCache = 0xFFFF;
+        errStateExCache = 0xFFFF;
 
         bmu_status = 0;
         err_status = 0;
-        balerr_status = 0;
+        bal_Alarm = 0;
+        err_status_ex = 0;
+        bal_Alarm_ex = 0;
 
         for(int i = 0; i < 4; i++)
         {
             balAlCacheMod[i] = 0xFFFF;
-            balerr_status_mod[i] = 0;
+            bal_Alarm_mod[i] = 0;
         }
 
     };
@@ -195,10 +201,12 @@ signals:
     void AskMCUID(int id, uint16_t &mcu_id);
     void AskClearAddrMap();
 
-    void errStatusTipsChanged(QString value, int can_proto_ver);
-    void balAlertInforTipsChanged(QString value, int can_proto_ver);
-    void balStatusTipsChanged(QString value, int can_proto_ver);
+    void errStatTipsChanged(QString value, int can_proto_ver);
+    void balAlertTipsChanged(QString value, int can_proto_ver);
+    void bmuStatTipsChanged(QString value, int can_proto_ver);
     void balAlertModInforTipsChanged(QString value, int can_proto_ver);
+    void errStatExTipsChanged(QString value, int can_proto_ver);
+    void balAlertExTipsChanged(QString value, int can_proto_ver);
 
 private slots:
     void btn_clicked();

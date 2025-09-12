@@ -5,9 +5,11 @@
 
 extern const QString modBalErrHeader[4];
 
-#define STR_HEADER_BMU_STAT    (tr("BMU状态"))
-#define STR_HEADER_BAL_ERR     (tr("均衡告警"))
-#define STR_HEADER_BMU_ERR     (tr("BMU告警"))
+#define STR_HEADER_BMU_STAT       (tr("BMU状态"))
+#define STR_HEADER_BAL_ERR        (tr("均衡告警"))
+#define STR_HEADER_BMU_ERR        (tr("BMU告警"))
+#define STR_HEADER_BAL_ERR_EX     (tr("扩展均衡告警"))
+#define STR_HEADER_BMU_ERR_EX     (tr("扩展BMU告警"))
 #define STR_HEADER_BAL_MOD_ERR(i) (modBalErrHeader[i])
 
 namespace Ui {
@@ -62,10 +64,20 @@ class ResoveForm : public QWidget {
     QList<QString> BmuBalErrStr_w = {tr("24V母线电流过流"),tr("均衡前1.25V参考电压故障"),tr("均衡前总线正对地电压故障"),tr("均衡中电流与目标电流差值过大"),
                                  tr("均衡前24V母线电压故障"),tr("均衡前单体电压越界"),tr("均衡中VP,VB,IP异常"),tr("均衡前副边电压检测异常")};
 
+    QList<QString> BmuBalErrStrEx_w = {tr("bit0"),tr("bit1"),tr("bit2"),tr("bit3"),
+                                   tr("bit4"),tr("bit5"),tr("bit6"),tr("bit7"),
+                                   tr("bit8"),tr("bit9"),tr("bit10"),tr("bit11"),
+                                   tr("bit12"),tr("bit13"),tr("bit14"),tr("bit15")};
+
     QList<QString> BmuErrStr_w = {tr("采样芯片故障"),tr("采样芯片参考电压异常(VREF)"),tr("采样芯片参数配置异常"),tr("单体电压断线故障汇总(B1+~B56+)"),
                                tr("电池温度断线故障汇总"),tr("采样线总正断线故障"),tr("采样线总负断线故障"),tr("采样芯片电压采样通道异常"),
                                tr("采样芯片温度采样通道异常"),tr("PCB板温度异常"),tr("EEPROM故障"),tr("G03离线告警"),
                                tr("运行前片选I0控制异常"),tr("均衡过程中片选I0控制异常"),tr("bit14"),tr("bit15")};
+
+    QList<QString> BmuErrStrEx_w = {tr("bit0"),tr("bit1"),tr("bit2"),tr("bit3"),
+                               tr("bit4"),tr("bit5"),tr("bit6"),tr("bit7"),
+                               tr("bit8"),tr("bit9"),tr("bit10"),tr("bit11"),
+                               tr("bit12"),tr("bit13"),tr("bit14"),tr("bit15")};
 
     //液冷Plus
     QList<QString> BmuStateStr_wp = {tr("自动寻址过程中 H"),tr("CAN通信地址锁定"),tr("气溶胶干接点 H"),tr("地址输入状态 H"),
@@ -114,6 +126,10 @@ class ResoveForm : public QWidget {
     int stateBitSize = 0;
     int balErrSize   = 0;
     int bmuErrSize   = 0;
+
+    int balErrExSize   = 0;
+    int bmuErrExSize   = 0;
+
     int maxSize(void) {
         int max = stateBitSize;
         if(max < balErrSize)
@@ -131,9 +147,11 @@ class ResoveForm : public QWidget {
     QList<QString>* stateStr  = nullptr;
     QList<QString>* balErrStr = nullptr;
     QList<QString>* bmuErrStr = nullptr;
+    QList<QString>* balErrExStr = nullptr;
+    QList<QString>* bmuErrExStr = nullptr;
 
    public:
-    void refreashStdTable(void);
+    void refreashStdTable(int can_proto_ver);
     void refreashResTable(int can_proto_ver);
 
    public slots:

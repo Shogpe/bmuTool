@@ -317,9 +317,12 @@ typedef struct
     double d_Tpole[SYS_MAX_BMU_PoleTNum];         // 极柱温度℃
     double d_TpoleMax;                            // 最高极柱温度℃
 
-    uint16_t u16_Status;                          // BMU状态
-    uint16_t u16_BMUAlarm;                        // BMU告警
+    uint16_t u16_BmuStatus;                       // BMU状态
+    uint16_t u16_BmuError;                        // BMU告警
     uint16_t u16_BalAlarm;                        // 均衡告警
+
+    uint16_t u16_BmuErrorEx;                      // BMU告警扩展
+    uint16_t u16_BalAlarmEx;                      // 均衡告警扩展
 
     double   d_PCBT1;                             // PCB均衡温度1
     double   d_PCBT2;                             // PCB均衡温度2
