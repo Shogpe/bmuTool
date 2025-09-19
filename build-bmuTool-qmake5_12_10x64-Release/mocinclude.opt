@@ -1,0 +1,45 @@
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/mkspecs/win32-msvc
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/bmuTool
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/3rdParty
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/3rdParty/FramelessHelper
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/3rdParty/qBreakpad/handler
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/3rdParty/CuteLogger/include
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/3rdParty/CuteLogger
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/3rdParty/iconHelper
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/Toast
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/frmmessagebox
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/frminputbox
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/QtWaitingSpinner
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/QRoundProgressBar
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/ledindicator
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/MyDoubleSpinBox
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/maskwidget
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/SerialPortComboBox
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/ListView
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/models/DrawPlot
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/utils
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/bmuTool/views/frmbalancebox
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/bmuTool/views/frmbalancebox_WP
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/bmuTool/views/frmbalancebox_W
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/bmuTool/views/frmbalancebox_M
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/bmuTool/views/SaveLog
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/bmuTool/drivers
+-ID:/QT/workSpace/bmuTool/bmu_tool_private/bmuTool/drivers/ECan
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtCharts
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtWidgets
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtWinExtras
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtGui
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtANGLE
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtNetwork
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtSerialPort
+-ID:/QT/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/Qt5.15.10-Windows-x86_64-VS2019-16.11.26/include/QtCore
+-I.
+-IC:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Tools\MSVC\14.29.30133\include
+-IC:\Program Files (x86)\Windows Kits\NETFXSDK\4.8\include\um
+-IC:\Program Files (x86)\Windows Kits\10\include\10.0.22621.0\ucrt
+-IC:\Program Files (x86)\Windows Kits\10\include\10.0.22621.0\shared
+-IC:\Program Files (x86)\Windows Kits\10\include\10.0.22621.0\um
+-IC:\Program Files (x86)\Windows Kits\10\include\10.0.22621.0\winrt
+-IC:\Program Files (x86)\Windows Kits\10\include\10.0.22621.0\cppwinrt
